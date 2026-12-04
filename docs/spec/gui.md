@@ -56,6 +56,8 @@ The first read asks `agents.session.read {tab, from: 0, count: 1}` for the sessi
 
 The header shows the title of the session and the program state of the terminal tab: `작업 중`, `응답 필요`, `대기`, `오류`, `에이전트 끝남` for a tab whose program is no agent app or that has no program state ([switch](#switch)), and `터미널 탭 없음` when the window no longer holds the tab. The status `agent-gui.view` holds `{tab, paired, session, title, program, from, total, queue, wait, panel, error}`.
 
+The tab of the GUI tab shows the title of the session that it follows through the tab report `tab.title`: the title of the session, else the name of the agent app of the terminal tab (`Claude Code`, `Codex`), without control characters and cut to 256 characters. The GUI sends a title when it changes and none while it knows neither, so the tab keeps its name until then.
+
 ## Conversation
 
 The conversation draws one row for each item, with the element name `agent-gui.row` and `data-kind` (`src/rows.ts`, `src/conversation.ts`):
@@ -135,7 +137,7 @@ An element with the attribute `hidden` takes no room, whatever display its class
 
 The meta values of `agents.session.meta` name the kind, the session, the folder `cwd` and the home of the agent app of the session, which `agents.session.resume` takes. While the terminal tab runs no agent app or the window holds no terminal tab, and the last meta values that the GUI read name all four, the ended line shows the button `재개` (element `agent-gui.ended.resume`). It runs `agent-gui.resume`, which calls `agents.session.resume {kind, session, cwd, home}` with those values. The agents plugin opens an owned session that resumes the session, shows it in a new terminal tab of the current card and returns `{session}`. The GUI waits until `core.grid` holds the tab whose parameter `session` is that owned session, at most 10 seconds, and pairs with it: the status `agent-gui.view` names it in `tab`, the stop, the input, the wait and [TUI] act on it, and the GUI reads its session from the start, its prompts of the first read as history. The command returns `{session, tab}`.
 
-The parameter `tab` of the GUI tab keeps the first terminal tab, because a tab cannot change its own parameters; the tab state holds the followed tab, so a restarted GUI tab follows it again ([switch](#switch)). `agent-gui.show` of the new terminal tab opens a GUI tab of its own beside this one.
+The parameter `tab` of the GUI tab keeps the first terminal tab, because a tab cannot change its own parameters; the tab state holds the followed tab, so a restarted GUI tab follows it again ([switch](#switch)). The header, the tab title and `agent-gui.view` name the followed tab and its session. `agent-gui.show` of the new terminal tab opens a GUI tab of its own beside this one.
 
 A refused `agents.session.resume`, a reply without a session, meta values without the four values or a window that does not show the tab in time is the error of the command and of the error line: `재개하지 못했다: <text>`. The GUI tab keeps its pairing.
 

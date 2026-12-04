@@ -58,6 +58,20 @@ export function agentRuns(view: SessionView): boolean {
   return view.paired && typeof view.program?.app === "string" && Object.hasOwn(AGENT_APPS, view.program.app);
 }
 
+/** The names of the agent apps, which title a GUI tab before its session has a title. */
+const AGENT_NAMES: Record<string, string> = { "claude-code": "Claude Code", codex: "Codex" };
+
+/**
+ * The title of the GUI tab for tab.title: the title of the session, else the name of the agent app of the terminal tab, without control
+ * characters and at most 256 characters, or null while neither is known.
+ */
+export function tabTitle(view: SessionView): string | null {
+  const app = view.program?.app;
+  const raw = view.title ?? (typeof app === "string" && Object.hasOwn(AGENT_NAMES, app) ? AGENT_NAMES[app] : null);
+  const text = raw?.replace(/[\u0000-\u001f\u007f-\u009f]+/gu, " ").trim().slice(0, 256) ?? "";
+  return text === "" ? null : text;
+}
+
 /** The Korean label of a program state of the terminal tab. */
 export function programLabel(view: SessionView): string {
   if (!view.paired) return "터미널 탭 없음";
@@ -279,8 +293,21 @@ export function startPage({ port, root, tab: first, failed = () => {}, now = () 
     drawWait(waitCard, waitOf(follower.view()), choices, refused);
   }
 
+  // The title of the tab, sent with tab.title when it changes, so the tab names the session that it follows and not the parameter tab.
+  let titled: string | null = null;
+  function sendTitle(view: SessionView): void {
+    const text = tabTitle(view);
+    if (text === null || text === titled) return;
+    titled = text;
+    port.call("tab.title", text as unknown as Record<string, unknown>).catch((reason) => {
+      titled = null;
+      failed(`tab.title: ${reason instanceof Error ? reason.message : String(reason)}`);
+    });
+  }
+
   function draw(view: SessionView): void {
     title.textContent = view.title ?? "에이전트 세션";
+    sendTitle(view);
     state.textContent = programLabel(view);
     error.hidden = view.error === null;
     errorText.textContent = view.error ?? "";

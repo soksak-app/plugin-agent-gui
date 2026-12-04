@@ -7,8 +7,8 @@ declare module "@soksak/plugin-api/testing" {
     close(): Promise<void>;
     /** Each call of the view in order. */
     calls: Array<{ command: string; params: any }>;
-    /** What the test host observed: the commands that ran with their surface, and the error lines of the view. */
-    observed: { commands: Array<{ name: string; params: any; surface?: string }>; errors: string[] };
+    /** What the test host observed: the commands that ran with their surface, the error lines of the view and its tab reports. */
+    observed: { commands: Array<{ name: string; params: any; surface?: string }>; errors: string[]; tab: { title?: string | null } };
     change: { status(name: string, value: unknown, surface?: string): Promise<void> };
   }
   export function openView(name: string, options: Record<string, unknown>): Promise<OpenedView>;

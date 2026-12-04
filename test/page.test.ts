@@ -31,6 +31,21 @@ describe("GUI page", () => {
     expect(values.at(-1)).toEqual(page.status());
   });
 
+  it("titles its tab by the title of the session, else by the name of the agent, and sends a title once", async () => {
+    const { port } = open();
+    const titles = () => port.calls.filter((call) => call.name === "tab.title").map((call) => call.params);
+    port.show({ ...after("Use the Bash tool"), page: { ...after("Use the Bash tool").page!, title: null } });
+    port.emit("core.grid", gridWith({ state: "working", pid: 1, app: "claude-code" }));
+    await settle();
+    expect(titles()).toEqual(["Claude Code"]);
+    port.show(after("Use the Bash tool"));
+    port.emit("core.grid", gridWith({ state: "idle", pid: 1, app: "claude-code" }));
+    await settle();
+    port.emit("core.grid", gridWith({ state: "working", pid: 1, app: "claude-code" }));
+    await settle();
+    expect(titles()).toEqual(["Claude Code", "Notes.txt file operations"]);
+  });
+
   it("runs agent-gui.tui from the [TUI] button, which selects the terminal tab", async () => {
     const { port } = open();
     port.emit("core.grid", gridWith());

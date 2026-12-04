@@ -46,6 +46,7 @@ export function createMockPort({ settings = { terminalPlugin: "terminal" } as Re
       tabState = value;
       return null;
     },
+    "tab.title": () => null,
     "core.layout.open": ({ card }) => ({ card, tab: "gui" }),
     "core.layout.select": ({ tab }) => ({ card: "card", tab }),
   };

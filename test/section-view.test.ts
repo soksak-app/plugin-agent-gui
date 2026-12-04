@@ -120,6 +120,8 @@ describe("GUI tab view", () => {
       expect(new Set(sessions.map(({ command }) => command))).toEqual(new Set(["agents.session.read", "agents.session.meta"]));
       expect(sessions.every(({ params }) => params.tab === "t")).toBe(true);
       expect(view.calls.filter(({ command }) => command === "runtime.command.run")).toEqual([]);
+      // The tab report of the window shows the title of the session in the tab.
+      expect(view.observed.tab.title).toBe(after("Use the Bash tool").page!.title);
       expect(view.observed.errors).toEqual([]);
     } finally {
       await view.close();

@@ -45,6 +45,8 @@ describe("resume", () => {
     expect(port.calls.filter((call) => call.name === "agents.session.read").every((call) => call.params.tab === "t2")).toBe(true);
     expect(root.querySelector<HTMLElement>('[data-expose="agent-gui.ended"]')!.hidden).toBe(true);
     expect(button(root).hidden).toBe(true);
+    // The tab shows the title of the session that it follows now, since its parameter still names the first terminal tab.
+    expect(port.calls.filter((call) => call.name === "tab.title").at(-1)?.params).toBe(after("Say hello").page!.title);
     await page.commands["agent-gui.stop"]({}).catch(() => null);
     expect(port.calls.at(-1)).toEqual({ name: "agents.session.interrupt", params: { tab: "t2" } });
   });
