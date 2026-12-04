@@ -61,6 +61,18 @@ describe("tab action", () => {
     expect(port.calls.filter((call) => call.name === "term-x.action.set")).toHaveLength(2);
   });
 
+  it("clears the action of a tab whose agent ended, on the surface of the tab, and clears nothing on a closed tab", async () => {
+    const { port, host, failures } = setup();
+    await host.grid(gridOf(tabOf("a", "claude-code"), tabOf("b", "codex")));
+    port.calls.length = 0;
+    await host.grid(gridOf(tabOf("a", "zsh")));
+    expect(port.calls).toEqual([{ name: "term-x.action.clear", params: { tab: "a", id: "agent-gui.show" }, surface: "a" }]);
+    port.answer("term-x.action.clear", () => { throw new Error("tab a is closing"); });
+    await host.grid(gridOf(tabOf("a", "claude-code")));
+    await host.grid(gridOf(tabOf("a", null)));
+    expect(failures).toEqual(["term-x.action.clear a: tab a is closing"]);
+  });
+
   it("reports a refused set and tries again at the next grid value", async () => {
     const { port, host, failures } = setup();
     port.answer("term-x.action.set", () => { throw new Error("term-x.action.set: agent-gui is not a loaded plugin"); });

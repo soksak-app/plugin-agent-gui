@@ -55,7 +55,7 @@ export function createMockPort({ settings = { terminalPlugin: "terminal" } as Re
     async call(name, params, options) {
       calls.push(options?.surface === undefined ? { name, params } : { name, params, surface: options.surface });
       // The terminal plugin of the setting answers its action command, whatever its id.
-      const reply = replies.get(name) ?? agents[name] ?? (name.endsWith(".action.set") ? () => null : undefined);
+      const reply = replies.get(name) ?? agents[name] ?? (name.endsWith(".action.set") || name.endsWith(".action.clear") ? () => null : undefined);
       if (reply === undefined) throw new Error(`the mock port serves no ${name}`);
       return structuredClone(await reply(params));
     },

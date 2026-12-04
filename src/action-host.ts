@@ -1,7 +1,8 @@
 // The [GUI] action on the agent terminal tabs (docs/spec/gui.md#tab-action), which the section agent-gui.actions runs. For each tab of
 // core.grid of the terminal plugin of the setting terminalPlugin whose program is an agent app, it sets the action agent-gui.show with
 // <plugin>.action.set on that tab and follows <plugin>.actions of the tab; each press of the action after the first value that it saw opens
-// or selects the GUI tab of that tab. With the setting of the app on, a tab that starts an agent app opens its GUI tab once for that start.
+// or selects the GUI tab of that tab. When the tab no longer runs an agent app, it clears the action with <plugin>.action.clear on the
+// tab while the window still holds it. With the setting of the app on, a tab that starts an agent app opens its GUI tab once for that start.
 import type { Grid, Port } from "./port";
 
 export const ACTION = "agent-gui.show";
@@ -102,6 +103,7 @@ export function createActionHost({ port, plugin, settings, show, open, failed }:
       return;
     }
     const tabs = agentTabs(value as Grid | null, name);
+    const held = new Set((value as Grid | null)?.cards?.flatMap((card) => (card.tabs ?? []).filter((entry) => entry.plugin === name).map((entry) => entry.tab)) ?? []);
     for (const [tab, entry] of followed) {
       if (tabs.has(tab)) continue;
       entry.stop();
@@ -109,6 +111,8 @@ export function createActionHost({ port, plugin, settings, show, open, failed }:
       // A tab that runs an agent again later is a new start of it.
       known?.delete(tab);
       opened.delete(tab);
+      // The action of a tab whose agent ended opens nothing to follow; a closed tab took its actions with it.
+      if (held.has(tab)) await port.call(`${name}.action.clear`, { tab, id: ACTION }, { surface: tab }).catch((error) => failed(`${name}.action.clear ${tab}: ${message(error)}`));
     }
     const first = known === null;
     if (first) known = new Set(tabs.keys());
