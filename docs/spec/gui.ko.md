@@ -29,13 +29,17 @@ GUI 탭은 매개변수 `tab` 에 터미널 탭을 적고, 그 탭의 카드에 
 - `agent-gui.show {tab}` 은 터미널 탭을 담은 카드에 `core.layout.open {card, plugin: "agent-gui", params: {tab}}` 으로 그 탭의 GUI 탭을 연다. 이 명령은 창에 같은 params 의 탭이 있으면 그것을 고르므로, 터미널 탭 하나에 GUI 탭은 하나이고 두 번째 show 는 그 탭을 고른다. 탭은 설정 `terminalPlugin` 의 터미널 플러그인 탭이어야 한다. 창에 없는 탭, 다른 플러그인의 탭, 빈 설정은 거절한다. GUI 탭의 `{tab}` 을 돌려준다.
 - `agent-gui.tui` 는 `core.layout.select {tab}` 으로 터미널 탭을 고른다. 머리의 `TUI` 버튼(element `agent-gui.tui`)이 이것을 실행한다.
 
-모든 GUI 탭이 이 명령을 등록하므로, 창에 GUI 탭이 있는 동안 명령이 돈다.
+모든 GUI 탭이 이 명령을 등록하고 [섹션](#섹션)도 `agent-gui.show` 를 등록하므로, 사이드바가 섹션을 담는 동안 명령이 돈다.
+
+## 섹션
+
+섹션 `agent-gui.actions`(`ui/actions.html`, `src/section.ts`)는 사이드바에 놓이는 이 플러그인의 view 이고 높이는 120 포인트다. 플러그인은 이 섹션을 담은 사이드바 세트 `agent-gui.agents` 를 선언하고 기본으로 오른쪽 창 사이드바에 연결한다. 사람은 어느 사이드바에나 둘 수 있다. 섹션은 창의 에이전트 탭, 곧 `terminalPlugin` 의 터미널 플러그인 탭 중 프로그램 상태가 에이전트 앱(`claude-code`, `codex`)인 탭을 제목과 `agent-gui.show {tab}` 을 실행하는 `GUI` 버튼(element `agent-gui.actions.open`)과 함께 보인다. 섹션이 `agent-gui.show` 를 제공하므로 GUI 탭이 없어도 명령이 돈다. 섹션은 [탭 액션](#탭-액션)을 돌린다. 섹션 view 는 사이드바가 접히거나 `tabs` 세트의 탭이 선택되지 않아도 계속 돌므로, 보이는 스페이스의 사이드바가 섹션을 담는 동안 액션이 있고, 어떤 사이드바도 담지 않으면 액션은 끝난다.
 
 ## 탭 액션
 
-GUI 탭은 status `agents.session.list` 가 적은 각 에이전트 탭에, 설정 `terminalPlugin` 이 가리키는 터미널 플러그인을 통해 라벨 `GUI` 의 액션 `agent-gui.show` 를 건다: `<plugin>.action.set {tab, id: "agent-gui.show", label: "GUI", owner: "agent-gui"}`(`src/tab-action.ts`). 탭마다 한 번 걸고, 목록을 떠났다 돌아온 탭에는 다시 걸며, 거절된 설정은 다음 값에서 다시 걸고 그 글은 view 의 오류 기록으로 간다. 플러그인 id 는 설정 값이며 고정된 이름이 아니고, 터미널 플러그인은 이 플러그인의 의존이 아니다.
+섹션은 설정 `terminalPlugin` 의 터미널 플러그인을 통해 `core.grid` 의 각 에이전트 탭에 라벨 `GUI` 의 액션 `agent-gui.show` 를 건다(`src/action-host.ts`). 그 탭의 표면에서 `<plugin>.action.set {tab, id: "agent-gui.show", label: "GUI", owner: "agent-gui"}`. 탭이 에이전트 앱을 도는 동안 한 번, 끝난 뒤 다시 돌면 다시, 거절된 설정은 `core.grid` 의 다음 값에서 다시 걸고, 거절 글은 view 의 오류 기록으로 간다. 플러그인 id 는 설정 값이며 고정된 이름이 아니고, 터미널 플러그인은 이 플러그인의 의존이 아니다.
 
-페이지는 status `<plugin>.actions` 를 지켜본다. 값은 액션 레코드 `{tab, id, owner, sequence}` 의 목록, 그 목록을 `actions` 멤버로 가진 객체, 또는 탭에서 그 목록으로의 객체다. `sequence` 가 없는 레코드는 눌린 적이 없다. 페이지가 한 탭에서 처음 본 순번이 시작점이고, owner `agent-gui` 의 액션 `agent-gui.show` 레코드의 순번이 오르면 `agent-gui.show` 처럼 그 탭의 GUI 탭을 열거나 고른다.
+섹션은 그런 탭마다 그 표면에서 `<plugin>.actions` 를 지켜본다. 값은 `{actions, presses, sequence}` 이고, `presses` 는 마지막 누름들 `{tab, id, owner, seq, at}`, `sequence` 는 마지막 누름의 `seq` 다. 첫 값의 `sequence` 가 시작점이다. 뒤의 값마다 마지막으로 처리한 것보다 큰 `seq` 의 누름을 목록 순서대로 처리하므로, watch 가 뒤의 값으로 합친 누름도 처리된다. owner `agent-gui` 의 액션 `agent-gui.show` 누름은 `agent-gui.show` 처럼 그 탭의 GUI 탭을 열거나 고른다.
 
 ## 따라가기
 

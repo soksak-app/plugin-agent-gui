@@ -8,3 +8,4 @@
 - G2: GUI 탭은 `agents.session.read` 와 `agents.session.meta` 로 터미널 탭의 세션을 따라가고, `core.grid` 나 `agents.session.list` 가 바뀔 때마다 다시 읽으며, status `agent-gui.view` 와 함께 `agent-gui.show`·`agent-gui.tui` 를 제공한다. `terminalPlugin` 의 터미널 플러그인으로 각 에이전트 탭에 액션 `agent-gui.show` 를 걸고, 눌린 탭의 GUI 탭을 연다.
 - G3: 대화는 세션의 모든 항목 종류를 그린다. 프롬프트, markdown 답, thinking, diff 와 출력을 가진 종류별 호출, 묶음, 서브에이전트, 백그라운드 작업 알림, 메시지, 턴, 시스템 행. 바뀌지 않은 행은 그대로 둔다.
 - G4: 상태줄은 턴의 경과 시간과 함께 프로그램 상태, 컨텍스트 미터, 백그라운드 작업, 모드, 모델을 보이고, 입력은 줄마다의 칩과 에이전트 대기 프롬프트 칩과 함께 입력 대기열로 줄을 보낸다.
+- G10: 기본 오른쪽 창 사이드바 세트의 섹션 `agent-gui.actions` 가 에이전트 탭을 나열하고, `agent-gui.show` 를 제공하며, `core.grid` 의 각 에이전트 탭에 [GUI] 액션을 걸고 각 탭의 `<plugin>.actions` 누름을 따라간다. GUI 탭은 더 이상 액션을 걸지 않는다.

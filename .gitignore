@@ -4,5 +4,6 @@ node_modules/
 dist/
 # The page bundle is built from src/ by `make build`; the release packs it.
 ui/gui.js
+ui/actions.js
 # The local settings and worktrees of an agent CLI that works in this checkout.
 .claude/

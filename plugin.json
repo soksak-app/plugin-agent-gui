@@ -22,6 +22,32 @@
       ]
     }
   },
+  "sections": [
+    {
+      "id": "agent-gui.actions",
+      "name": "에이전트 GUI",
+      "composition": {
+        "kind": "view",
+        "page": "ui/actions.html"
+      },
+      "height": 120
+    }
+  ],
+  "sidebars": {
+    "sets": [
+      {
+        "id": "agents",
+        "title": "에이전트 GUI",
+        "sections": [
+          "agent-gui.actions"
+        ],
+        "layout": "list"
+      }
+    ],
+    "window": {
+      "right": "agents"
+    }
+  },
   "preview": {
     "ink": "--fg"
   },
@@ -182,12 +208,17 @@
       {
         "name": "agent-gui.send",
         "description": "The send button of the GUI tab, which runs agent-gui.send with the text of the input field."
+      },
+      {
+        "name": "agent-gui.actions.open",
+        "description": "The GUI button of an agent tab in the section agent-gui.actions, which runs agent-gui.show with the tab.",
+        "many": true
       }
     ],
     "commands": [
       {
         "name": "agent-gui.show",
-        "description": "Opens the GUI tab of the terminal tab in the card of that tab with core.layout.open, which selects the GUI tab when the window already has it. The tab must be a tab of the terminal plugin of the setting terminalPlugin. Returns {tab} of the GUI tab.",
+        "description": "Opens the GUI tab of the terminal tab in the card of that tab with core.layout.open, which selects the GUI tab when the window already has it. The tab must be a tab of the terminal plugin of the setting terminalPlugin. The section agent-gui.actions and every GUI tab serve it. Returns {tab} of the GUI tab.",
         "params": {
           "type": "object",
           "properties": {

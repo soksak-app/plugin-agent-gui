@@ -10,10 +10,10 @@ import { after } from "./replay";
 const declared = new Set(manifest.exposes.commands.map((command) => command.name));
 
 describe("GUI page", () => {
-  it("watches core.grid, agents.session.list and the actions of the terminal plugin of the setting", async () => {
+  it("watches core.grid and agents.session.list", async () => {
     const { port } = open();
     await settle();
-    expect(port.watched().sort()).toEqual(["agents.session.list", "core.grid", "terminal.actions"]);
+    expect(port.watched().sort()).toEqual(["agents.session.list", "core.grid"]);
   });
 
   it("names the session and the program state in its header and reports them in agent-gui.view", async () => {

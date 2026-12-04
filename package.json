@@ -16,7 +16,9 @@
   "files": [
     "plugin.json",
     "ui/gui.html",
-    "ui/gui.js"
+    "ui/gui.js",
+    "ui/actions.html",
+    "ui/actions.js"
   ],
   "scripts": {
     "build": "node build.mjs",

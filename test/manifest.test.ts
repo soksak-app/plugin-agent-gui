@@ -33,7 +33,12 @@ describe("plugin.json", () => {
     expect(manifest.surface.params).toEqual({ type: "object", properties: { tab: { type: "string" } }, required: ["tab"] });
   });
 
-  it("ships the page and its bundle", () => {
-    expect(pkg.files).toEqual(["plugin.json", "ui/gui.html", "ui/gui.js"]);
+  it("declares the section agent-gui.actions and a default window sidebar set that holds it", () => {
+    expect(manifest.sections).toEqual([{ id: "agent-gui.actions", name: "에이전트 GUI", composition: { kind: "view", page: "ui/actions.html" }, height: 120 }]);
+    expect(manifest.sidebars).toEqual({ sets: [{ id: "agents", title: "에이전트 GUI", sections: ["agent-gui.actions"], layout: "list" }], window: { right: "agents" } });
+  });
+
+  it("ships the pages and their bundles", () => {
+    expect(pkg.files).toEqual(["plugin.json", "ui/gui.html", "ui/gui.js", "ui/actions.html", "ui/actions.js"]);
   });
 });

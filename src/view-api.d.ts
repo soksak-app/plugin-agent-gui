@@ -20,7 +20,7 @@ declare module "@soksak/plugin-api/view" {
       native: { on(name: string, listener: (event: any) => void): Promise<() => void> };
       settings: { read(): Promise<unknown>; on(listener: (value: unknown) => void): Promise<() => void> };
       // A status of the workbench or of a plugin of dependencies; the returned function ends the watch.
-      status: { watch(name: string, listener: (value: unknown) => void): () => void };
+      status: { watch(name: string, listener: (value: unknown) => void, options?: { surface: string }): () => void };
       error(where: string, text: string): Promise<void>;
     };
   }

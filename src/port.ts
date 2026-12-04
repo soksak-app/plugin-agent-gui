@@ -2,10 +2,16 @@
 // plugin. main.ts makes it from the view bridge; the tests answer it as the exposure answers.
 
 export interface Port {
-  /** Runs a command of core or of a plugin of dependencies and resolves with its result. */
-  call(name: string, params: Record<string, unknown>): Promise<any>;
-  /** Watches a status of core or of a plugin of dependencies; the listener gets each value. Returns the function that ends the watch. */
-  watch(name: string, listener: (value: unknown) => void): () => void;
+  /**
+   * Runs a command of core, of a plugin of dependencies or of the terminal plugin of the setting terminalPlugin and resolves with its result;
+   * surface names the surface that answers, such as the terminal tab of an action.
+   */
+  call(name: string, params: Record<string, unknown>, options?: { surface?: string }): Promise<any>;
+  /**
+   * Watches a status of core or of one of those plugins, on the surface that the options name; the listener gets each value. Returns the
+   * function that ends the watch.
+   */
+  watch(name: string, listener: (value: unknown) => void, options?: { surface?: string }): () => void;
   /** The settings of the plugin. */
   settings(): Promise<Record<string, unknown>>;
 }

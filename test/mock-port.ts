@@ -5,9 +5,9 @@ import type { Page } from "../src/session";
 import type { Look } from "./replay";
 
 export interface MockPort extends Port {
-  calls: Array<{ name: string; params: Record<string, any> }>;
-  /** Sends a value of a watched status to its listeners. */
-  emit(name: string, value: unknown): void;
+  calls: Array<{ name: string; params: Record<string, any>; surface?: string }>;
+  /** Sends a value of a watched status to its listeners, of the surface when one is named. */
+  emit(name: string, value: unknown, surface?: string): void;
   /** Answers the agents commands from the look. */
   show(look: Look | null): void;
   /** Answers a command with the reply of answer instead. */
@@ -44,21 +44,22 @@ export function createMockPort({ settings = { terminalPlugin: "terminal" } as Re
   };
   return {
     calls,
-    async call(name, params) {
-      calls.push({ name, params });
+    async call(name, params, options) {
+      calls.push(options?.surface === undefined ? { name, params } : { name, params, surface: options.surface });
       // The terminal plugin of the setting answers its action command, whatever its id.
       const reply = replies.get(name) ?? agents[name] ?? (name.endsWith(".action.set") ? () => null : undefined);
       if (reply === undefined) throw new Error(`the mock port serves no ${name}`);
       return structuredClone(await reply(params));
     },
-    watch(name, listener) {
-      if (!listeners.has(name)) listeners.set(name, new Set());
-      listeners.get(name)!.add(listener);
-      return () => listeners.get(name)?.delete(listener);
+    watch(name, listener, options) {
+      const key = options?.surface === undefined ? name : `${name}@${options.surface}`;
+      if (!listeners.has(key)) listeners.set(key, new Set());
+      listeners.get(key)!.add(listener);
+      return () => listeners.get(key)?.delete(listener);
     },
     settings: async () => settings,
-    emit(name, value) {
-      for (const listener of listeners.get(name) ?? []) listener(value);
+    emit(name, value, surface) {
+      for (const listener of listeners.get(surface === undefined ? name : `${name}@${surface}`) ?? []) listener(value);
     },
     show(next) {
       current = next;

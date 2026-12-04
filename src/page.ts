@@ -3,8 +3,7 @@
 // with the view bridge.
 import { el, control } from "./dom";
 import { createFollower, type SessionView } from "./follow";
-import { selectTui, showGui, terminalPlugin } from "./pairing";
-import { createTabActions } from "./tab-action";
+import { selectTui, showGui } from "./pairing";
 import { createInputQueue, type Line } from "./input-queue";
 import { drawStatusLine, statusLine } from "./status-line";
 import type { Grid, Port } from "./port";
@@ -183,20 +182,12 @@ export function startPage({ port, root, tab, failed = () => {}, now = () => Date
     },
   });
   const follower = createFollower({ port, tab, changed: draw });
-  // The [GUI] action on the agent tabs of the agents plugin, whose press opens or selects the GUI tab of that tab.
-  const tabActions = createTabActions({ port, plugin: () => terminalPlugin(port), show: (terminal) => showGui(port, grid, { tab: terminal }), failed });
-  const started = tabActions.start().catch((error) => failed(error instanceof Error ? error.message : String(error)));
   const stops = [
     port.watch("core.grid", (value) => {
       grid = value as Grid | null;
       follower.grid(value);
     }),
-    port.watch("agents.session.list", (value) => {
-      follower.rows(value);
-      const tabs = Array.isArray(value) ? value.map((row) => row?.tab).filter((entry): entry is string => typeof entry === "string") : [];
-      void started.then(() => tabActions.sync(tabs)).catch((error) => failed(error instanceof Error ? error.message : String(error)));
-    }),
-    () => tabActions.stop(),
+    port.watch("agents.session.list", (value) => follower.rows(value)),
   ];
 
   return {

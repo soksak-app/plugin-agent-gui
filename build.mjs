@@ -1,14 +1,18 @@
-// The page bundle of agent-gui: esbuild writes one ESM file, ui/gui.js, from src/main.ts for the view page ui/gui.html.
+// The page bundles of agent-gui: esbuild writes one ESM file for each page, ui/gui.js of the GUI tab from src/main.ts and ui/actions.js of
+// the section agent-gui.actions from src/section-main.ts.
 import { build, context } from "esbuild";
-const options = {
-  entryPoints: ["src/main.ts"], bundle: true, format: "esm", platform: "browser", target: "es2022",
+const common = {
+  bundle: true, format: "esm", platform: "browser", target: "es2022",
   // The host resolves the plugin API through the import map of the view (core docs/spec/plugins.md#view-surfaces).
   external: ["@soksak/plugin-api", "@soksak/plugin-api/*"],
-  outfile: "ui/gui.js", minify: false, legalComments: "none", logLevel: "info",
+  minify: false, legalComments: "none", logLevel: "info",
 };
+const pages = [
+  { ...common, entryPoints: ["src/main.ts"], outfile: "ui/gui.js" },
+  { ...common, entryPoints: ["src/section-main.ts"], outfile: "ui/actions.js" },
+];
 if (process.argv.includes("--watch")) {
-  const watcher = await context(options);
-  await watcher.watch();
+  for (const options of pages) await (await context(options)).watch();
 } else {
-  await build(options);
+  for (const options of pages) await build(options);
 }
