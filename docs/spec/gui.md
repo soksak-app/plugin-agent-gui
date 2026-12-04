@@ -45,6 +45,21 @@ The first read asks `agents.session.read {tab, from: 0, count: 1}` for the sessi
 
 The header shows the title of the session and the program state of the terminal tab: `작업 중`, `응답 필요`, `대기`, `오류`, `실행 중인 에이전트 없음` for a tab without a program state, and `터미널 탭 없음` when the window no longer holds the tab. The status `agent-gui.view` holds `{tab, paired, session, title, program, from, total, queue, error}`.
 
+## Conversation
+
+The conversation draws one row for each item, with the element name `agent-gui.row` and `data-kind` (`src/rows.ts`, `src/conversation.ts`):
+
+- **Prompt** (`user`): the text of the person; a command such as `/compact` as a chip with its arguments; a shell line as `! <line>`; the count of its images.
+- **Answer** (`text`): markdown, drawn as elements: fenced code, headings, lists with check marks, quotes, tables, rules and paragraphs, with inline code, strong, emphasis and links, whose address is their title. A text is never markup.
+- **Thinking**: folded, with its time.
+- **Call** (`tool`): the line `<mark> <object> <verb>` with the short result and the time of the call ([calls](#calls)), `data-tool` with the kind and `data-state` with the state. The verb follows the kind and the state, such as `명령 실행 중`, `편집함` and `편집함 · 실패`. Under the line, by kind: the command and its output for a shell call; the path and the diff for a write; the path for a read; the type, the background mark, the calls, the tokens, the time and the model of a subagent, with the last call of a running one, its instruction and its result folded ([subagents](#subagents)); the list of a todo call; the plan as markdown; the questions, the options and the answer of a question; the receiver and the text of a sent message; the server and the tool of an MCP call with its input and result folded; and the folded result of a search, a web call, a skill or another tool. A failed call shows its error text. An output longer than 12 lines shows its first 12 lines and folds the rest.
+- **Group**: consecutive reads and searches that ended well form one folded row, `파일 N개 읽음 · 검색 M회`; an empty thinking block between them does not break the group. A call whose `parent` is a subagent call is drawn in the row of that subagent, not as a row.
+- **Message** (`message`): a message of another session, with `←`, its name and its folder, and the message that its report answers; a message that the session sends is the call of kind `message` with `→` and its receiver.
+- **Turn**: `턴 완료` with the time of the turn.
+- **System**: a background task notice `백그라운드 작업 완료`, `실패` or `중단됨` with its summary; a compaction with its tokens before and after; a recap; a command output without the control sequences of a terminal; an error and a hook error; a scheduled run; a goal; the start and end of the plan mode; a request of the application; the delivery of a sent message.
+
+A row has a key that stays while its item stays: the identifier of its prompt, answer, call or message, the identifier of the first call of a group, or the index of its item. A redraw builds again only the rows whose content changed and keeps the element of every other row, so a folded block that the person opened stays open. The view stays at the end of the conversation while it was at the end before the redraw. While the first loaded item is not the first item of the session, the button `이전 항목 N개 더 보기` (element `agent-gui.older`) stands above the rows and runs `agent-gui.older` ([following](#following)).
+
 ## Calls
 
 A call has a short result that states only what its result holds (`src/summaries.ts`): the line count of a read, `+added −removed` of a write, the match count of a search, the output line count of a shell command or `백그라운드` for a command that runs in the background. A call without such a count, or one that still runs, has no summary.

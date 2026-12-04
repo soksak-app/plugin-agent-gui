@@ -156,6 +156,10 @@
         "name": "agent-gui.row",
         "description": "One row of the conversation: a prompt, an answer, a thinking block, a call, a group of calls, a message, a task notice, a turn end or a system row; data-kind names its kind.",
         "many": true
+      },
+      {
+        "name": "agent-gui.older",
+        "description": "The button above the conversation that runs agent-gui.older and loads the items before the first loaded item."
       }
     ],
     "commands": [
@@ -197,6 +201,29 @@
         },
         "result": {
           "type": "null"
+        }
+      },
+      {
+        "name": "agent-gui.older",
+        "description": "Loads the page of the conversation before the first loaded item and draws it above the loaded rows. Returns {from, total}.",
+        "params": {
+          "type": "object",
+          "properties": {}
+        },
+        "result": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "integer"
+            },
+            "total": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "from",
+            "total"
+          ]
         }
       }
     ]

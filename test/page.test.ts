@@ -2,24 +2,12 @@
 // The page of a GUI tab (docs/spec/gui.md#pairing): the header, [TUI] through its declared command, the status agent-gui.view and the
 // statuses that the page watches, on the mock of the exposure boundary.
 import { describe, expect, it } from "vitest";
-import { createBinder } from "@soksak/plugin-api";
 import manifest from "../plugin.json";
-import { startPage } from "../src/page";
-import { createMockPort, gridWith, settle } from "./mock-port";
+import { gridWith, settle } from "./mock-port";
+import { open } from "./open-page";
 import { after } from "./replay";
 
 const declared = new Set(manifest.exposes.commands.map((command) => command.name));
-
-export function open(text = "Use the Bash tool") {
-  const root = document.createElement("div");
-  document.body.replaceChildren(root);
-  const port = createMockPort({ look: after(text) });
-  const page = startPage({ port, root, tab: "t" });
-  // The binder of the page runs a control through the command of its data-command, as expose.delegate does in the window.
-  const binder = createBinder((name, params) => page.commands[name](params), { check: (name) => { if (!declared.has(name)) throw new Error(`${name} is not declared`); } });
-  binder.delegate(root);
-  return { port, page, binder, root };
-}
 
 describe("GUI page", () => {
   it("watches core.grid, agents.session.list and the actions of the terminal plugin of the setting", async () => {

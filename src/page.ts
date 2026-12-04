@@ -6,7 +6,7 @@ import { createFollower, type SessionView } from "./follow";
 import { selectTui, showGui, terminalPlugin } from "./pairing";
 import { createTabActions } from "./tab-action";
 import type { Grid, Port } from "./port";
-import { drawConversation } from "./conversation";
+import { CONVERSATION_CSS, createConversation } from "./conversation";
 
 /** The value of the status agent-gui.view. */
 export interface ViewStatus {
@@ -64,7 +64,8 @@ export function startPage({ port, root, tab, failed = () => {} }: { port: Port; 
   const tui = control(el("button", { type: "button", title: "터미널 탭으로" }, "TUI"), "agent-gui.tui", "agent-gui.tui");
   const error = el("div", { class: "error", hidden: true });
   const conversation = el("main", { class: "conversation", "data-expose": "agent-gui.conversation" });
-  root.append(el("style", {}, PAGE_CSS), el("div", { class: "gui" }, el("header", { class: "head" }, title, state, tui), error, conversation));
+  const drawn = createConversation(conversation);
+  root.append(el("style", {}, PAGE_CSS + CONVERSATION_CSS), el("div", { class: "gui" }, el("header", { class: "head" }, title, state, tui), error, conversation));
 
   const status = (): ViewStatus => {
     const view = follower.view();
@@ -79,7 +80,7 @@ export function startPage({ port, root, tab, failed = () => {} }: { port: Port; 
     state.textContent = programLabel(view);
     error.hidden = view.error === null;
     error.textContent = view.error ?? "";
-    drawConversation(conversation, view);
+    drawn.draw(view);
     const value = status();
     for (const listener of listeners) listener(value);
   }
@@ -105,6 +106,7 @@ export function startPage({ port, root, tab, failed = () => {} }: { port: Port; 
     commands: {
       "agent-gui.show": (params) => showGui(port, grid, params as { tab: string }),
       "agent-gui.tui": () => selectTui(port, grid, tab),
+      "agent-gui.older": () => follower.older(),
     },
     status,
     subscribe(listener) {
