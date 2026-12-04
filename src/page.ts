@@ -6,7 +6,7 @@ import { createFollower, type SessionView } from "./follow";
 import { selectTui, showGui } from "./pairing";
 import { createInputQueue, type Line } from "./input-queue";
 import { drawStatusLine, statusLine } from "./status-line";
-import type { Grid, Port } from "./port";
+import { findTab, type Grid, type Port } from "./port";
 import { CONVERSATION_CSS, createConversation } from "./conversation";
 import { PANEL_CSS, drawPanel } from "./panel";
 import { AGENT_APPS } from "./auto-gui";
@@ -125,8 +125,10 @@ export function lineLabel(line: Line): string {
   }
 }
 
-export function startPage({ port, root, tab: first, failed = () => {}, now = () => Date.now(), saveDelay = 300, resumeWait = 10000 }: {
+export function startPage({ port, root, tab: first, surface, failed = () => {}, now = () => Date.now(), saveDelay = 300, resumeWait = 10000 }: {
   port: Port; root: HTMLElement; tab: string; failed?: (text: string) => void; now?: () => number;
+  /** The tab of the GUI tab itself in core.grid, the surface of its start values; the seen mark needs it. */
+  surface?: string;
   /** The milliseconds that a change of the saved state waits before it is written, so a burst of changes writes once. */
   saveDelay?: number;
   /** The milliseconds that agent-gui.resume waits for core.grid to show the tab of the resumed session. */
@@ -422,6 +424,8 @@ export function startPage({ port, root, tab: first, failed = () => {}, now = () 
     drawn.stick();
     follower.pair(next);
     follower.grid(grid);
+    marked = false;
+    markSeen();
     save();
   }
 
@@ -446,13 +450,35 @@ export function startPage({ port, root, tab: first, failed = () => {}, now = () 
     });
   }
 
+  // The seen mark (docs/spec/gui.md#seen): while the GUI tab is the shown tab of its card, an unread row of the followed tab in
+  // agents.session.list is marked seen with agents.session.seen {tab}, once for each unread value, so the list of the agents plugin does
+  // not keep a session unread that the person reads here.
+  let rows: unknown = null;
+  let marked = false;
+  function markSeen(): void {
+    const row = Array.isArray(rows) ? rows.find((entry) => entry !== null && typeof entry === "object" && entry.tab === tab) : undefined;
+    if (row?.unread !== true) {
+      marked = false;
+      return;
+    }
+    const shown = surface !== undefined && findTab(grid, surface)?.entry.active === true;
+    if (!shown || marked) return;
+    marked = true;
+    port.call("agents.session.seen", { tab }).catch((reason) => failed(`agents.session.seen: ${reason instanceof Error ? reason.message : String(reason)}`));
+  }
+
   const stops = [
     port.watch("core.grid", (value) => {
       grid = value as Grid | null;
       for (const check of [...showing]) check();
       follower.grid(value);
+      markSeen();
     }),
-    port.watch("agents.session.list", (value) => follower.rows(value)),
+    port.watch("agents.session.list", (value) => {
+      rows = value;
+      follower.rows(value);
+      markSeen();
+    }),
   ];
 
   return {

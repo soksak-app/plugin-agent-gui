@@ -12,7 +12,7 @@ GUI 탭은 터미널 탭에서 도는 에이전트 세션의 대화를 그리고
 - 에이전트 앱을 도는 터미널 탭 위의 라벨 `GUI` 의 탭 액션 `gui`. core 가 그리고 실행한다([탭 액션](#탭-액션)).
 - 섹션 `agent-gui.actions`(view 페이지 `ui/actions.html`)와 이를 오른쪽 창 사이드바에 담는 사이드바 세트([섹션](#섹션));
 - `requires` `["terminal"]` 과 범주 `terminal` 의 설정 `terminalPlugin`. GUI 탭은 이 터미널 플러그인의 탭과 짝을 짓는다.
-- `dependencies` `{"@soksak/plugin-agents": ">=0.0.14"}`. view 는 자기 플러그인이 여기 적은 플러그인의 선언된 명령과 status 만 쓸 수 있다(core 의 view 표면 명세). GUI 는 `agents.session.read`, `agents.session.meta`, `agents.session.submit`, `agents.session.choices`, `agents.session.answer`, `agents.session.interrupt`, `agents.session.resume` 와 status `agents.session.list` 를 쓴다. 이 호출은 표면을 적지 않는다. core 는 의존 플러그인의 명령을 그 명령을 등록한 탭 표면에서 실행하고, 그런 탭 표면이 없으면 그 명령을 등록한 섹션 표면에서 실행하며, agents 플러그인은 섹션에서 등록한다.
+- `dependencies` `{"@soksak/plugin-agents": ">=0.0.14"}`. view 는 자기 플러그인이 여기 적은 플러그인의 선언된 명령과 status 만 쓸 수 있다(core 의 view 표면 명세). GUI 는 `agents.session.read`, `agents.session.meta`, `agents.session.submit`, `agents.session.choices`, `agents.session.answer`, `agents.session.interrupt`, `agents.session.clear`, `agents.session.resume`, `agents.session.seen` 과 status `agents.session.list` 를 쓴다. 이 호출은 표면을 적지 않는다. core 는 의존 플러그인의 명령을 그 명령을 등록한 탭 표면에서 실행하고, 그런 탭 표면이 없으면 그 명령을 등록한 섹션 표면에서 실행하며, agents 플러그인은 섹션에서 등록한다.
 
 ## 데이터
 
@@ -23,6 +23,8 @@ GUI 탭은 터미널 탭에서 도는 에이전트 세션의 대화를 그리고
 - `agents.session.submit {tab, text}` 는 세션에 한 줄을 입력한다.
 - `agents.session.choices {tab}` 는 기다리는 프로그램의 화면이 보이는 선택지 `{index, text, current}` 를 주고, `agents.session.answer {tab, index, text?}` 가 하나를 고른다([대기](#대기)).
 - `agents.session.interrupt {tab}` 는 세션의 턴을 멈춘다([중지](#중지)).
+- `agents.session.clear {tab}` 은 중지가 되돌려 놓은 프롬프트 같은 에이전트의 입력 줄을 비운다([입력 대기열](#입력-대기열)).
+- `agents.session.seen {tab}` 은 agents 플러그인의 목록에서 그 탭의 세션을 읽은 것으로 표시한다([읽음](#읽음)).
 
 `src/session.ts` 가 이 응답을 읽고, GUI 가 그리는 멤버가 없는 응답은 거절한다.
 
@@ -66,6 +68,10 @@ GUI 탭은 터미널 탭의 세션을 따라간다(`src/follow.ts`). 두 status 
 머리는 세션 제목과 터미널 탭의 프로그램 상태를 보인다. `작업 중`, `응답 필요`, `대기`, `오류`, 프로그램이 에이전트 앱이 아니거나 프로그램 상태가 없는 탭은 `에이전트 끝남`([전환](#전환)), 창에 탭이 없으면 `터미널 탭 없음`. status `agent-gui.view` 는 `{tab, paired, session, title, program, from, total, queue, wait, panel, error}` 를 담는다.
 
 GUI 탭의 탭은 탭 보고 `tab.title` 로 따라가는 세션의 제목을 보인다. 세션 제목, 없으면 터미널 탭 에이전트 앱의 이름(`Claude Code`, `Codex`)이고, 제어 문자를 빼고 256자로 자른다. GUI 는 제목이 바뀔 때 보내고 둘 다 모르는 동안은 보내지 않으므로, 그때까지 탭은 제 이름을 보인다.
+
+## 읽음
+
+agents 플러그인은 터미널 탭이 카드의 보이는 탭이 아닐 때 턴이 끝나면 세션을 읽지 않음으로 표시하고, `agents.session.list` 의 그 탭 행은 `unread` 를 담는다. GUI 탭은 그 카드에 서므로, 사람이 GUI 탭에서 세션을 읽는 동안 터미널 탭은 숨어 있고 답마다 세션은 읽지 않음으로 남는다. 그래서 GUI 탭이 읽음으로 표시한다. GUI 탭이 카드의 보이는 탭인 동안(`core.grid` 에서 시작 값의 표면인 자기 탭의 `active`) 따라가는 탭의 행이 `unread` true 를 담으면 `agents.session.seen {tab}` 을 부른다. 읽지 않음 값마다 한 번 부른다. 여전히 읽지 않음인 값은 다시 부르지 않고, 읽은 값 뒤의 다음 읽지 않음 값(다음 턴의 끝 등)은 다시 부른다. 보이게 된 GUI 탭은 읽지 않은 세션을 바로 표시하고, 숨은 GUI 탭은 아무것도 표시하지 않는다. 다른 탭으로 [재개](#재개)하면 그 탭의 세션이 읽지 않음일 때 표시한다. 거부는 view 의 오류 기록에 `agents.session.seen: <text>` 로 간다.
 
 ## 대화
 

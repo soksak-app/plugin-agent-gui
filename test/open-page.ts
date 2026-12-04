@@ -7,11 +7,11 @@ import { after } from "./replay";
 
 const declared = new Set(manifest.exposes.commands.map((command) => command.name));
 
-export function open(text = "Use the Bash tool") {
+export function open(text = "Use the Bash tool", { failed }: { failed?: (text: string) => void } = {}) {
   const root = document.createElement("div");
   document.body.replaceChildren(root);
   const port = createMockPort({ look: after(text) });
-  const page = startPage({ port, root, tab: "t" });
+  const page = startPage({ port, root, tab: "t", surface: "gui", failed });
   // The binder of the page runs a control through the command of its data-command, as expose.delegate does in the window.
   const binder = createBinder((name, params) => page.commands[name](params), { check: (name) => { if (!declared.has(name)) throw new Error(`${name} is not declared`); } });
   binder.delegate(root);

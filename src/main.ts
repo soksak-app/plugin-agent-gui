@@ -11,7 +11,7 @@ if (typeof tab !== "string" || tab === "") {
   throw new Error("the GUI tab has no parameter tab");
 }
 const root = document.body;
-const gui = startPage({ port: page.port, root, tab, failed: page.failed });
+const gui = startPage({ port: page.port, root, tab, surface: page.start.surface, failed: page.failed });
 await page.expose.status("agent-gui.view", gui.status, gui.subscribe);
 await register(page, root, gui.commands, ["agent-gui.tui", "agent-gui.ended", "agent-gui.ended.terminal", "agent-gui.ended.resume", "agent-gui.reconnect", "agent-gui.conversation", "agent-gui.row", "agent-gui.older", "agent-gui.wait", "agent-gui.wait.choice", "agent-gui.wait.terminal", "agent-gui.panel", "agent-gui.panel.toggle", "agent-gui.status-line",
   "agent-gui.queue.chip", "agent-gui.queue.remove", "agent-gui.input", "agent-gui.stop", "agent-gui.send"]);

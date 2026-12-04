@@ -12,7 +12,7 @@ The plugin `agent-gui` (package `soksak-plugin-agent-gui`) declares:
 - the tab action `gui` with the label `GUI` on the terminal tabs that run an agent app, which core draws and runs ([tab action](#tab-action));
 - the section `agent-gui.actions`, the view page `ui/actions.html`, and the sidebar set that holds it in the right window sidebar ([section](#section));
 - `requires` `["terminal"]` and the setting `terminalPlugin` of the category `terminal`, the terminal plugin whose tabs a GUI tab pairs with;
-- `dependencies` `{"@soksak/plugin-agents": ">=0.0.14"}`, because a view runs only the declared commands and statuses of a plugin that its own plugin lists there, as the view surfaces of core state. The GUI uses `agents.session.read`, `agents.session.meta`, `agents.session.submit`, `agents.session.choices`, `agents.session.answer`, `agents.session.interrupt`, `agents.session.resume` and the status `agents.session.list`. It runs them without a surface: core serves a command of a dependency on its tab surface that registered it and, while none did, on its section surface that registered it, which is where the agents plugin registers them.
+- `dependencies` `{"@soksak/plugin-agents": ">=0.0.14"}`, because a view runs only the declared commands and statuses of a plugin that its own plugin lists there, as the view surfaces of core state. The GUI uses `agents.session.read`, `agents.session.meta`, `agents.session.submit`, `agents.session.choices`, `agents.session.answer`, `agents.session.interrupt`, `agents.session.clear`, `agents.session.resume`, `agents.session.seen` and the status `agents.session.list`. It runs them without a surface: core serves a command of a dependency on its tab surface that registered it and, while none did, on its section surface that registered it, which is where the agents plugin registers them.
 
 ## Data
 
@@ -23,6 +23,8 @@ Every value comes from the agents plugin:
 - `agents.session.submit {tab, text}` types one line into the session.
 - `agents.session.choices {tab}` gives the choices `{index, text, current}` that the screen of a waiting program shows, and `agents.session.answer {tab, index, text?}` picks one ([wait](#wait)).
 - `agents.session.interrupt {tab}` interrupts the turn of the session ([stop](#stop)).
+- `agents.session.clear {tab}` empties the input line of the agent, such as the prompt that an interrupt put back there ([input queue](#input-queue)).
+- `agents.session.seen {tab}` marks the session of the tab seen in the list of the agents plugin ([seen](#seen)).
 
 `src/session.ts` reads these replies and refuses a reply that lacks the members the GUI draws.
 
@@ -66,6 +68,10 @@ The first read asks `agents.session.read {tab, from: 0, count: 1}` for the sessi
 The header shows the title of the session and the program state of the terminal tab: `작업 중`, `응답 필요`, `대기`, `오류`, `에이전트 끝남` for a tab whose program is no agent app or that has no program state ([switch](#switch)), and `터미널 탭 없음` when the window no longer holds the tab. The status `agent-gui.view` holds `{tab, paired, session, title, program, from, total, queue, wait, panel, error}`.
 
 The tab of the GUI tab shows the title of the session that it follows through the tab report `tab.title`: the title of the session, else the name of the agent app of the terminal tab (`Claude Code`, `Codex`), without control characters and cut to 256 characters. The GUI sends a title when it changes and none while it knows neither, so the tab keeps its name until then.
+
+## Seen
+
+The agents plugin marks a session unread when its turn ends while its terminal tab is not the shown tab of its card, and the row of the tab in `agents.session.list` holds `unread`. The GUI tab stands in that card, so while the person reads the session in the GUI tab the terminal tab is hidden and each answer leaves the session unread. The GUI tab therefore marks it seen: while the GUI tab is the shown tab of its card (`active` of its own tab in `core.grid`, the tab of the surface of its start values) and the row of the tab that it follows holds `unread` true, it calls `agents.session.seen {tab}`. It calls once for each unread value: a value that is still unread calls nothing again, and the next unread value after a read one, such as the end of the next turn, calls again. A GUI tab that becomes shown marks an unread session at once, and a hidden GUI tab marks nothing. A [resume](#resume) to another tab marks the session of that tab when it is unread. A refusal goes to the error log of the view with `agents.session.seen: <text>`.
 
 ## Conversation
 
