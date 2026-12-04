@@ -11,7 +11,7 @@ GUI 탭은 터미널 탭에서 도는 에이전트 세션의 대화를 그리고
 - 탭 표면 view 페이지 `ui/gui.html`. 탭은 매개변수 `tab`, 곧 짝을 짓는 터미널 탭을 받는다.
 - 섹션 `agent-gui.actions`(view 페이지 `ui/actions.html`)와 이를 오른쪽 창 사이드바에 담는 사이드바 세트([섹션](#섹션));
 - `requires` `["terminal"]` 과 범주 `terminal` 의 설정 `terminalPlugin`. GUI 탭은 이 터미널 플러그인의 탭과 짝을 짓는다.
-- `dependencies` `{"@soksak/plugin-agents": ">=0.0.14"}`. view 는 자기 플러그인이 여기 적은 플러그인의 선언된 명령과 status 만 쓸 수 있다(core 의 view 표면 명세). GUI 는 `agents.session.read`, `agents.session.meta`, `agents.session.submit`, `agents.session.choices`, `agents.session.answer`, `agents.session.interrupt`, `agents.session.resume` 와 status `agents.session.list` 를 쓴다.
+- `dependencies` `{"@soksak/plugin-agents": ">=0.0.14"}`. view 는 자기 플러그인이 여기 적은 플러그인의 선언된 명령과 status 만 쓸 수 있다(core 의 view 표면 명세). GUI 는 `agents.session.read`, `agents.session.meta`, `agents.session.submit`, `agents.session.choices`, `agents.session.answer`, `agents.session.interrupt`, `agents.session.resume` 와 status `agents.session.list` 를 쓴다. 이 호출은 표면을 적지 않는다. core 는 의존 플러그인의 명령을 그 명령을 등록한 탭 표면에서 실행하고, 그런 탭 표면이 없으면 그 명령을 등록한 섹션 표면에서 실행하며, agents 플러그인은 섹션에서 등록한다.
 
 ## 데이터
 
@@ -40,9 +40,9 @@ GUI 탭은 매개변수 `tab` 에 터미널 탭을 적고, 그 탭의 카드에 
 
 ## 탭 액션
 
-섹션은 설정 `terminalPlugin` 의 터미널 플러그인을 통해 `core.grid` 의 각 에이전트 탭에 라벨 `GUI` 의 액션 `agent-gui.show` 를 건다(`src/action-host.ts`). 그 탭의 표면에서 `<plugin>.action.set {tab, id: "agent-gui.show", label: "GUI", owner: "agent-gui"}`. 탭이 에이전트 앱을 도는 동안 한 번, 끝난 뒤 다시 돌면 다시, 거절된 설정은 `core.grid` 의 다음 값에서 다시 걸고, 거절 글은 view 의 오류 기록으로 간다. 플러그인 id 는 설정 값이며 고정된 이름이 아니고, 터미널 플러그인은 이 플러그인의 의존이 아니다.
+섹션은 설정 `terminalPlugin` 의 터미널 플러그인을 통해 `core.grid` 의 각 에이전트 탭에 라벨 `GUI` 의 액션 `agent-gui.show` 를 건다(`src/action-host.ts`). 그 탭의 표면에서 `<plugin>.action.set {tab, id: "agent-gui.show", label: "GUI", owner: "agent-gui"}`. 탭이 에이전트 앱을 도는 동안 한 번, 끝난 뒤 다시 돌면 다시, 거절된 설정은 `core.grid` 의 다음 값에서 다시 걸고, 거절 글은 view 의 오류 기록으로 간다. 플러그인 id 는 설정 값이며 고정된 이름이 아니고, 터미널 플러그인은 이 플러그인의 의존이 아니다. core 는 범주 설정이 가리키는 플러그인을 view 의 의존으로 다루고, 호출은 `runtime.command.run {name, params, surface}` 에 그 탭의 표면을 적으므로 설정이 그 탭에 닿는다.
 
-섹션은 그런 탭마다 그 표면에서 `<plugin>.actions` 를 지켜본다. 값은 `{actions, presses, sequence}` 이고, `presses` 는 마지막 누름들 `{tab, id, owner, seq, at}`, `sequence` 는 마지막 누름의 `seq` 다. 첫 값의 `sequence` 가 시작점이다. 뒤의 값마다 마지막으로 처리한 것보다 큰 `seq` 의 누름을 목록 순서대로 처리하므로, watch 가 뒤의 값으로 합친 누름도 처리된다. owner `agent-gui` 의 액션 `agent-gui.show` 누름은 `agent-gui.show` 처럼 그 탭의 GUI 탭을 열거나 고른다.
+섹션은 그런 탭마다 그 표면에서 `runtime.status.watch {name, surface}` 로 `<plugin>.actions` 를 지켜본다. 값은 `{actions, presses, sequence}` 이고, `presses` 는 마지막 누름들 `{tab, id, owner, seq, at}`, `sequence` 는 마지막 누름의 `seq` 다. 첫 값의 `sequence` 가 시작점이다. 뒤의 값마다 마지막으로 처리한 것보다 큰 `seq` 의 누름을 목록 순서대로 처리하므로, watch 가 뒤의 값으로 합친 누름도 처리된다. owner `agent-gui` 의 액션 `agent-gui.show` 누름은 `agent-gui.show` 처럼 그 탭의 GUI 탭을 열거나 고른다.
 
 ## 자동 GUI
 

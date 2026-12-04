@@ -9,7 +9,6 @@ interface Window {
 
 declare module "@soksak/plugin-api/view" {
   export interface ViewBridge {
-    calls: { request(command: string, params: unknown): Promise<any> };
     commands: { register(name: string, run: (params: any) => unknown): Promise<void> };
     exposure: {
       register(kind: string, name: string): Promise<unknown>;
@@ -22,6 +21,9 @@ declare module "@soksak/plugin-api/view" {
       // A status of the workbench or of a plugin of dependencies; the returned function ends the watch.
       status: { watch(name: string, listener: (value: unknown) => void, options?: { surface: string }): () => void };
       error(where: string, text: string): Promise<void>;
+      // A command of core, of the plugin, of a plugin of dependencies or of the plugin of a category setting; with surface it runs on that
+      // surface of the plugin of the command.
+      command(name: string, params?: unknown, options?: { surface?: string }): Promise<any>;
     };
   }
   export function createViewBridge(options: { handler: unknown; report: (event: { kind: string; [key: string]: unknown }) => void }): ViewBridge;

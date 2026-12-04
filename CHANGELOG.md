@@ -15,3 +15,5 @@
 - G8: The settings `autoClaude` and `autoCodex` open the GUI tab of a terminal tab when that agent starts in it.
 - G11: The button `중지` beside the input runs `agent-gui.stop`, which calls `agents.session.interrupt {tab}`; a refusal hides it.
 - G13: The ended line offers `재개`, which runs `agent-gui.resume`: it resumes the session of the last meta values with `agents.session.resume` and follows the terminal tab that shows the returned owned session; the tab state keeps the followed tab, and the replay fixture holds the home of the meta values.
+- G9: The GUI tab runs the session commands of the agents plugin by name, which core 0.0.69 serves from the section of the agents plugin.
+- G12: The section sets the [GUI] action and follows `<plugin>.actions` on the surface of each agent tab, through `runtime.command.run` and `runtime.status.watch` with the surface of the tab.

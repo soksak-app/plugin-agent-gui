@@ -30,8 +30,10 @@ export function connect(where: string): PageBridge {
     report: (text) => bridge.runtime.error(where, text),
   }, () => start.declarations);
   const port: Port = {
-    // A view call names no surface; the core routes a command of another plugin to the surface that registered it.
-    call: (name, params) => bridge.calls.request(name, params),
+    // A call with a surface runs the command on that surface of its plugin, such as a terminal tab of the plugin of the setting
+    // terminalPlugin; a call without one runs where core routes it, which for a command of another plugin is the tab surface or, while
+    // no tab surface registered it, the section surface that registered it (core docs/spec/native-surfaces.md#view-surfaces).
+    call: (name, params, options) => bridge.runtime.command(name, params, options?.surface === undefined ? {} : { surface: options.surface }),
     watch: (name, listener, options) => bridge.runtime.status.watch(name, listener, options?.surface === undefined ? undefined : { surface: options.surface }),
     settings: async () => ((await bridge.runtime.settings.read()) ?? {}) as Record<string, unknown>,
   };

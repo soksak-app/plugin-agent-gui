@@ -15,3 +15,5 @@
 - G8: 설정 `autoClaude`, `autoCodex` 가 터미널 탭에서 그 에이전트가 시작하면 그 탭의 GUI 탭을 연다.
 - G11: 입력 옆 `중지` 버튼이 `agents.session.interrupt {tab}` 을 부르는 `agent-gui.stop` 을 실행하고, 거절되면 숨는다.
 - G13: 끝남 줄의 `재개` 가 `agent-gui.resume` 을 실행한다. 마지막 메타 값의 세션을 `agents.session.resume` 으로 재개하고, 돌려받은 소유 세션을 보이는 터미널 탭을 따라간다. 탭 상태가 따라가는 탭을 지니고, 재생 픽스처는 메타 값의 홈을 지닌다.
+- G9: GUI 탭이 agents 플러그인의 세션 명령을 이름으로 실행하고, core 0.0.69 가 agents 플러그인의 섹션에서 그것을 제공한다.
+- G12: 섹션이 탭의 표면을 적은 `runtime.command.run` 과 `runtime.status.watch` 로 각 에이전트 탭의 표면에서 [GUI] 액션을 걸고 `<plugin>.actions` 를 따라간다.
