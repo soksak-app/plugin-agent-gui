@@ -21,8 +21,11 @@ export interface Line {
 }
 
 export interface QueueDeps {
-  /** L1: types the line into the session; a rejection is a failed submit. */
-  submit(text: string): Promise<unknown>;
+  /**
+   * L1: types the line into the session; a rejection is a failed submit. line stands for the line in the queue, the same object for each
+   * try of the line and another for every other line, also one of the same text.
+   */
+  submit(text: string, line: object): Promise<unknown>;
   /** Whether the program waits for the person now. */
   blocked(): boolean;
   /** Receives the lines after each change. */
@@ -93,7 +96,7 @@ export function createInputQueue(deps: QueueDeps): InputQueue {
     next.reason = null;
     next.tries += 1;
     changed();
-    deps.submit(next.text).then(() => {
+    deps.submit(next.text, next).then(() => {
       // The take may have arrived before the submit answered.
       if (next.state !== "injecting" || !entries.includes(next)) return;
       stopTimer();

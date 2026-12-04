@@ -87,18 +87,26 @@ describe("stop", () => {
     expect(page.status().queue.map((line) => line.state)).toEqual(["injecting", "held"]);
   });
 
-  it("submits nothing while the clear is refused and stops the line with the refusal", async () => {
+  it("submits nothing while the clear is refused, stops that line with the refusal and submits the lines after it without a clear", async () => {
     const { port, page } = open();
     port.answer("agents.session.interrupt", ({ tab }) => ({ tab }));
-    port.answer("agents.session.clear", () => { throw new Error("the input line of tab t still reads text"); });
+    port.answer("agents.session.clear", () => { throw new Error("the session of tab t shows no input line of claude"); });
     port.emit("core.grid", gridWith({ ...WORKING, state: "idle" }));
     await settle();
     await page.commands["agent-gui.stop"]({});
     await page.commands["agent-gui.send"]({ text: "next line" });
     await settle();
     expect(port.calls.filter(({ name }) => name === "agents.session.submit")).toEqual([]);
+    // The refused clear is a refused submit of the line: it is tried once more, clear first, and then stops.
     expect(port.calls.filter(({ name }) => name === "agents.session.clear")).toHaveLength(2);
-    expect(page.status().queue).toEqual([{ text: "next line", state: "stuck", reason: "the input line of tab t still reads text" }]);
+    expect(page.status().queue).toEqual([{ text: "next line", state: "stuck", reason: "the session of tab t shows no input line of claude" }]);
+
+    // The clear belonged to that line: a later line, also the same text sent again, is submitted as before.
+    await page.commands["agent-gui.send"]({ text: "next line" });
+    await settle();
+    expect(port.calls.filter(({ name }) => name === "agents.session.clear")).toHaveLength(2);
+    expect(port.calls.filter(({ name }) => name === "agents.session.submit")).toEqual([{ name: "agents.session.submit", params: { tab: "t", text: "next line" } }]);
+    expect(page.status().queue.map((line) => line.state)).toEqual(["stuck", "injecting"]);
   });
 
   it("clears nothing before a line when no interrupt came before it", async () => {

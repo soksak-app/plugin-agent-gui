@@ -394,14 +394,21 @@ export function startPage({ port, root, tab: first, surface, failed = () => {}, 
   conversation.addEventListener("scroll", () => save());
 
   // The terminal tab whose turn agent-gui.stop interrupted: the agent put the interrupted prompt back into its input line, so the first
-  // line after it clears that line with agents.session.clear before its submit, and a refused clear is a refused submit of the line.
+  // line after it clears that line with agents.session.clear before its submit. The clear belongs to that line (clearing): each try of the
+  // line clears first, and a refused clear is a refused submit of the line, which stops it as stuck after its tries; the lines after it,
+  // also the same text sent again, submit without a clear.
   let interrupted: string | null = null;
+  let clearing: { line: object; tab: string } | null = null;
   const queue = createInputQueue({
-    submit: async (text) => {
+    submit: async (text, line) => {
       const target = tab;
       if (interrupted === target) {
-        await port.call("agents.session.clear", { tab: target });
         interrupted = null;
+        clearing = { line, tab: target };
+      }
+      if (clearing?.line === line && clearing.tab === target) {
+        await port.call("agents.session.clear", { tab: target });
+        clearing = null;
       }
       return port.call("agents.session.submit", { tab: target, text });
     },
