@@ -34,11 +34,7 @@ export function startSection({ port, root, failed = () => {} }: { port: Port; ro
     plugin: () => terminalPlugin(port),
     settings: () => port.settings(),
     show,
-    // The auto GUI adds the GUI tab beside the terminal tab and keeps the terminal tab shown, where the person started the agent.
-    open: async (tab) => {
-      await show(tab);
-      await port.call("core.layout.select", { tab });
-    },
+    open: show,
     failed,
   });
 

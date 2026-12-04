@@ -3,7 +3,7 @@
 // mock of the terminal plugin of the setting: the set on each agent tab of core.grid, the presses of the status of each tab, and
 // agent-gui.show served without a GUI tab.
 import { describe, expect, it } from "vitest";
-import { actionsOf, agentTabs, createActionHost } from "../src/action-host";
+import { AGENT_APPS, actionsOf, agentTabs, createActionHost } from "../src/action-host";
 import { terminalPlugin } from "../src/pairing";
 import { startSection } from "../src/section";
 import type { Grid } from "../src/port";
@@ -81,6 +81,34 @@ describe("tab action", () => {
   it("reads the actions status of the terminal", () => {
     expect(actionsOf({ actions: [], presses: [press("a", 2), { tab: "a" }], sequence: 2 })).toEqual({ presses: [press("a", 2)], sequence: 2 });
     expect(actionsOf(null)).toEqual({ presses: [], sequence: 0 });
+  });
+});
+
+describe("auto GUI", () => {
+  it("opens the GUI tab of a tab that starts the agent of a setting that is on, once for each start", async () => {
+    const { host, opened } = setup({ terminalPlugin: PLUGIN, autoClaude: true, autoCodex: false });
+    await host.grid(gridOf(tabOf("a", "claude-code")));
+    expect(opened).toEqual([]);
+    await host.grid(gridOf(tabOf("a", "claude-code"), tabOf("b", "claude-code"), tabOf("c", "codex")));
+    await host.grid(gridOf(tabOf("a", "claude-code"), tabOf("b", "claude-code"), tabOf("c", "codex")));
+    expect(opened).toEqual(["b"]);
+    await host.grid(gridOf(tabOf("a", "claude-code"), tabOf("b", "zsh"), tabOf("c", "codex")));
+    await host.grid(gridOf(tabOf("a", "claude-code"), tabOf("b", "claude-code"), tabOf("c", "codex")));
+    expect(opened).toEqual(["b", "b"]);
+  });
+
+  it("opens nothing while the settings are off", async () => {
+    const { host, opened } = setup({ terminalPlugin: PLUGIN });
+    await host.grid(gridOf());
+    await host.grid(gridOf(tabOf("b", "claude-code"), tabOf("c", "codex")));
+    expect(opened).toEqual([]);
+  });
+
+  it("declares a switch for each agent app in the settings page, off by default", async () => {
+    const manifest = (await import("../plugin.json")).default as { settings: Array<{ sections: Array<{ id: string; items: Array<{ component: string; key: string; default?: unknown }> }> }> };
+    const auto = manifest.settings[0].sections.find((section) => section.id === "auto")!;
+    expect(auto.items.map((item) => [item.component, item.key, item.default])).toEqual([["Toggle", "autoClaude", false], ["Toggle", "autoCodex", false]]);
+    expect(Object.values(AGENT_APPS).sort()).toEqual(auto.items.map((item) => item.key).sort());
   });
 });
 

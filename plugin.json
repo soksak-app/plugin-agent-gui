@@ -65,7 +65,7 @@
     {
       "id": "agent-gui",
       "label": "에이전트 GUI",
-      "description": "GUI 탭이 짝을 짓는 터미널 플러그인을 정한다.",
+      "description": "GUI 탭이 짝을 짓는 터미널 플러그인과 GUI 탭을 저절로 여는 에이전트를 정한다.",
       "sections": [
         {
           "id": "terminal",
@@ -77,6 +77,26 @@
               "description": "에이전트 세션이 도는 터미널 플러그인. GUI 탭은 이 플러그인의 탭과만 짝을 짓는다.",
               "key": "terminalPlugin",
               "category": "terminal"
+            }
+          ]
+        },
+        {
+          "id": "auto",
+          "label": "자동 GUI",
+          "items": [
+            {
+              "component": "Toggle",
+              "label": "Claude Code",
+              "description": "터미널 탭에서 Claude Code 가 시작하면 그 탭의 GUI 탭을 연다.",
+              "key": "autoClaude",
+              "default": false
+            },
+            {
+              "component": "Toggle",
+              "label": "Codex",
+              "description": "터미널 탭에서 Codex 가 시작하면 그 탭의 GUI 탭을 연다.",
+              "key": "autoCodex",
+              "default": false
             }
           ]
         }

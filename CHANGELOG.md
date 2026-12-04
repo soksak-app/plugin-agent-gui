@@ -12,3 +12,4 @@
 - G5: The session panel right of the conversation shows the values of `agents.session.meta` as folding cards, and `agent-gui.panel` shows or hides it.
 - G6: The card of a wait shows a permission request, a question or a plan approval with the choices of `agents.session.choices`, answers with `agent-gui.answer`, and sends another wait to the terminal tab.
 - G7: The GUI tab writes its draft, panel, scroll place and queue to its tab state and shows them again after a restart, marks prompts typed in the terminal tab, shows the end of the agent and of the terminal tab, follows the tab again when an agent returns, and reads again from `다시 읽기`.
+- G8: The settings `autoClaude` and `autoCodex` open the GUI tab of a terminal tab when that agent starts in it.

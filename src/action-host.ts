@@ -1,7 +1,7 @@
 // The [GUI] action on the agent terminal tabs (docs/spec/gui.md#tab-action), which the section agent-gui.actions runs. For each tab of
 // core.grid of the terminal plugin of the setting terminalPlugin whose program is an agent app, it sets the action agent-gui.show with
 // <plugin>.action.set on that tab and follows <plugin>.actions of the tab; each press of the action after the first value that it saw opens
-// or selects the GUI tab of that tab. With the setting of the app on, a tab that starts an agent app opens its GUI tab beside it once.
+// or selects the GUI tab of that tab. With the setting of the app on, a tab that starts an agent app opens its GUI tab once for that start.
 import type { Grid, Port } from "./port";
 
 export const ACTION = "agent-gui.show";
@@ -65,7 +65,7 @@ export function createActionHost({ port, plugin, settings, show, open, failed }:
   settings: () => Promise<Record<string, unknown>>;
   /** Opens or selects the GUI tab of the terminal tab, as agent-gui.show. */
   show: (tab: string) => Promise<unknown>;
-  /** Opens the GUI tab of the terminal tab beside it and keeps the terminal tab shown, for the auto GUI. */
+  /** Opens the GUI tab of the terminal tab for the auto GUI. */
   open: (tab: string) => Promise<unknown>;
   failed: (text: string) => void;
 }): ActionHost {
@@ -128,7 +128,7 @@ export function createActionHost({ port, plugin, settings, show, open, failed }:
       if (first || known!.has(tab) || opened.has(tab)) continue;
       opened.add(tab);
       const auto = (await settings())?.[AGENT_APPS[app]];
-      if (auto === "on") await open(tab).catch((error) => failed(`auto GUI ${tab}: ${message(error)}`));
+      if (auto === true) await open(tab).catch((error) => failed(`auto GUI ${tab}: ${message(error)}`));
     }
   }
 

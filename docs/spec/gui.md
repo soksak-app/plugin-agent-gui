@@ -43,6 +43,10 @@ The section sets the action `agent-gui.show` with the label `GUI` on each agent 
 
 For each such tab the section watches `<plugin>.actions` on the surface of the tab, `{actions, presses, sequence}`, where `presses` lists the last presses `{tab, id, owner, seq, at}` and `sequence` is the `seq` of the last press. The `sequence` of the first value is the start. Each later value handles, in their order, the listed presses whose `seq` is above the last handled one, so a press that the coalescing of the watch folds into a later value is still handled; a press of the action `agent-gui.show` of the owner `agent-gui` opens or selects the GUI tab of its tab as `agent-gui.show` does.
 
+## Auto GUI
+
+The settings page `agent-gui` holds a switch for each agent app in the section `자동 GUI`: `autoClaude` for `claude-code` and `autoCodex` for `codex`, both off by default. The [section](#section) reads the settings when a tab of `core.grid` starts an agent app: when the switch of that app is on, it opens the GUI tab of the tab as `agent-gui.show` does, which selects it. It opens it once for each start: a later value with the same agent opens nothing, and a new start after the program of the tab left the agent app opens it again. The agent tabs of the first value that the section sees were started before it and open nothing, so a reload of the window does not open GUI tabs.
+
 ## Following
 
 A GUI tab follows the session of its terminal tab (`src/follow.ts`). It watches two statuses: `core.grid`, which holds the terminal tab with its program state, and `agents.session.list`, whose row of the tab changes when the agents plugin reads a new record of the session. A change of the program state, of the presence of the tab or of the row reads the session again; the same value reads nothing. While a read runs, a change makes one more read after it.

@@ -43,6 +43,10 @@ GUI 탭은 매개변수 `tab` 에 터미널 탭을 적고, 그 탭의 카드에 
 
 섹션은 그런 탭마다 그 표면에서 `<plugin>.actions` 를 지켜본다. 값은 `{actions, presses, sequence}` 이고, `presses` 는 마지막 누름들 `{tab, id, owner, seq, at}`, `sequence` 는 마지막 누름의 `seq` 다. 첫 값의 `sequence` 가 시작점이다. 뒤의 값마다 마지막으로 처리한 것보다 큰 `seq` 의 누름을 목록 순서대로 처리하므로, watch 가 뒤의 값으로 합친 누름도 처리된다. owner `agent-gui` 의 액션 `agent-gui.show` 누름은 `agent-gui.show` 처럼 그 탭의 GUI 탭을 열거나 고른다.
 
+## 자동 GUI
+
+설정 페이지 `agent-gui` 의 섹션 `자동 GUI` 에는 에이전트 앱마다 스위치가 있다. `claude-code` 의 `autoClaude`, `codex` 의 `autoCodex` 이고 둘 다 기본은 꺼짐이다. [섹션](#섹션)은 `core.grid` 의 탭이 에이전트 앱을 시작할 때 설정을 읽고, 그 앱의 스위치가 켜져 있으면 `agent-gui.show` 처럼 그 탭의 GUI 탭을 열어 고른다. 시작마다 한 번 연다. 같은 에이전트의 다음 값은 아무것도 열지 않고, 탭의 프로그램이 에이전트 앱을 떠난 뒤의 새 시작은 다시 연다. 섹션이 본 첫 값의 에이전트 탭은 그보다 먼저 시작했으므로 열지 않아서, 창을 다시 불러와도 GUI 탭이 열리지 않는다.
+
 ## 따라가기
 
 GUI 탭은 터미널 탭의 세션을 따라간다(`src/follow.ts`). 두 status 를 지켜본다. 프로그램 상태와 함께 터미널 탭을 담은 `core.grid`, 그리고 agents 플러그인이 세션의 새 레코드를 읽으면 그 탭의 행이 바뀌는 `agents.session.list`. 프로그램 상태, 탭의 존재, 행이 바뀌면 세션을 다시 읽고, 같은 값이면 읽지 않는다. 읽는 동안 바뀌면 그 뒤에 한 번 더 읽는다.
