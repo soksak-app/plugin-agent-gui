@@ -10,9 +10,9 @@ GUI 탭은 터미널 탭에서 도는 에이전트 세션의 대화를 그리고
 
 - 탭 표면 view 페이지 `ui/gui.html`. 탭은 매개변수 `tab`, 곧 짝을 짓는 터미널 탭을 받는다.
 - 에이전트 앱을 도는 터미널 탭 위의 라벨 `GUI` 의 탭 액션 `gui`. core 가 그리고 실행한다([탭 액션](#탭-액션)).
-- 섹션 `agent-gui.actions`(view 페이지 `ui/actions.html`)와 이를 오른쪽 창 사이드바에 담는 사이드바 세트([섹션](#섹션));
+- 플러그인을 불러온 창마다 하나씩 도는, 그리는 것이 없는 view 페이지 `ui/service.html` 의 서비스([서비스](#서비스)).
 - `requires` `["terminal"]` 과 범주 `terminal` 의 설정 `terminalPlugin`. GUI 탭은 이 터미널 플러그인의 탭과 짝을 짓는다.
-- `dependencies` `{"@soksak/plugin-agents": ">=0.0.14"}`. view 는 자기 플러그인이 여기 적은 플러그인의 선언된 명령과 status 만 쓸 수 있다(core 의 view 표면 명세). GUI 는 `agents.session.read`, `agents.session.meta`, `agents.session.submit`, `agents.session.choices`, `agents.session.answer`, `agents.session.interrupt`, `agents.session.clear`, `agents.session.resume`, `agents.session.seen` 과 status `agents.session.list` 를 쓴다. 이 호출은 표면을 적지 않는다. core 는 의존 플러그인의 명령을 그 명령을 등록한 탭 표면에서 실행하고, 그런 탭 표면이 없으면 그 명령을 등록한 섹션 표면에서 실행하며, agents 플러그인은 섹션에서 등록한다.
+- `dependencies` `{"@soksak/plugin-agents": ">=0.0.14"}`. view 는 자기 플러그인이 여기 적은 플러그인의 선언된 명령과 status 만 쓸 수 있다(core 의 view 표면 명세). GUI 는 `agents.session.read`, `agents.session.meta`, `agents.session.submit`, `agents.session.choices`, `agents.session.answer`, `agents.session.interrupt`, `agents.session.clear`, `agents.session.resume`, `agents.session.seen` 과 status `agents.session.list` 를 쓴다. 이 호출은 표면을 적지 않는다. core 는 의존 플러그인의 명령을 그 플러그인의 서비스가 등록했으면 서비스에서, 아니면 그 명령을 등록한 그 플러그인의 표면에서 실행하며, agents 플러그인은 서비스에서 등록한다.
 
 ## 데이터
 
@@ -35,11 +35,13 @@ GUI 탭은 매개변수 `tab` 에 터미널 탭을 적고, 그 탭의 카드에 
 - `agent-gui.show {tab}` 은 터미널 탭을 담은 카드에 `core.layout.open {card, plugin: "agent-gui", params: {tab}}` 으로 그 탭의 GUI 탭을 연다. 이 명령은 창에 같은 params 의 탭이 있으면 그것을 고르므로, 터미널 탭 하나에 GUI 탭은 하나이고 두 번째 show 는 그 탭을 고른다. 탭은 설정 `terminalPlugin` 의 터미널 플러그인 탭이어야 한다. 창에 없는 탭, 다른 플러그인의 탭, 빈 설정은 거절한다. GUI 탭의 `{tab}` 을 돌려준다.
 - `agent-gui.tui` 는 `core.layout.select {tab}` 으로 터미널 탭을 고른다. 머리의 `TUI` 버튼(element `agent-gui.tui`)이 이것을 실행한다.
 
-모든 GUI 탭이 이 명령을 등록하고 [섹션](#섹션)도 `agent-gui.show` 를 등록하므로, 사이드바가 섹션을 담는 동안 명령이 돈다. [탭 액션](#탭-액션)은 둘 다 필요 없다. core 가 선언으로 GUI 탭을 연다.
+모든 GUI 탭이 이 명령을 등록하고 [서비스](#서비스)도 `agent-gui.show` 를 등록하므로, 플러그인을 불러온 모든 창에서 GUI 탭이 없어도 명령이 돈다. [탭 액션](#탭-액션)은 둘 다 필요 없다. core 가 선언으로 GUI 탭을 연다.
 
-## 섹션
+## 서비스
 
-섹션 `agent-gui.actions`(`ui/actions.html`, `src/section.ts`)는 사이드바에 놓이는 이 플러그인의 view 이고 높이는 120 포인트다. 플러그인은 이 섹션을 담은 사이드바 세트 `agent-gui.agents` 를 선언하고 기본으로 오른쪽 창 사이드바에 연결한다(`plugin.json` 의 `sidebars.window.right`). 사람은 어느 사이드바에나 둘 수 있다. core 는 이 기본을 플러그인 연결 `{place: "window-right", plugin: "agent-gui", set: "agent-gui.agents"}` 로 만들고, 오른쪽 창 사이드바는 포커스 카드의 활성 탭이 이 플러그인의 탭인 동안 이 세트를, 아니면 그 쪽의 일반 선택을 보인다. `environment.json` 이 `sidebars` 를 선언한 애플리케이션과 저장된 세트·연결 목록은 플러그인의 기본을 대신하므로, 거기서는 그 애플리케이션이나 사람이 연결한 곳에만 세트가 보인다. 섹션은 창의 에이전트 탭, 곧 `terminalPlugin` 의 터미널 플러그인 탭 중 프로그램 상태가 에이전트 앱(`claude-code`, `codex`)인 탭을 제목과 `agent-gui.show {tab}` 을 실행하는 `GUI` 버튼(element `agent-gui.actions.open`)과 함께 보인다. 섹션이 `agent-gui.show` 를 제공하므로 GUI 탭이 없어도 명령이 돈다. 섹션은 [자동 GUI](#자동-gui)를 돌린다(`src/auto-gui.ts`). 섹션 view 는 사이드바가 접히거나 `tabs` 세트의 탭이 선택되지 않아도 계속 돌므로, 보이는 스페이스의 사이드바가 섹션을 담는 동안 목록, 섹션의 명령, 자동 GUI 가 있고, 어떤 사이드바도 담지 않으면 끝난다. 섹션은 터미널 플러그인에 아무것도 보내지 않는다. 터미널 탭의 [GUI] 버튼은 섹션 없이도 있는 [탭 액션](#탭-액션)이다.
+플러그인은 서비스 `{"page": "ui/service.html"}`(`src/service.ts`, `src/service-main.ts`)를 선언한다. 서비스는 그리는 것이 없는 이 플러그인의 view 로, core 가 플러그인을 불러온 창마다 하나씩, 창이 시작하거나 플러그인을 불러온 때부터 플러그인이 꺼지거나 지워지거나 창이 닫힐 때까지 돌리며, 레이아웃, 사이드바, 애플리케이션의 사이드바 세트와 상관없다. 표면은 `service/<window>/agent-gui` 다. 서비스는 `agent-gui.show` 를 제공하므로 GUI 탭이 열려 있지 않아도 명령이 돌고, 표면을 적지 않은 요청은 서비스가 받는다. `core.grid` 를 지켜보고 그 값으로 [자동 GUI](#자동-gui)를 돌린다. 아무것도 그리지 않고, element 를 등록하지 않으며, 터미널 플러그인에 아무것도 보내지 않는다.
+
+플러그인에는 섹션과 사이드바 세트가 없다. 섹션이 전에 보이던 `GUI` 버튼 달린 에이전트 탭 목록은 core 가 에이전트 탭마다 그리는 [탭 액션](#탭-액션)이고, 섹션이 돌리던 명령과 자동 GUI 는 플러그인의 기능이므로 서비스에 속하고, 섹션을 보이는 사이드바에 기대지 않는다.
 
 ## 탭 액션
 
@@ -51,13 +53,13 @@ GUI 탭은 매개변수 `tab` 에 터미널 탭을 적고, 그 탭의 카드에 
 
 core 는 범주 `terminal` 플러그인의 탭 중 프로그램 상태가 `claude-code` 나 `codex` 인 모든 탭에 버튼 `GUI`(element `core.tab.action`, `{tab, action: "agent-gui.gui"}`)를 그리고, 누르면 `core.tab.action {tab, action}` 을 실행한다. 이 명령은 그 탭의 카드에서 `core.layout.open {card, plugin: "agent-gui", params: {tab}}` 을 실행한다. 이 열기는 `agent-gui.show` 처럼 카드에 그 터미널 탭의 GUI 탭이 있으면 고르고, 없으면 더한다. 버튼은 애플리케이션이나 사람이 어떤 사이드바를 골랐든, 이 플러그인의 페이지가 하나도 돌지 않아도 탭이 에이전트 앱을 도는 동안 있고, 에이전트가 셸로 나간 뒤처럼 탭의 프로그램이 에이전트 앱을 떠나면 탭에서 사라진다. `on.apps` 의 앱은 [자동 GUI](#자동-gui)의 에이전트 앱(`src/auto-gui.ts` 의 `AGENT_APPS`)이다.
 
-선언은 플러그인이 아니라 범주를 적으므로 버튼은 모든 터미널 플러그인의 에이전트 탭에 보이고, GUI 탭은 매개변수가 적은 탭을 따라가며 그 플러그인은 설정 `terminalPlugin` 이 제한하지 않는다. 설정은 `agent-gui.show`, 섹션의 목록, 자동 GUI 를 제한한다.
+선언은 플러그인이 아니라 범주를 적으므로 버튼은 모든 터미널 플러그인의 에이전트 탭에 보이고, GUI 탭은 매개변수가 적은 탭을 따라가며 그 플러그인은 설정 `terminalPlugin` 이 제한하지 않는다. 설정은 `agent-gui.show` 와 자동 GUI 를 제한한다.
 
 GUI 탭 머리의 `TUI` 버튼은 터미널 탭으로 돌아간다([짝 짓기](#짝-짓기)).
 
 ## 자동 GUI
 
-설정 페이지 `agent-gui` 의 섹션 `자동 GUI` 에는 에이전트 앱마다 스위치가 있다. `claude-code` 의 `autoClaude`, `codex` 의 `autoCodex` 이고 둘 다 기본은 꺼짐이다. [섹션](#섹션)은 `core.grid` 의 탭이 에이전트 앱을 시작할 때 설정을 읽고, 그 앱의 스위치가 켜져 있으면 `agent-gui.show` 처럼 그 탭의 GUI 탭을 열어 고른다. 시작마다 한 번 연다. 같은 에이전트의 다음 값은 아무것도 열지 않고, 탭의 프로그램이 에이전트 앱을 떠난 뒤의 새 시작은 다시 연다. 섹션이 본 첫 값의 에이전트 탭은 그보다 먼저 시작했으므로 열지 않아서, 창을 다시 불러와도 GUI 탭이 열리지 않는다.
+설정 페이지 `agent-gui` 의 섹션 `자동 GUI` 에는 에이전트 앱마다 스위치가 있다. `claude-code` 의 `autoClaude`, `codex` 의 `autoCodex` 이고 둘 다 기본은 꺼짐이다. [서비스](#서비스)는 `core.grid` 의 탭이 에이전트 앱을 시작할 때 설정을 읽고, 그 앱의 스위치가 켜져 있으면 `agent-gui.show` 처럼 그 탭의 GUI 탭을 열어 고른다. 시작마다 한 번 연다. 같은 에이전트의 다음 값은 아무것도 열지 않고, 탭의 프로그램이 에이전트 앱을 떠난 뒤의 새 시작은 다시 연다. 서비스가 본 첫 값의 에이전트 탭은 그보다 먼저 시작했으므로 열지 않아서, 창이나 서비스를 다시 불러와도 GUI 탭이 열리지 않는다.
 
 ## 따라가기
 
@@ -146,7 +148,7 @@ GUI 의 줄이 나타내지 않는 세션의 새 프롬프트는 터미널 탭�
 
 터미널 탭이 에이전트 앱(`claude-code`, `codex`)을 돌지 않는 동안, 곧 에이전트가 셸로 나간 뒤에는 헤더가 `에이전트 끝남` 을 보이고 그 아래 줄(element `agent-gui.ended`)이 `에이전트가 끝났다. 터미널 탭에서 다시 시작하면 이어서 따라간다.` 를 말한다. 창에 그 탭이 없으면 `터미널 탭이 닫혔다. 대화는 마지막으로 읽은 데까지 보인다.` 를 말하고 입력은 꺼진다. 대화는 남는다. 이 줄에는 `재개` 버튼(element `agent-gui.ended.resume`, [재개](#재개))과 `터미널 탭으로` 버튼(element `agent-gui.ended.terminal`)이 있다. 탭에서 에이전트가 다시 돌면 프로그램 상태가 바뀌고, GUI 는 세션을 다시 읽어 따라가며, 새 세션이면 마지막 항목부터 읽는다. 거절된 읽기의 오류 줄에는 `다시 읽기` 버튼(element `agent-gui.reconnect`)이 있고, 이는 `agent-gui.reconnect` 를 실행해 세션을 곧바로 다시 읽는다.
 
-속성 `hidden` 을 가진 요소는 클래스가 정한 display 와 상관없이 자리를 차지하지 않는다. 페이지와 섹션의 스타일이 다른 모든 규칙보다 앞서 `[hidden]` 을 숨기므로, 끝남 줄, 오류 줄, `재개`, `중지`, 대기 카드는 제 상태에서만 보인다.
+속성 `hidden` 을 가진 요소는 클래스가 정한 display 와 상관없이 자리를 차지하지 않는다. 페이지의 스타일이 다른 모든 규칙보다 앞서 `[hidden]` 을 숨기므로, 끝남 줄, 오류 줄, `재개`, `중지`, 대기 카드는 제 상태에서만 보인다.
 
 ## 재개
 

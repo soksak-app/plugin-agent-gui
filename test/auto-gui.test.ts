@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
-// The agent tabs, the auto GUI and the section that runs them (docs/spec/gui.md#section, docs/spec/gui.md#auto-gui), on the mock of the
+// The agent tabs, the auto GUI and the service that runs them (docs/spec/gui.md#service, docs/spec/gui.md#auto-gui), on the mock of the
 // exposure boundary: the agent tabs of core.grid of the terminal plugin of the setting, the GUI tab opened at a start of an agent, and
-// agent-gui.show served without a GUI tab. The section sends nothing to the terminal plugin: the [GUI] button is the tab action of plugin.json.
+// agent-gui.show served without a GUI tab. The service sends nothing to the terminal plugin: the [GUI] button is the tab action of plugin.json.
 import { describe, expect, it } from "vitest";
 import { AGENT_APPS, agentTabs, createAutoGui } from "../src/auto-gui";
 import { terminalPlugin } from "../src/pairing";
-import { startSection } from "../src/section";
+import { startService } from "../src/service";
 import type { Grid } from "../src/port";
 import { createMockPort, settle } from "./mock-port";
 
@@ -78,28 +78,29 @@ describe("auto GUI", () => {
   });
 });
 
-describe("section", () => {
-  it("lists the agent tabs with a GUI button, serves agent-gui.show with no GUI tab and sends nothing to the terminal plugin", async () => {
-    const port = createMockPort({ settings: { terminalPlugin: PLUGIN } });
-    const root = document.createElement("div");
-    const section = startSection({ port, root });
-    port.emit("core.grid", gridOf(tabOf("a", "claude-code"), tabOf("c", "zsh")));
+describe("service", () => {
+  it("serves agent-gui.show with no GUI tab, runs the auto GUI and sends nothing to the terminal plugin", async () => {
+    const port = createMockPort({ settings: { terminalPlugin: PLUGIN, autoClaude: true } });
+    const service = startService({ port });
+    port.emit("core.grid", gridOf(tabOf("c", "zsh")));
     await settle();
-    const buttons = [...root.querySelectorAll<HTMLElement>('[data-expose="agent-gui.actions.open"]')];
-    expect(buttons.map((button) => [button.dataset.command, button.dataset.params])).toEqual([["agent-gui.show", JSON.stringify({ tab: "a" })]]);
-    expect(root.querySelector(".name")?.textContent).toBe("title a");
     expect(port.calls).toEqual([]);
     expect(port.watched()).toEqual(["core.grid"]);
-    expect(await section.commands["agent-gui.show"]({ tab: "a" })).toEqual({ tab: "gui" });
+    port.emit("core.grid", gridOf(tabOf("a", "claude-code"), tabOf("c", "zsh")));
+    await settle();
     expect(port.calls).toEqual([{ name: "core.layout.open", params: { card: "card", plugin: "agent-gui", params: { tab: "a" } } }]);
+    expect(await service.commands["agent-gui.show"]({ tab: "a" })).toEqual({ tab: "gui" });
+    expect(port.calls).toHaveLength(2);
+    expect(port.calls.every(({ name }) => name === "core.layout.open")).toBe(true);
+    service.dispose();
+    expect(port.watched()).toEqual([]);
   });
 
-  it("states that the setting names no terminal plugin", async () => {
+  it("refuses agent-gui.show while the setting names no terminal plugin", async () => {
     const port = createMockPort({ settings: {} });
-    const root = document.createElement("div");
-    startSection({ port, root });
-    port.emit("core.grid", gridOf());
+    const service = startService({ port });
+    port.emit("core.grid", gridOf(tabOf("a", "claude-code")));
     await settle();
-    expect(root.querySelector(".empty")?.textContent).toBe("설정 terminalPlugin 이 터미널 플러그인을 정하지 않았다.");
+    await expect(service.commands["agent-gui.show"]({ tab: "a" })).rejects.toThrow();
   });
 });

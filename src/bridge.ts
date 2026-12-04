@@ -1,5 +1,5 @@
 // The view bridge of a page of the plugin (core docs/spec/native-surfaces.md#view-surfaces): the port of src/port.ts over the bridge and
-// the registration of the commands, the status and the elements that plugin.json declares, which the GUI tab and the section share.
+// the registration of the commands, the status and the elements that plugin.json declares, which the GUI tab and the service share.
 import { createExpose, type ExposeApi } from "@soksak/plugin-api";
 import { createViewBridge, type ViewBridge } from "@soksak/plugin-api/view";
 import type { Port } from "./port";
@@ -31,8 +31,8 @@ export function connect(where: string): PageBridge {
   }, () => start.declarations);
   const port: Port = {
     // A call with a surface runs the command on that surface of its plugin, such as a terminal tab of the plugin of the setting
-    // terminalPlugin; a call without one runs where core routes it, which for a command of another plugin is the tab surface or, while
-    // no tab surface registered it, the section surface that registered it (core docs/spec/native-surfaces.md#view-surfaces).
+    // terminalPlugin; a call without one runs where core routes it, which for a command of another plugin is the service of that plugin
+    // when the service registered it, else a tab surface or a section surface that registered it (core docs/spec/exposure.md#choosing-a-surface).
     call: (name, params, options) => bridge.runtime.command(name, params, options?.surface === undefined ? {} : { surface: options.surface }),
     watch: (name, listener, options) => bridge.runtime.status.watch(name, listener, options?.surface === undefined ? undefined : { surface: options.surface }),
     settings: async () => ((await bridge.runtime.settings.read()) ?? {}) as Record<string, unknown>,

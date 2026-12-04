@@ -34,9 +34,11 @@ describe("plugin.json", () => {
     expect(manifest.surface.params).toEqual({ type: "object", properties: { tab: { type: "string" } }, required: ["tab"] });
   });
 
-  it("declares the section agent-gui.actions and a default window sidebar set that holds it", () => {
-    expect(manifest.sections).toEqual([{ id: "agent-gui.actions", name: "에이전트 GUI", composition: { kind: "view", page: "ui/actions.html" }, height: 120 }]);
-    expect(manifest.sidebars).toEqual({ sets: [{ id: "agents", title: "에이전트 GUI", sections: ["agent-gui.actions"], layout: "list" }], window: { right: "agents" } });
+  it("declares the service ui/service.html and no section or sidebar set", () => {
+    expect(manifest.service).toEqual({ page: "ui/service.html" });
+    expect(manifest).not.toHaveProperty("sections");
+    expect(manifest).not.toHaveProperty("sidebars");
+    expect(manifest.exposes.element.map((element: { name: string }) => element.name)).not.toContain("agent-gui.actions.open");
   });
 
   it("declares the tab action GUI on the terminal tabs of an agent app, which opens the GUI tab of that tab", () => {
@@ -51,6 +53,6 @@ describe("plugin.json", () => {
   });
 
   it("ships the pages and their bundles", () => {
-    expect(pkg.files).toEqual(["plugin.json", "ui/gui.html", "ui/gui.js", "ui/actions.html", "ui/actions.js"]);
+    expect(pkg.files).toEqual(["plugin.json", "ui/gui.html", "ui/gui.js", "ui/service.html", "ui/service.js"]);
   });
 });

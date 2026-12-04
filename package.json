@@ -11,14 +11,14 @@
     "url": "https://github.com/soksak-app/plugin-agent-gui"
   },
   "engines": {
-    "soksak": "^0.0.71"
+    "soksak": "^0.0.72"
   },
   "files": [
     "plugin.json",
     "ui/gui.html",
     "ui/gui.js",
-    "ui/actions.html",
-    "ui/actions.js"
+    "ui/service.html",
+    "ui/service.js"
   ],
   "scripts": {
     "build": "node build.mjs",
@@ -28,7 +28,7 @@
   },
   "devDependencies": {
     "@soksak/kit": "https://github.com/soksak-app/kit/releases/download/v0.0.22/soksak-kit-0.0.22.tgz",
-    "@soksak/plugin-api": "https://github.com/soksak-app/core/releases/download/v0.0.71/soksak-plugin-api-0.0.71.tgz",
+    "@soksak/plugin-api": "https://github.com/soksak-app/core/releases/download/v0.0.72/soksak-plugin-api-0.0.72.tgz",
     "@types/node": "^24.10.1",
     "esbuild": "^0.28.2",
     "jsdom": "^31.0.1",

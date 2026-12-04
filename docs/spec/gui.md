@@ -10,9 +10,9 @@ The plugin `agent-gui` (package `soksak-plugin-agent-gui`) declares:
 
 - a tab surface, the view page `ui/gui.html`, whose tab takes the parameter `tab`: the terminal tab that it pairs with;
 - the tab action `gui` with the label `GUI` on the terminal tabs that run an agent app, which core draws and runs ([tab action](#tab-action));
-- the section `agent-gui.actions`, the view page `ui/actions.html`, and the sidebar set that holds it in the right window sidebar ([section](#section));
+- the service, the view page `ui/service.html` without presentation that each window that loads the plugin runs ([service](#service));
 - `requires` `["terminal"]` and the setting `terminalPlugin` of the category `terminal`, the terminal plugin whose tabs a GUI tab pairs with;
-- `dependencies` `{"@soksak/plugin-agents": ">=0.0.14"}`, because a view runs only the declared commands and statuses of a plugin that its own plugin lists there, as the view surfaces of core state. The GUI uses `agents.session.read`, `agents.session.meta`, `agents.session.submit`, `agents.session.choices`, `agents.session.answer`, `agents.session.interrupt`, `agents.session.clear`, `agents.session.resume`, `agents.session.seen` and the status `agents.session.list`. It runs them without a surface: core serves a command of a dependency on its tab surface that registered it and, while none did, on its section surface that registered it, which is where the agents plugin registers them.
+- `dependencies` `{"@soksak/plugin-agents": ">=0.0.14"}`, because a view runs only the declared commands and statuses of a plugin that its own plugin lists there, as the view surfaces of core state. The GUI uses `agents.session.read`, `agents.session.meta`, `agents.session.submit`, `agents.session.choices`, `agents.session.answer`, `agents.session.interrupt`, `agents.session.clear`, `agents.session.resume`, `agents.session.seen` and the status `agents.session.list`. It runs them without a surface: core runs a command of a dependency on the service of that plugin when the service registered it, and otherwise on a surface of that plugin that registered it; the agents plugin registers them in its service.
 
 ## Data
 
@@ -35,11 +35,13 @@ A GUI tab names its terminal tab in its parameter `tab` and stands in the card o
 - `agent-gui.show {tab}` opens the GUI tab of the terminal tab with `core.layout.open {card, plugin: "agent-gui", params: {tab}}` in the card that holds the terminal tab. That command selects the tab of the plugin with the same params when the window has one, so a terminal tab has one GUI tab, and a second show selects it. The tab must be a tab of the terminal plugin of the setting `terminalPlugin`: a tab that the window does not hold, a tab of another plugin and an empty setting are refused. It returns `{tab}` of the GUI tab.
 - `agent-gui.tui` selects the terminal tab with `core.layout.select {tab}`. The button `TUI` of the header (element `agent-gui.tui`) runs it.
 
-Every GUI tab registers these commands, and the [section](#section) registers `agent-gui.show` too, so it runs while a sidebar holds the section. The [tab action](#tab-action) needs neither: core opens the GUI tab from the declaration.
+Every GUI tab registers these commands, and the [service](#service) registers `agent-gui.show` too, so it runs in every window that loads the plugin, with no GUI tab open. The [tab action](#tab-action) needs neither: core opens the GUI tab from the declaration.
 
-## Section
+## Service
 
-The section `agent-gui.actions` (`ui/actions.html`, `src/section.ts`) is a view of the plugin in a sidebar, 120 points high. The plugin declares the sidebar set `agent-gui.agents` that holds it and links it to the right window sidebar by default (`sidebars.window.right` of `plugin.json`); a person may place it in any sidebar. Core makes that default the plugin link `{place: "window-right", plugin: "agent-gui", set: "agent-gui.agents"}`, which the right window sidebar shows while the active tab of the focused card is a tab of this plugin, and the general choice of that side otherwise. An application whose `environment.json` declares `sidebars`, and stored lists of sets and links, replace the defaults of the plugins, so there the set shows only where that application or the person links it. It lists the agent tabs of the window, the tabs of the terminal plugin of `terminalPlugin` whose program state names an agent app (`claude-code`, `codex`), each with its title and the button `GUI` (element `agent-gui.actions.open`), which runs `agent-gui.show {tab}`. It serves `agent-gui.show`, so the command runs with no GUI tab open, and it runs the [auto GUI](#auto-gui) (`src/auto-gui.ts`). A section view keeps running while its sidebar is folded or its tab of a `tabs` set is not selected, so the list, the command of the section and the auto GUI exist while a sidebar of the shown space holds the section, and end when no sidebar holds it. The section sends nothing to the terminal plugin: the [GUI] button of the terminal tabs is the [tab action](#tab-action), which exists without the section.
+The plugin declares the service `{"page": "ui/service.html"}` (`src/service.ts`, `src/service-main.ts`): a view of the plugin without presentation that core runs once in each window that loads the plugin, from the start of the window or the load of the plugin until the plugin is disabled or removed or the window closes, whatever the layout, the sidebars and the sidebar sets of the application. Its surface is `service/<window>/agent-gui`. It serves `agent-gui.show`, so the command runs with no GUI tab open, and a request without a surface takes the service. It watches `core.grid` and runs the [auto GUI](#auto-gui) on its values. It draws nothing, registers no element and sends nothing to the terminal plugin.
+
+The plugin has no section and no sidebar set: the list of agent tabs with a `GUI` button that a section showed before is the [tab action](#tab-action) that core draws on each agent tab, and the command and the auto GUI that the section ran are capabilities of the plugin, so they belong to the service and do not depend on a sidebar that shows the section.
 
 ## Tab action
 
@@ -51,13 +53,13 @@ The section `agent-gui.actions` (`ui/actions.html`, `src/section.ts`) is a view 
 
 Core draws the button `GUI` (element `core.tab.action` with `{tab, action: "agent-gui.gui"}`) on every tab of a plugin of the category `terminal` whose program state names `claude-code` or `codex`, and a press runs `core.tab.action {tab, action}`, which runs `core.layout.open {card, plugin: "agent-gui", params: {tab}}` in the card of that tab. That opening selects the GUI tab of the terminal tab when the card has it and adds it otherwise, as `agent-gui.show` does. The button exists whenever its tab runs an agent app, whatever sidebars the application or the person chose and with no page of this plugin running, and it leaves the tab when the program of the tab leaves the agent app, such as after the agent exited to the shell. The apps of `on.apps` are the agent apps of the [auto GUI](#auto-gui) (`AGENT_APPS` of `src/auto-gui.ts`).
 
-The declaration names the category, not a plugin, so the button shows on the agent tabs of every terminal plugin, and the GUI tab follows the tab that its parameter names, whose plugin the setting `terminalPlugin` does not limit. The setting limits `agent-gui.show`, the list of the section and the auto GUI.
+The declaration names the category, not a plugin, so the button shows on the agent tabs of every terminal plugin, and the GUI tab follows the tab that its parameter names, whose plugin the setting `terminalPlugin` does not limit. The setting limits `agent-gui.show` and the auto GUI.
 
 The button `TUI` of the header of the GUI tab returns to the terminal tab ([pairing](#pairing)).
 
 ## Auto GUI
 
-The settings page `agent-gui` holds a switch for each agent app in the section `자동 GUI`: `autoClaude` for `claude-code` and `autoCodex` for `codex`, both off by default. The [section](#section) reads the settings when a tab of `core.grid` starts an agent app: when the switch of that app is on, it opens the GUI tab of the tab as `agent-gui.show` does, which selects it. It opens it once for each start: a later value with the same agent opens nothing, and a new start after the program of the tab left the agent app opens it again. The agent tabs of the first value that the section sees were started before it and open nothing, so a reload of the window does not open GUI tabs.
+The settings page `agent-gui` holds a switch for each agent app in the section `자동 GUI`: `autoClaude` for `claude-code` and `autoCodex` for `codex`, both off by default. The [service](#service) reads the settings when a tab of `core.grid` starts an agent app: when the switch of that app is on, it opens the GUI tab of the tab as `agent-gui.show` does, which selects it. It opens it once for each start: a later value with the same agent opens nothing, and a new start after the program of the tab left the agent app opens it again. The agent tabs of the first value that the service sees were started before it and open nothing, so a reload of the window or of the service does not open GUI tabs.
 
 ## Following
 
@@ -146,7 +148,7 @@ A new prompt of the session that no line of the GUI stands for was typed in the 
 
 While the terminal tab runs no agent app (`claude-code`, `codex`), such as after the agent exited to the shell, the header shows `에이전트 끝남` and the line under it (element `agent-gui.ended`) says `에이전트가 끝났다. 터미널 탭에서 다시 시작하면 이어서 따라간다.`; while the window holds no such tab, it says `터미널 탭이 닫혔다. 대화는 마지막으로 읽은 데까지 보인다.` and the input is disabled. The conversation stays. The line holds the button `재개` (element `agent-gui.ended.resume`, [resume](#resume)) and the button `터미널 탭으로` (element `agent-gui.ended.terminal`). When an agent runs in the tab again, the program state changes, the GUI reads the session again and follows it, a new session from its last items. The error line of a refused read holds the button `다시 읽기` (element `agent-gui.reconnect`), which runs `agent-gui.reconnect` and reads the session again at once.
 
-An element with the attribute `hidden` takes no room, whatever display its class sets: the style of the page and of the section hides `[hidden]` before every other rule, so the ended line, the error line, `재개`, `중지` and the card of the wait show only in their state.
+An element with the attribute `hidden` takes no room, whatever display its class sets: the style of the page hides `[hidden]` before every other rule, so the ended line, the error line, `재개`, `중지` and the card of the wait show only in their state.
 
 ## Resume
 

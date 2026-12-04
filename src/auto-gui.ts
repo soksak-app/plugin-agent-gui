@@ -1,4 +1,4 @@
-// The agent tabs of the window and the auto GUI (docs/spec/gui.md#auto-gui), which the section agent-gui.actions runs. An agent tab is a
+// The agent tabs of the window and the auto GUI (docs/spec/gui.md#auto-gui), which the service of the plugin runs. An agent tab is a
 // tab of core.grid of the terminal plugin of the setting terminalPlugin whose program is an agent app. With the setting of the app on, a
 // tab that starts an agent app opens its GUI tab once for that start. The [GUI] button of the terminal tabs is the tab action of
 // plugin.json, which core draws and runs (docs/spec/gui.md#tab-action).
@@ -35,7 +35,7 @@ export function createAutoGui({ plugin, settings, open, failed }: {
   open: (tab: string) => Promise<unknown>;
   failed: (text: string) => void;
 }): AutoGui {
-  // The agent tabs of the last value, or null before the first: a tab that runs an agent before the section starts opens no GUI tab.
+  // The agent tabs of the last value, or null before the first: a tab that runs an agent before the service starts opens no GUI tab.
   let running: Map<string, string> | null = null;
   let chain = Promise.resolve();
   const message = (error: unknown) => (error instanceof Error ? error.message : String(error));

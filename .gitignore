@@ -2,8 +2,8 @@ node_modules/
 *.log
 .DS_Store
 dist/
-# The page bundle is built from src/ by `make build`; the release packs it.
+# The page bundles are built from src/ by `make build`; the release packs it.
 ui/gui.js
-ui/actions.js
+ui/service.js
 # The local settings and worktrees of an agent CLI that works in this checkout.
 .claude/
