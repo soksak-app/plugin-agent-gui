@@ -21,6 +21,7 @@ Every value comes from the agents plugin:
 - `agents.session.meta {tab}` gives the values of the status line: the model, the permission mode, the context tokens, the background tasks, the prompts that the agent queued and the open turn.
 - `agents.session.submit {tab, text}` types one line into the session.
 - `agents.session.choices {tab}` gives the choices `{index, text, current}` that the screen of a waiting program shows, and `agents.session.answer {tab, index, text?}` picks one ([wait](#wait)).
+- `agents.session.interrupt {tab}` interrupts the turn of the session ([stop](#stop)).
 
 `src/session.ts` reads these replies and refuses a reply that lacks the members the GUI draws.
 
@@ -113,6 +114,10 @@ For a question, a plan approval or a permission request the GUI reads `agents.se
 ## Panel
 
 The session panel (`src/panel.ts`, element `agent-gui.panel`) stands right of the conversation and shows the values of `agents.session.meta` as folding cards, in this order: 환경 (the folder, the branch of a git folder, a worktree, the model, the permission mode and the added folders), 사용량 (the context tokens, the compactions, the turns, the cost and the changed lines), MCP 서버 (the failed, the pending and the connected servers, with their count), 파일 (the written files with their operation and their count), 풀 리퀘스트, 백그라운드 작업 (each task with its state) and 요약 (the recap). A card without a value is not drawn, and a session without meta values shows `세션 정보가 아직 없다.`. The panel is shown at the start with the cards 환경 and 사용량 open. The button `패널` in the header (element `agent-gui.panel.toggle`) runs `agent-gui.panel {open}`, which shows or hides the panel, and without `open` switches it; `agent-gui.view` reports it as `panel`. The panel is drawn again only when the meta values change, and the fold of each card is kept across draws.
+
+## Stop
+
+While the agent of the terminal tab works, the button `중지` (element `agent-gui.stop`) stands between the input and the send button. It runs `agent-gui.stop`, which calls `agents.session.interrupt {tab}`. A refusal is the error of the command and hides the button for the life of the view, so a session that the agents plugin cannot interrupt shows no button that does nothing.
 
 ## Switch
 

@@ -116,6 +116,9 @@ export function startPage({ port, root, tab, failed = () => {}, now = () => Date
 
   const title = el("span", { class: "title" });
   const state = el("span", { class: "state" });
+  // The stop button while the agent works; a refused agents.session.interrupt hides it for the life of the view.
+  let stopRefused = false;
+  const stop = control(el("button", { type: "button", title: "에이전트 중지", hidden: true }, "중지"), "agent-gui.stop", "agent-gui.stop");
   const tui = control(el("button", { type: "button", title: "터미널 탭으로" }, "TUI"), "agent-gui.tui", "agent-gui.tui");
   // The session panel: shown at the start, its cards of the environment and the usage open.
   let panelShown = true;
@@ -152,7 +155,7 @@ export function startPage({ port, root, tab, failed = () => {}, now = () => Date
     if (input.value.trim() !== "") send.click();
   });
   root.append(el("style", {}, PAGE_CSS + CONVERSATION_CSS + PANEL_CSS + WAIT_CSS), el("div", { class: "gui" }, el("header", { class: "head" }, title, state, panelToggle, tui), ended, error, el("div", { class: "body" }, conversation, panel), waitCard,
-    el("footer", { class: "foot" }, line, chips, el("div", { class: "compose" }, input, send))));
+    el("footer", { class: "foot" }, line, chips, el("div", { class: "compose" }, input, stop, send))));
 
   const status = (): ViewStatus => {
     const view = follower.view();
@@ -269,6 +272,7 @@ export function startPage({ port, root, tab, failed = () => {}, now = () => Date
     ended.hidden = runs;
     endedText.textContent = !view.paired ? "터미널 탭이 닫혔다. 대화는 마지막으로 읽은 데까지 보인다." : "에이전트가 끝났다. 터미널 탭에서 다시 시작하면 이어서 따라간다.";
     input.disabled = !view.paired;
+    stop.hidden = stopRefused || !runs || view.program?.state !== "working";
     observe(view);
     drawn.draw(view);
     markTerminal();
@@ -387,6 +391,16 @@ export function startPage({ port, root, tab, failed = () => {}, now = () => Date
         // The screen may ask the next question of the same call; the choices are read again.
         choices = null;
         void readChoices(waitKey);
+        return null;
+      },
+      "agent-gui.stop": async () => {
+        try {
+          await port.call("agents.session.interrupt", { tab });
+        } catch (reason) {
+          stopRefused = true;
+          stop.hidden = true;
+          throw reason;
+        }
         return null;
       },
       "agent-gui.panel": async ({ open }) => {

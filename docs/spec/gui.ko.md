@@ -21,6 +21,7 @@ GUI 탭은 터미널 탭에서 도는 에이전트 세션의 대화를 그리고
 - `agents.session.meta {tab}` 은 상태줄 값을 준다. 모델, 권한 모드, 컨텍스트 토큰, 백그라운드 작업, 에이전트가 대기열에 둔 프롬프트, 열린 턴.
 - `agents.session.submit {tab, text}` 는 세션에 한 줄을 입력한다.
 - `agents.session.choices {tab}` 는 기다리는 프로그램의 화면이 보이는 선택지 `{index, text, current}` 를 주고, `agents.session.answer {tab, index, text?}` 가 하나를 고른다([대기](#대기)).
+- `agents.session.interrupt {tab}` 는 세션의 턴을 멈춘다([중지](#중지)).
 
 `src/session.ts` 가 이 응답을 읽고, GUI 가 그리는 멤버가 없는 응답은 거절한다.
 
@@ -113,6 +114,10 @@ GUI 탭은 터미널 탭의 세션을 따라간다(`src/follow.ts`). 두 status 
 ## 패널
 
 세션 패널(`src/panel.ts`, element `agent-gui.panel`)은 대화 오른쪽에 서고 `agents.session.meta` 의 값을 접이식 카드로 이 순서로 보인다. 환경(폴더, git 폴더의 브랜치, worktree, 모델, 권한 모드, 추가 폴더), 사용량(컨텍스트 토큰, 압축, 턴, 비용, 바뀐 줄), MCP 서버(실패, 연결 중, 연결된 서버와 그 수), 파일(쓴 파일과 그 동작, 횟수), 풀 리퀘스트, 백그라운드 작업(각 작업과 상태), 요약(recap). 값이 없는 카드는 그리지 않고, meta 값이 없는 세션은 `세션 정보가 아직 없다.` 를 보인다. 패널은 처음에 보이고 카드 환경과 사용량이 열려 있다. 헤더의 `패널` 버튼(element `agent-gui.panel.toggle`)은 `agent-gui.panel {open}` 을 실행해 패널을 보이거나 숨기고, `open` 이 없으면 바꾼다. `agent-gui.view` 는 이를 `panel` 로 알린다. 패널은 meta 값이 바뀔 때만 다시 그리고, 각 카드의 접힘은 다시 그려도 유지된다.
+
+## 중지
+
+터미널 탭의 에이전트가 일하는 동안 `중지` 버튼(element `agent-gui.stop`)이 입력과 보내기 버튼 사이에 선다. 이는 `agent-gui.stop` 을 실행하고, 명령은 `agents.session.interrupt {tab}` 을 부른다. 거절은 명령의 오류이고 view 가 사는 동안 버튼을 숨기므로, agents 플러그인이 멈출 수 없는 세션에는 아무 일도 하지 않는 버튼이 없다.
 
 ## 전환
 

@@ -281,6 +281,10 @@
         "description": "The input field of the GUI tab; Enter runs agent-gui.send with its text."
       },
       {
+        "name": "agent-gui.stop",
+        "description": "The button 중지 beside the input while the agent works, which interrupts the turn with agent-gui.stop; it is hidden after a refusal."
+      },
+      {
         "name": "agent-gui.send",
         "description": "The send button of the GUI tab, which runs agent-gui.send with the text of the input field."
       },
@@ -371,6 +375,17 @@
           "items": {
             "type": "object"
           }
+        }
+      },
+      {
+        "name": "agent-gui.stop",
+        "description": "Interrupts the turn of the agent of the terminal tab with agents.session.interrupt {tab}. A refusal hides the stop button of the GUI tab and is the error of the command. Returns null.",
+        "params": {
+          "type": "object",
+          "properties": {}
+        },
+        "result": {
+          "type": "null"
         }
       },
       {
