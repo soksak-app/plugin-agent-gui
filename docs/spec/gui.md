@@ -117,7 +117,7 @@ The session panel (`src/panel.ts`, element `agent-gui.panel`) stands right of th
 
 ## Stop
 
-While the agent of the terminal tab works, the button `중지` (element `agent-gui.stop`) stands between the input and the send button. It runs `agent-gui.stop`, which calls `agents.session.interrupt {tab}`: the agents plugin types Escape into the owned session that the terminal tab shows, as the person presses it there, and the agent ends its turn. A refusal is the error of the command and hides the button for the life of the view, so a session that the agents plugin cannot interrupt shows no button that does nothing.
+While the agent of the terminal tab works, the button `중지` (element `agent-gui.stop`) stands between the input and the send button. It runs `agent-gui.stop`, which calls `agents.session.interrupt {tab}`: the agents plugin types Escape into the owned session that the terminal tab shows, as the person presses it there, and the agent ends its turn. A refusal is the error of the command and hides the button for the terminal tab that refused it, so a session that the agents plugin cannot interrupt shows no button that does nothing. The refusal belongs to that tab: a tab that the GUI follows after it, such as the tab of a [resumed](#resume) session, shows the button while its agent works, and an interrupt of the refused tab that succeeds, such as `agent-gui.stop` run from the exposure, shows it again there.
 
 ## Switch
 

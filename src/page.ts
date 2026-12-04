@@ -125,8 +125,9 @@ export function startPage({ port, root, tab: first, failed = () => {}, now = () 
 
   const title = el("span", { class: "title" });
   const state = el("span", { class: "state" });
-  // The stop button while the agent works; a refused agents.session.interrupt hides it for the life of the view.
-  let stopRefused = false;
+  // The stop button while the agent works. A refused agents.session.interrupt hides it for the terminal tab that refused it, until an
+  // interrupt of that tab succeeds; another followed tab shows it again.
+  let stopRefused: string | null = null;
   const stop = control(el("button", { type: "button", title: "에이전트 중지", hidden: true }, "중지"), "agent-gui.stop", "agent-gui.stop");
   const tui = control(el("button", { type: "button", title: "터미널 탭으로" }, "TUI"), "agent-gui.tui", "agent-gui.tui");
   // The session panel: shown at the start, its cards of the environment and the usage open.
@@ -284,7 +285,7 @@ export function startPage({ port, root, tab: first, failed = () => {}, now = () 
     endedText.textContent = !view.paired ? "터미널 탭이 닫혔다. 대화는 마지막으로 읽은 데까지 보인다." : "에이전트가 끝났다. 터미널 탭에서 다시 시작하면 이어서 따라간다.";
     resume.hidden = runs || resumeOf(view.meta) === null;
     input.disabled = !view.paired;
-    stop.hidden = stopRefused || !runs || view.program?.state !== "working";
+    stop.hidden = stopRefused === tab || !runs || view.program?.state !== "working";
     observe(view);
     drawn.draw(view);
     markTerminal();
@@ -440,13 +441,15 @@ export function startPage({ port, root, tab: first, failed = () => {}, now = () 
         return null;
       },
       "agent-gui.stop": async () => {
+        const asked = tab;
         try {
-          await port.call("agents.session.interrupt", { tab });
+          await port.call("agents.session.interrupt", { tab: asked });
         } catch (reason) {
-          stopRefused = true;
-          stop.hidden = true;
+          stopRefused = asked;
+          if (asked === tab) stop.hidden = true;
           throw reason;
         }
+        if (stopRefused === asked) stopRefused = null;
         return null;
       },
       "agent-gui.resume": async () => {

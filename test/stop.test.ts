@@ -2,10 +2,13 @@
 // The stop button (docs/spec/gui.md#stop) on the mock of the exposure boundary: shown while the agent works, agents.session.interrupt on
 // a press, and hidden after a refusal.
 import { describe, expect, it } from "vitest";
+import type { GridTab } from "../src/port";
 import { gridWith, settle } from "./mock-port";
 import { open } from "./open-page";
 
 const WORKING = { state: "working", pid: 1, app: "claude-code" };
+const ENDED = { state: "idle", pid: 2, app: "zsh" };
+const RESUMED: GridTab = { tab: "t2", plugin: "terminal", title: "claude", active: true, params: { session: "owned-2" }, program: WORKING };
 const button = (root: HTMLElement) => root.querySelector<HTMLButtonElement>('[data-expose="agent-gui.stop"]')!;
 
 describe("stop", () => {
@@ -34,5 +37,30 @@ describe("stop", () => {
     port.emit("core.grid", gridWith({ ...WORKING, pid: 2 }));
     await settle();
     expect(button(root).hidden).toBe(true);
+  });
+
+  it("shows the button again for the tab of a resumed session and after an interrupt that succeeds", async () => {
+    const { port, root, page } = open();
+    port.answer("agents.session.interrupt", ({ tab }) => { if (tab === "t") throw new Error("tab t shows no owned session"); return { tab }; });
+    port.answer("agents.session.resume", () => ({ session: "owned-2" }));
+    port.emit("core.grid", gridWith(WORKING));
+    await settle();
+    await expect(page.commands["agent-gui.stop"]({})).rejects.toThrow("tab t shows no owned session");
+    expect(button(root).hidden).toBe(true);
+    port.emit("core.grid", gridWith(ENDED, [RESUMED]));
+    await settle();
+    await page.commands["agent-gui.resume"]({});
+    await settle();
+    expect(page.status()).toMatchObject({ tab: "t2", program: "working" });
+    expect(button(root).hidden).toBe(false);
+
+    port.answer("agents.session.interrupt", ({ tab }) => { if (tab === "t2") throw new Error("a moment ago"); return { tab }; });
+    await expect(page.commands["agent-gui.stop"]({})).rejects.toThrow("a moment ago");
+    expect(button(root).hidden).toBe(true);
+    port.answer("agents.session.interrupt", ({ tab }) => ({ tab }));
+    await page.commands["agent-gui.stop"]({});
+    port.emit("core.grid", gridWith(ENDED, [{ ...RESUMED, program: { ...WORKING, pid: 4 } }]));
+    await settle();
+    expect(button(root).hidden).toBe(false);
   });
 });
