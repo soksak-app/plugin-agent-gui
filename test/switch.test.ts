@@ -121,6 +121,21 @@ describe("switch", () => {
     expect(root.querySelector<HTMLElement>(".error")!.hidden).toBe(true);
   });
 
+  it("writes a change of the queue to the tab state at once, so a reload right after a remove keeps the line removed", async () => {
+    const port = createMockPort({ look: after("Use the Bash tool") });
+    await port.call("tab.state.write", { draft: "", panel: true, cards: [], scroll: { end: true }, queue: [{ text: "kiwi", state: "stuck", reason: "refused" }], terminal: [] });
+    const root = document.createElement("div");
+    document.body.replaceChildren(root);
+    const page = startPage({ port, root, tab: "t" });
+    await page.ready;
+    port.emit("core.grid", gridWith());
+    await settle();
+    expect(page.status().queue).toHaveLength(1);
+    await page.commands["agent-gui.queue.remove"]({ index: 0 });
+    expect(((await port.call("tab.state.read", {})) as { queue: unknown[] }).queue).toEqual([]);
+    page.dispose();
+  });
+
   it("shows no error for the read that the end of the agent refuses", async () => {
     const port = createMockPort({ look: after("Use the Bash tool") });
     const { page, root } = await start(port);

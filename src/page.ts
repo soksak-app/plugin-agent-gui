@@ -243,7 +243,7 @@ export function startPage({ port, root, tab: first, surface, failed = () => {}, 
         if (at >= 0) own.splice(at, 1);
         else if (item.command === null) terminal.add(item.id);
       }
-      if (users.length > 0) save();
+      if (users.length > 0) save(true);
     }
     seen = { session: view.session, end };
     queue.observe({ prompts, queued: view.meta?.queue ?? [] });
@@ -260,7 +260,7 @@ export function startPage({ port, root, tab: first, surface, failed = () => {}, 
     drawPanel(panel, meta, panelOpen, (key, open) => {
       if (open) panelOpen.add(key);
       else panelOpen.delete(key);
-      save();
+      save(true);
     });
   }
 
@@ -354,12 +354,23 @@ export function startPage({ port, root, tab: first, surface, failed = () => {}, 
   function current(): SavedState {
     return { draft: input.value, panel: panelShown, cards: [...panelOpen], scroll: scrollState(), queue: queue.lines(), terminal: [...terminal].slice(-200), tab };
   }
-  function save(): void {
+  // A change of the draft or of the scroll place, which comes in bursts, is written saveDelay after the last one; every other change, such
+  // as of the queue, the panel or the followed tab, is written at once with the pending ones, so a reload of the view right after it, which
+  // ends the page without a warning, keeps it.
+  function write(): void {
+    port.call("tab.state.write", current() as unknown as Record<string, unknown>).catch((reason) => failed(`tab.state.write: ${reason instanceof Error ? reason.message : String(reason)}`));
+  }
+  function save(now = false): void {
     if (disposed || !restored) return;
     if (saveTimer !== null) clearTimeout(saveTimer);
+    saveTimer = null;
+    if (now) {
+      write();
+      return;
+    }
     saveTimer = setTimeout(() => {
       saveTimer = null;
-      port.call("tab.state.write", current() as unknown as Record<string, unknown>).catch((reason) => failed(`tab.state.write: ${reason instanceof Error ? reason.message : String(reason)}`));
+      write();
     }, saveDelay);
   }
   // The scroll place of the saved state, applied once the conversation holds its row.
@@ -416,7 +427,7 @@ export function startPage({ port, root, tab: first, surface, failed = () => {}, 
     changed: () => {
       drawChips();
       publish();
-      save();
+      save(true);
     },
   });
   const follower = createFollower({ port, tab, changed: draw });
@@ -431,7 +442,7 @@ export function startPage({ port, root, tab: first, surface, failed = () => {}, 
     follower.grid(grid);
     marked = false;
     markSeen();
-    save();
+    save(true);
   }
 
   // The seen mark (docs/spec/gui.md#seen): while the GUI tab is the shown tab of its card, an unread row of the followed tab in
@@ -480,7 +491,7 @@ export function startPage({ port, root, tab: first, surface, failed = () => {}, 
         if (input.value.replace(/\s+/gu, " ").trim() === text.replace(/\s+/gu, " ").trim()) {
           input.value = "";
           send.dataset.params = JSON.stringify({ text: "" });
-          save();
+          save(true);
         }
         return lines;
       },
@@ -525,7 +536,7 @@ export function startPage({ port, root, tab: first, surface, failed = () => {}, 
         if (open !== undefined && typeof open !== "boolean") throw new Error("open must be true or false");
         panelShown = open ?? !panelShown;
         showPanel();
-        save();
+        save(true);
         publish();
         return { open: panelShown };
       },
@@ -538,8 +549,13 @@ export function startPage({ port, root, tab: first, surface, failed = () => {}, 
     view: () => follower.view(),
     ready,
     dispose() {
+      // A draft or a scroll place that waits for its write is written before the page ends.
+      if (saveTimer !== null) {
+        clearTimeout(saveTimer);
+        saveTimer = null;
+        if (restored) write();
+      }
       disposed = true;
-      if (saveTimer !== null) clearTimeout(saveTimer);
       if (ticker !== null) clearInterval(ticker);
       queue.dispose();
       for (const stop of stops) stop();

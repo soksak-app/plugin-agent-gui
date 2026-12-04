@@ -162,4 +162,16 @@ describe("input queue", () => {
     queue.observe({ prompts: ["say hello there", "othello"] });
     expect(state.lines).toEqual([{ text: "hello", state: "injecting", reason: null }]);
   });
+
+  it("confirms the submitted line of a prompt before a stuck line of the same text", async () => {
+    const { queue, submits, timers, state, settle } = setup();
+    queue.restore([{ text: "kiwi", state: "stuck", reason: "the session of tab t shows no input line of claude" }]);
+    queue.enqueue("kiwi");
+    expect(submits).toEqual(["kiwi"]);
+    await settle();
+    queue.observe({ prompts: ["kiwi"] });
+    expect(state.lines).toEqual([{ text: "kiwi", state: "stuck", reason: "the session of tab t shows no input line of claude" }]);
+    for (const run of timers) run();
+    expect(state.lines).toEqual([{ text: "kiwi", state: "stuck", reason: "the session of tab t shows no input line of claude" }]);
+  });
 });

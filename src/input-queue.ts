@@ -120,12 +120,16 @@ export function createInputQueue(deps: QueueDeps): InputQueue {
 
   // The lines that a seen prompt confirms: the oldest submitted line with its text, else the oldest submitted lines that it joins, at its
   // start or at its end, until no text is left. A held line is not confirmed, because the person may type the same text in the terminal
-  // tab while the GUI holds its own.
+  // tab while the GUI holds its own. An injecting or awaiting line is confirmed before a stuck one, so a line sent again after a stuck
+  // line of the same text is the line of its prompt and the stuck line stays.
   const SUBMITTED: LineState[] = ["injecting", "awaiting", "stuck"];
   const confirmed = (prompt: string): Entry[] => {
     let rest = normalize(prompt);
     const found: Entry[] = [];
-    const open = () => entries.filter((entry) => SUBMITTED.includes(entry.state) && !found.includes(entry));
+    const open = () => {
+      const left = entries.filter((entry) => SUBMITTED.includes(entry.state) && !found.includes(entry));
+      return [...left.filter((entry) => entry.state !== "stuck"), ...left.filter((entry) => entry.state === "stuck")];
+    };
     while (rest !== "") {
       const exact = open().find((entry) => normalize(entry.text) === rest);
       if (exact !== undefined) {
