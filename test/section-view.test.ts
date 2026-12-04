@@ -1,7 +1,7 @@
 // The section page ui/actions.js and the GUI tab page ui/gui.js on the view test host of the plugin API release that package.json pins (docs/spec/gui.md#section): the
 // page builds its bridge as in the window, and each call of the page is answered as the window answers a view call, with the terminal
-// plugin of the setting terminalPlugin as the plugin of a category setting. The [GUI] action is set on the surface of each agent tab and
-// the presses are followed on that surface, and a refused call of the window is the failure of the page. The GUI tab runs the session
+// plugin of the setting terminalPlugin as the plugin of a category setting. The section watches core.grid and runs nothing of the terminal
+// plugin, because the [GUI] button is the tab action of plugin.json, and serves agent-gui.show on its surface. The GUI tab runs the session
 // commands of the agents plugin without a surface, which core serves from the section of the agents plugin that registered them.
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -33,9 +33,6 @@ afterAll(() => rmSync(folder, { recursive: true, force: true }));
 
 const tabOf = (tab: string, app: string) => ({ tab, plugin: PLUGIN, title: `title ${tab}`, params: {}, program: { state: "idle", pid: 1, app } });
 const grid = { cards: [{ id: "card", tabs: [tabOf("a", "claude-code"), tabOf("b", "codex"), tabOf("c", "zsh")] }] };
-const press = (tab: string, seq: number) => ({ tab, id: "agent-gui.show", owner: "agent-gui", seq, at: 1000 + seq });
-const actions = (...presses: ReturnType<typeof press>[]) => ({ actions: [{ id: "agent-gui.show", label: "GUI", owner: "agent-gui" }], presses, sequence: presses.at(-1)?.seq ?? 0 });
-
 async function openSection(commands: Record<string, (params: any) => unknown>) {
   const view = await openView("agent-gui", {
     start: { surface: "section", params: null },
@@ -46,9 +43,9 @@ async function openSection(commands: Record<string, (params: any) => unknown>) {
       declarations: manifest.exposes,
       settings: { terminalPlugin: PLUGIN },
       dependencies: { "@soksak/plugin-agents": { plugin: "agents", status: [], commands: [] } },
-      chosen: { terminalPlugin: { plugin: PLUGIN, status: [{ name: `${PLUGIN}.actions` }], commands: [{ name: `${PLUGIN}.action.set` }] } },
+      chosen: { terminalPlugin: { plugin: PLUGIN, status: [], commands: [] } },
       surfaces: [{ surface: "section", plugin: "agent-gui" }, ...["a", "b", "c"].map((surface) => ({ surface, plugin: PLUGIN }))],
-      statuses: { "core.grid": grid, [`a ${PLUGIN}.actions`]: actions(), [`b ${PLUGIN}.actions`]: actions() },
+      statuses: { "core.grid": grid },
       commands,
     },
   });
@@ -58,32 +55,16 @@ async function openSection(commands: Record<string, (params: any) => unknown>) {
 }
 
 describe("section view", () => {
-  it("sets the action on the surface of each agent tab, follows its actions there, and opens the GUI tab of a press", async () => {
-    const view = await openSection({ [`${PLUGIN}.action.set`]: () => null, "core.layout.open": ({ card }: { card: string }) => ({ card, tab: "gui-a" }) });
+  it("watches only core.grid, runs nothing of the terminal plugin and serves agent-gui.show on its surface", async () => {
+    const view = await openSection({ "core.layout.open": ({ card }: { card: string }) => ({ card, tab: "gui-a" }) });
     try {
-      const sets = view.observed.commands.filter(({ name }) => name === `${PLUGIN}.action.set`);
-      expect(sets.map(({ params, surface }) => ({ params, surface }))).toEqual([
-        { params: { tab: "a", id: "agent-gui.show", label: "GUI", owner: "agent-gui" }, surface: "a" },
-        { params: { tab: "b", id: "agent-gui.show", label: "GUI", owner: "agent-gui" }, surface: "b" },
-      ]);
       const watches = view.calls.filter(({ command }) => command === "runtime.status.watch").map(({ params }) => params);
-      expect(watches).toEqual([{ name: "core.grid" }, { name: `${PLUGIN}.actions`, surface: "a" }, { name: `${PLUGIN}.actions`, surface: "b" }]);
-      await view.change.status(`${PLUGIN}.actions`, actions(press("a", 1)), "a");
-      await view.settled();
+      expect(watches).toEqual([{ name: "core.grid" }]);
+      expect(view.observed.commands.filter(({ name }) => name.startsWith(`${PLUGIN}.`))).toEqual([]);
+      expect(await view.request("agent-gui.show", { tab: "a" })).toEqual({ tab: "gui-a" });
       const opens = view.observed.commands.filter(({ name }) => name === "core.layout.open");
       expect(opens.map(({ params }) => params)).toEqual([{ card: "card", plugin: "agent-gui", params: { tab: "a" } }]);
       expect(view.observed.errors).toEqual([]);
-    } finally {
-      await view.close();
-    }
-  });
-
-  it("states a refused set of the window with its tab and sets nothing more on that tab", async () => {
-    const view = await openSection({ [`${PLUGIN}.action.set`]: ({ tab }: { tab: string }) => { if (tab === "a") throw new Error("tab a refused"); return null; } });
-    try {
-      expect(view.observed.errors.some((line) => line.includes(`${PLUGIN}.action.set a: tab a refused`))).toBe(true);
-      const watches = view.calls.filter(({ command }) => command === "runtime.status.unwatch").map(({ params }) => params);
-      expect(watches).toEqual([{ name: `${PLUGIN}.actions`, surface: "a" }]);
     } finally {
       await view.close();
     }

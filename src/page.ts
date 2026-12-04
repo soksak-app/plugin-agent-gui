@@ -9,7 +9,7 @@ import { drawStatusLine, statusLine } from "./status-line";
 import type { Grid, Port } from "./port";
 import { CONVERSATION_CSS, createConversation } from "./conversation";
 import { PANEL_CSS, drawPanel } from "./panel";
-import { AGENT_APPS } from "./action-host";
+import { AGENT_APPS } from "./auto-gui";
 import { joins, normalize } from "./input-queue";
 import { WAIT_CSS, drawWait, waitOf, type Choice, type WaitKind } from "./wait";
 import { resumeOf, tabShowing } from "./resume";

@@ -12,8 +12,8 @@ importers:
         specifier: https://github.com/soksak-app/kit/releases/download/v0.0.22/soksak-kit-0.0.22.tgz
         version: https://github.com/soksak-app/kit/releases/download/v0.0.22/soksak-kit-0.0.22.tgz
       '@soksak/plugin-api':
-        specifier: https://github.com/soksak-app/core/releases/download/v0.0.69/soksak-plugin-api-0.0.69.tgz
-        version: https://github.com/soksak-app/core/releases/download/v0.0.69/soksak-plugin-api-0.0.69.tgz(jsdom@31.0.1)
+        specifier: https://github.com/soksak-app/core/releases/download/v0.0.71/soksak-plugin-api-0.0.71.tgz
+        version: https://github.com/soksak-app/core/releases/download/v0.0.71/soksak-plugin-api-0.0.71.tgz(jsdom@31.0.1)
       '@types/node':
         specifier: ^24.10.1
         version: 24.19.4
@@ -312,9 +312,9 @@ packages:
     version: 0.0.22
     hasBin: true
 
-  '@soksak/plugin-api@https://github.com/soksak-app/core/releases/download/v0.0.69/soksak-plugin-api-0.0.69.tgz':
-    resolution: {integrity: sha512-I3HafLYDO1ynYFZ0ViONzKTch+WD0/lGn7t7CyEu0uRuUCkauFCcCtkdQSpBJUNKDCwrg7H1tvkeuDUb5i8uEg==, tarball: https://github.com/soksak-app/core/releases/download/v0.0.69/soksak-plugin-api-0.0.69.tgz}
-    version: 0.0.69
+  '@soksak/plugin-api@https://github.com/soksak-app/core/releases/download/v0.0.71/soksak-plugin-api-0.0.71.tgz':
+    resolution: {integrity: sha512-ok2JrzTXBjRPAkJsaUflCRDvySvNLW/JcAfnxCc0drQem3CSp5ut8oOAxsLObw55YTVJjwPLo2Ii2rgJ1bKRGg==, tarball: https://github.com/soksak-app/core/releases/download/v0.0.71/soksak-plugin-api-0.0.71.tgz}
+    version: 0.0.71
     peerDependencies:
       jsdom: ^30.0.1
     peerDependenciesMeta:
@@ -924,7 +924,7 @@ snapshots:
       ajv: 8.20.0
       smol-toml: 1.9.1
 
-  '@soksak/plugin-api@https://github.com/soksak-app/core/releases/download/v0.0.69/soksak-plugin-api-0.0.69.tgz(jsdom@31.0.1)':
+  '@soksak/plugin-api@https://github.com/soksak-app/core/releases/download/v0.0.71/soksak-plugin-api-0.0.71.tgz(jsdom@31.0.1)':
     dependencies:
       es-module-lexer: 3.0.5
     optionalDependencies:

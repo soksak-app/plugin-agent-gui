@@ -1,8 +1,8 @@
 // The section agent-gui.actions (docs/spec/gui.md#section): a view of the plugin in a sidebar that keeps running while the sidebar holds it,
 // also while it is hidden. It lists the agent tabs of the window, each with a button that opens its GUI tab, serves agent-gui.show and runs
-// the [GUI] action of the terminal tabs (src/action-host.ts).
+// the auto GUI (src/auto-gui.ts). The [GUI] button on the terminal tabs is the tab action of plugin.json, which core draws and runs.
 import { control, el } from "./dom";
-import { agentTabs, createActionHost } from "./action-host";
+import { agentTabs, createAutoGui, type AutoGui } from "./auto-gui";
 import { showGui, terminalPlugin } from "./pairing";
 import type { Grid, Port } from "./port";
 
@@ -19,7 +19,7 @@ body { font: 12px/1.5 -apple-system, BlinkMacSystemFont, sans-serif; color: var(
 
 export interface ActionsSection {
   commands: Record<string, (params: Record<string, any>) => Promise<unknown>>;
-  host: ReturnType<typeof createActionHost>;
+  auto: AutoGui;
   dispose(): void;
 }
 
@@ -30,11 +30,9 @@ export function startSection({ port, root, failed = () => {} }: { port: Port; ro
   root.append(el("style", {}, SECTION_CSS), list, empty);
 
   const show = (tab: string) => showGui(port, grid, { tab });
-  const host = createActionHost({
-    port,
+  const auto = createAutoGui({
     plugin: () => terminalPlugin(port),
     settings: () => port.settings(),
-    show,
     open: show,
     failed,
   });
@@ -61,15 +59,14 @@ export function startSection({ port, root, failed = () => {} }: { port: Port; ro
   const stop = port.watch("core.grid", (value) => {
     grid = value as Grid | null;
     void draw();
-    void host.grid(value);
+    void auto.grid(value);
   });
 
   return {
     commands: { "agent-gui.show": (params) => show((params as { tab: string }).tab) },
-    host,
+    auto,
     dispose() {
       stop();
-      host.stop();
     },
   };
 }

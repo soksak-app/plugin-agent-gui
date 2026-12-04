@@ -52,6 +52,24 @@
       "right": "agents"
     }
   },
+  "tabActions": [
+    {
+      "id": "gui",
+      "label": "GUI",
+      "on": {
+        "category": "terminal",
+        "apps": [
+          "claude-code",
+          "codex"
+        ]
+      },
+      "open": {
+        "params": {
+          "tab": "$tab"
+        }
+      }
+    }
+  ],
   "preview": {
     "ink": "--fg"
   },
