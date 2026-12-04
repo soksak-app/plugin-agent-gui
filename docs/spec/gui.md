@@ -11,7 +11,7 @@ The plugin `agent-gui` (package `soksak-plugin-agent-gui`) declares:
 - a tab surface, the view page `ui/gui.html`, whose tab takes the parameter `tab`: the terminal tab that it pairs with;
 - the section `agent-gui.actions`, the view page `ui/actions.html`, and the sidebar set that holds it in the right window sidebar ([section](#section));
 - `requires` `["terminal"]` and the setting `terminalPlugin` of the category `terminal`, the terminal plugin whose tabs a GUI tab pairs with;
-- `dependencies` `{"@soksak/plugin-agents": ">=0.0.14"}`, because a view runs only the declared commands and statuses of a plugin that its own plugin lists there, as the view surfaces of core state. The GUI uses `agents.session.read`, `agents.session.meta`, `agents.session.submit`, `agents.session.choices`, `agents.session.answer` and the status `agents.session.list`.
+- `dependencies` `{"@soksak/plugin-agents": ">=0.0.14"}`, because a view runs only the declared commands and statuses of a plugin that its own plugin lists there, as the view surfaces of core state. The GUI uses `agents.session.read`, `agents.session.meta`, `agents.session.submit`, `agents.session.choices`, `agents.session.answer`, `agents.session.interrupt` and the status `agents.session.list`.
 
 ## Data
 
@@ -117,7 +117,7 @@ The session panel (`src/panel.ts`, element `agent-gui.panel`) stands right of th
 
 ## Stop
 
-While the agent of the terminal tab works, the button `중지` (element `agent-gui.stop`) stands between the input and the send button. It runs `agent-gui.stop`, which calls `agents.session.interrupt {tab}`. A refusal is the error of the command and hides the button for the life of the view, so a session that the agents plugin cannot interrupt shows no button that does nothing.
+While the agent of the terminal tab works, the button `중지` (element `agent-gui.stop`) stands between the input and the send button. It runs `agent-gui.stop`, which calls `agents.session.interrupt {tab}`: the agents plugin types Escape into the owned session that the terminal tab shows, as the person presses it there, and the agent ends its turn. A refusal is the error of the command and hides the button for the life of the view, so a session that the agents plugin cannot interrupt shows no button that does nothing.
 
 ## Switch
 

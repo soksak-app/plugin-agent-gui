@@ -11,7 +11,7 @@ GUI 탭은 터미널 탭에서 도는 에이전트 세션의 대화를 그리고
 - 탭 표면 view 페이지 `ui/gui.html`. 탭은 매개변수 `tab`, 곧 짝을 짓는 터미널 탭을 받는다.
 - 섹션 `agent-gui.actions`(view 페이지 `ui/actions.html`)와 이를 오른쪽 창 사이드바에 담는 사이드바 세트([섹션](#섹션));
 - `requires` `["terminal"]` 과 범주 `terminal` 의 설정 `terminalPlugin`. GUI 탭은 이 터미널 플러그인의 탭과 짝을 짓는다.
-- `dependencies` `{"@soksak/plugin-agents": ">=0.0.14"}`. view 는 자기 플러그인이 여기 적은 플러그인의 선언된 명령과 status 만 쓸 수 있다(core 의 view 표면 명세). GUI 는 `agents.session.read`, `agents.session.meta`, `agents.session.submit`, `agents.session.choices`, `agents.session.answer` 와 status `agents.session.list` 를 쓴다.
+- `dependencies` `{"@soksak/plugin-agents": ">=0.0.14"}`. view 는 자기 플러그인이 여기 적은 플러그인의 선언된 명령과 status 만 쓸 수 있다(core 의 view 표면 명세). GUI 는 `agents.session.read`, `agents.session.meta`, `agents.session.submit`, `agents.session.choices`, `agents.session.answer`, `agents.session.interrupt` 와 status `agents.session.list` 를 쓴다.
 
 ## 데이터
 
@@ -117,7 +117,7 @@ GUI 탭은 터미널 탭의 세션을 따라간다(`src/follow.ts`). 두 status 
 
 ## 중지
 
-터미널 탭의 에이전트가 일하는 동안 `중지` 버튼(element `agent-gui.stop`)이 입력과 보내기 버튼 사이에 선다. 이는 `agent-gui.stop` 을 실행하고, 명령은 `agents.session.interrupt {tab}` 을 부른다. 거절은 명령의 오류이고 view 가 사는 동안 버튼을 숨기므로, agents 플러그인이 멈출 수 없는 세션에는 아무 일도 하지 않는 버튼이 없다.
+터미널 탭의 에이전트가 일하는 동안 `중지` 버튼(element `agent-gui.stop`)이 입력과 보내기 버튼 사이에 선다. 이는 `agent-gui.stop` 을 실행하고, 명령은 `agents.session.interrupt {tab}` 을 부른다. agents 플러그인은 사람이 터미널 탭에서 누르듯 그 탭이 보이는 소유 세션에 Escape 를 치고, 에이전트는 턴을 끝낸다. 거절은 명령의 오류이고 view 가 사는 동안 버튼을 숨기므로, agents 플러그인이 멈출 수 없는 세션에는 아무 일도 하지 않는 버튼이 없다.
 
 ## 전환
 
