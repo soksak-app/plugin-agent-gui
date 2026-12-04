@@ -127,6 +127,8 @@ GUI 의 줄이 나타내지 않는 세션의 새 프롬프트는 터미널 탭�
 
 터미널 탭이 에이전트 앱(`claude-code`, `codex`)을 돌지 않는 동안, 곧 에이전트가 셸로 나간 뒤에는 헤더가 `에이전트 끝남` 을 보이고 그 아래 줄(element `agent-gui.ended`)이 `에이전트가 끝났다. 터미널 탭에서 다시 시작하면 이어서 따라간다.` 를 말한다. 창에 그 탭이 없으면 `터미널 탭이 닫혔다. 대화는 마지막으로 읽은 데까지 보인다.` 를 말하고 입력은 꺼진다. 대화는 남는다. 이 줄에는 `재개` 버튼(element `agent-gui.ended.resume`, [재개](#재개))과 `터미널 탭으로` 버튼(element `agent-gui.ended.terminal`)이 있다. 탭에서 에이전트가 다시 돌면 프로그램 상태가 바뀌고, GUI 는 세션을 다시 읽어 따라가며, 새 세션이면 마지막 항목부터 읽는다. 거절된 읽기의 오류 줄에는 `다시 읽기` 버튼(element `agent-gui.reconnect`)이 있고, 이는 `agent-gui.reconnect` 를 실행해 세션을 곧바로 다시 읽는다.
 
+속성 `hidden` 을 가진 요소는 클래스가 정한 display 와 상관없이 자리를 차지하지 않는다. 페이지와 섹션의 스타일이 다른 모든 규칙보다 앞서 `[hidden]` 을 숨기므로, 끝남 줄, 오류 줄, `재개`, `중지`, 대기 카드는 제 상태에서만 보인다.
+
 ## 재개
 
 `agents.session.meta` 의 메타 값은 세션의 종류, 세션, 폴더 `cwd`, 에이전트 앱의 홈을 알리고, `agents.session.resume` 이 이 넷을 받는다. 터미널 탭이 에이전트 앱을 돌지 않거나 창에 터미널 탭이 없는 동안, GUI 가 마지막으로 읽은 메타 값이 넷을 모두 알리면 끝남 줄이 `재개` 버튼(element `agent-gui.ended.resume`)을 보인다. 이는 `agent-gui.resume` 을 실행하고, 명령은 그 값으로 `agents.session.resume {kind, session, cwd, home}` 을 부른다. agents 플러그인은 세션을 이어 가는 소유 터미널 세션을 열어 현재 카드의 새 터미널 탭에 보이고 `{session}` 을 돌려준다. GUI 는 `core.grid` 가 파라미터 `session` 이 그 소유 세션인 탭을 가질 때까지 길어야 10초 기다린 뒤 그 탭과 짝을 짓는다. status `agent-gui.view` 는 `tab` 에 그 탭을 알리고, 중지, 입력, 대기, [TUI] 가 그 탭에 작용하며, GUI 는 그 세션을 처음부터 읽고 첫 읽기의 프롬프트는 지난 기록으로 본다. 명령은 `{session, tab}` 을 돌려준다.

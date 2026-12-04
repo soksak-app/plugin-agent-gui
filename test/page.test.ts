@@ -57,6 +57,21 @@ describe("GUI page", () => {
     expect(binder.audit(document.body)).toEqual([]);
   });
 
+  it("leaves no hidden line of the page shown while the agent runs", async () => {
+    const { port, root } = open();
+    port.emit("core.grid", gridWith({ state: "working", pid: 1, app: "claude-code" }));
+    await settle();
+    const shown = (selector: string) => getComputedStyle(root.querySelector<HTMLElement>(selector)!).display !== "none";
+    expect(shown('[data-expose="agent-gui.ended"]')).toBe(false);
+    expect(shown(".error")).toBe(false);
+    expect(shown('[data-expose="agent-gui.ended.resume"]')).toBe(false);
+    expect(shown('[data-expose="agent-gui.wait"]')).toBe(false);
+    for (const element of root.querySelectorAll<HTMLElement>("[hidden]")) expect(getComputedStyle(element).display).toBe("none");
+    port.emit("core.grid", gridWith({ state: "idle", pid: 2, app: "zsh" }));
+    await settle();
+    expect(shown('[data-expose="agent-gui.ended"]')).toBe(true);
+  });
+
   it("serves the commands that plugin.json declares", () => {
     const { page } = open();
     expect(Object.keys(page.commands).sort()).toEqual([...declared].sort());

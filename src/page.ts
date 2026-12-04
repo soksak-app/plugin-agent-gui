@@ -73,6 +73,8 @@ export function programLabel(view: SessionView): string {
 export const PAGE_CSS = `
 :root { color-scheme: light dark; }
 html, body { height: 100%; margin: 0; }
+/* The hidden attribute hides every element, also one whose class sets a display of its own. */
+[hidden] { display: none !important; }
 body { font: 13px/1.5 -apple-system, BlinkMacSystemFont, sans-serif; color: var(--fg, CanvasText); background: var(--bg, Canvas); }
 .gui { display: flex; flex-direction: column; height: 100%; }
 .head { display: flex; align-items: center; gap: 8px; padding: 4px 10px; border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent); }

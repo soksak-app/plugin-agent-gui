@@ -8,6 +8,7 @@ import type { Grid, Port } from "./port";
 
 export const SECTION_CSS = `
 html, body { margin: 0; }
+[hidden] { display: none !important; }
 body { font: 12px/1.5 -apple-system, BlinkMacSystemFont, sans-serif; color: var(--fg, CanvasText); background: transparent; }
 .agents { list-style: none; margin: 0; padding: 4px 8px; }
 .agents li { display: flex; gap: 6px; align-items: center; padding: 2px 0; }
