@@ -10,7 +10,7 @@ import type { Grid, Port } from "./port";
 import { CONVERSATION_CSS, createConversation } from "./conversation";
 import { PANEL_CSS, drawPanel } from "./panel";
 import { AGENT_APPS } from "./action-host";
-import { normalize } from "./input-queue";
+import { joins, normalize } from "./input-queue";
 import { WAIT_CSS, drawWait, waitOf, type Choice, type WaitKind } from "./wait";
 import { resumeOf, tabShowing } from "./resume";
 
@@ -223,7 +223,9 @@ export function startPage({ port, root, tab: first, failed = () => {}, now = () 
     if (seen !== null && seen.session !== null) {
       const own = queue.lines().filter((line) => line.state !== "held").map((line) => normalize(line.text));
       for (const item of users) {
-        const at = own.indexOf(normalize(item.text));
+        // A prompt that joins a line of the GUI to the text that the input line held before, such as after an interrupt, is a line of the GUI.
+        const text = normalize(item.text);
+        const at = own.indexOf(text) >= 0 ? own.indexOf(text) : own.findIndex((line) => joins(text, line));
         if (at >= 0) own.splice(at, 1);
         else if (item.command === null) terminal.add(item.id);
       }

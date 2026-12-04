@@ -130,4 +130,36 @@ describe("input queue", () => {
     ]);
     expect(submits).toEqual([]);
   });
+
+  // After an interrupt the agent puts the interrupted prompt back into its input line, so a submitted line joins it: the prompt or the queued
+  // prompt holds the earlier text, a space and the line.
+  it("confirms a line by a prompt that joins it to the text that the input line held before", async () => {
+    const { queue, state, settle } = setup();
+    queue.enqueue("next line");
+    await settle();
+    queue.observe({ queued: ["write a long story next line"] });
+    expect(state.lines).toEqual([{ text: "next line", state: "awaiting", reason: null }]);
+    queue.observe({ prompts: ["write a long story\nnext line"] });
+    expect(state.lines).toEqual([]);
+  });
+
+  it("confirms a stuck line and the lines after it that one joined prompt holds", async () => {
+    const { queue, state, timers, settle } = setup();
+    queue.enqueue("first");
+    await settle();
+    timers.at(-1)!();
+    expect(state.lines[0]).toMatchObject({ text: "first", state: "stuck" });
+    queue.enqueue("second");
+    await settle();
+    queue.observe({ prompts: ["first second"] });
+    expect(state.lines).toEqual([]);
+  });
+
+  it("confirms no line by a prompt that holds its text only inside other words", async () => {
+    const { queue, state, settle } = setup();
+    queue.enqueue("hello");
+    await settle();
+    queue.observe({ prompts: ["say hello there", "othello"] });
+    expect(state.lines).toEqual([{ text: "hello", state: "injecting", reason: null }]);
+  });
 });

@@ -50,6 +50,14 @@ export interface InputQueue {
 /** The text of a line as the queue compares it: white space collapsed and trimmed. */
 export const normalize = (text: string): string => String(text ?? "").replace(/\s+/gu, " ").trim();
 
+/**
+ * Whether the compared text whole holds the compared line part: equal to it, or joined to other text before or after it by white space.
+ * After an interrupt the agent puts the interrupted prompt back into its input line, and a submitted line joins it in one prompt.
+ */
+export function joins(whole: string, part: string): boolean {
+  return part !== "" && (whole === part || whole.startsWith(`${part} `) || whole.endsWith(` ${part}`));
+}
+
 interface Entry extends Line {
   tries: number;
 }
@@ -107,9 +115,28 @@ export function createInputQueue(deps: QueueDeps): InputQueue {
     });
   }
 
-  // The line that a seen text confirms: the oldest submitted line with that text. A held line is not confirmed, because the person
-  // may type the same text in the terminal tab while the GUI holds its own.
-  const submitted = (text: string, states: LineState[]) => entries.find((entry) => states.includes(entry.state) && normalize(entry.text) === text);
+  // The lines that a seen prompt confirms: the oldest submitted line with its text, else the oldest submitted lines that it joins, at its
+  // start or at its end, until no text is left. A held line is not confirmed, because the person may type the same text in the terminal
+  // tab while the GUI holds its own.
+  const SUBMITTED: LineState[] = ["injecting", "awaiting", "stuck"];
+  const confirmed = (prompt: string): Entry[] => {
+    let rest = normalize(prompt);
+    const found: Entry[] = [];
+    const open = () => entries.filter((entry) => SUBMITTED.includes(entry.state) && !found.includes(entry));
+    while (rest !== "") {
+      const exact = open().find((entry) => normalize(entry.text) === rest);
+      if (exact !== undefined) {
+        found.push(exact);
+        break;
+      }
+      const joined = open().find((entry) => joins(rest, normalize(entry.text)));
+      if (joined === undefined) break;
+      found.push(joined);
+      const text = normalize(joined.text);
+      rest = rest.startsWith(`${text} `) ? rest.slice(text.length + 1) : rest.slice(0, rest.length - text.length - 1);
+    }
+    return found;
+  };
 
   return {
     enqueue(text) {
@@ -132,25 +159,24 @@ export function createInputQueue(deps: QueueDeps): InputQueue {
     observe({ prompts = [], queued = [] }) {
       let change = false;
       for (const prompt of prompts) {
-        const entry = submitted(normalize(prompt), ["injecting", "awaiting", "stuck"]);
-        if (entry === undefined) continue;
-        if (entry.state === "injecting") stopTimer();
-        entries.splice(entries.indexOf(entry), 1);
-        change = true;
+        for (const entry of confirmed(prompt)) {
+          if (entry.state === "injecting") stopTimer();
+          entries.splice(entries.indexOf(entry), 1);
+          change = true;
+        }
       }
-      // L2: a queued prompt takes one injecting line of its text that no awaiting line already stands for.
-      const counts = new Map<string, number>();
-      for (const text of queued.map(normalize)) counts.set(text, (counts.get(text) ?? 0) + 1);
+      // L2: a queued prompt takes one injecting line that it holds, as its text or joined to the text before it, and that no awaiting line
+      // already stands for.
+      const left = queued.map(normalize);
+      const take = (text: string): boolean => {
+        const at = left.indexOf(text) >= 0 ? left.indexOf(text) : left.findIndex((whole) => joins(whole, text));
+        if (at < 0) return false;
+        left.splice(at, 1);
+        return true;
+      };
+      for (const entry of entries) if (entry.state === "awaiting") take(normalize(entry.text));
       for (const entry of entries) {
-        if (entry.state !== "awaiting") continue;
-        const left = counts.get(normalize(entry.text)) ?? 0;
-        if (left > 0) counts.set(normalize(entry.text), left - 1);
-      }
-      for (const entry of entries) {
-        if (entry.state !== "injecting") continue;
-        const left = counts.get(normalize(entry.text)) ?? 0;
-        if (left === 0) continue;
-        counts.set(normalize(entry.text), left - 1);
+        if (entry.state !== "injecting" || !take(normalize(entry.text))) continue;
         stopTimer();
         entry.state = "awaiting";
         entry.reason = null;
