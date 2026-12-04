@@ -2,6 +2,13 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.0.6
+
+- G30: After the agent of the terminal tab ended, the GUI tab reads nothing and shows no error; the ended line states the end and the conversation stays.
+- G31: A refused `agents.session.clear` after a stop stops only the first line after it; later lines are submitted as before.
+- G32: A change of the queue is written to the tab state at once, so a removed line does not come back after a reload, and a line sent again after a stuck one leaves the queue at its prompt.
+- G33: Version 0.0.6 is released, for core `^0.0.72` with the plugin API 0.0.72 and the agents plugin `>=0.0.18`.
+
 ## 0.0.5
 
 - G25: The first line after a stop clears the input line of the agent with `agents.session.clear` before its submit, so it is no longer joined to the prompt that the interrupt put back.
