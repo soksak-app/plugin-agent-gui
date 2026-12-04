@@ -2,6 +2,17 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.0.3
+
+- G15: Every element with the attribute `hidden` takes no room, so a running agent shows no ended line and no empty error line.
+- G16: A refused `agents.session.interrupt` hides `중지` only for the tab that refused it; a followed tab of a resumed session and an interrupt that succeeds show it again.
+- G17: The conversation follows its end while the person keeps it there, also when the room under it changes and after a resume.
+- G18: The input queue confirms a line that the agent takes joined to the prompt that an interrupt put back into its input line, so the line is no longer marked stuck.
+- G19: The card of a wait reads `agents.session.choices` for every kind of wait and shows the choices of the screen also for a wait that names no call.
+- G20: The GUI tab shows the title of the session that it follows, else the name of the agent, through `tab.title`.
+- G21: The section clears the [GUI] action of a terminal tab whose agent ended with `<plugin>.action.clear`.
+- G22: Version 0.0.3 is released, for core `^0.0.69` with the plugin API 0.0.69.
+
 ## 0.0.2
 
 - G13: The ended line offers `재개`, which runs `agent-gui.resume`: it resumes the session of the last meta values with `agents.session.resume` and follows the terminal tab that shows the returned owned session; the tab state keeps the followed tab, and the replay fixture holds the home of the meta values.
