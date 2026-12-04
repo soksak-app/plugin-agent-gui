@@ -2,6 +2,11 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.0.4
+
+- G23: The [GUI] button of the agent terminal tabs is the tab action `gui` of `plugin.json`, which core draws and runs whatever sidebars are chosen; the section no longer sets, clears or follows actions through the terminal plugin.
+- G24: Version 0.0.4 is released, for core `^0.0.71` with the plugin API 0.0.71.
+
 ## 0.0.3
 
 - G15: Every element with the attribute `hidden` takes no room, so a running agent shows no ended line and no empty error line.
