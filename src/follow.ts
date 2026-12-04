@@ -40,11 +40,25 @@ export interface Follower {
   grid(value: unknown): void;
   /** Takes a value of agents.session.list. */
   rows(value: unknown): void;
+  /** Follows another terminal tab from its start; the next value of core.grid reads it. Keeps the meta values until the first read. */
+  pair(tab: string): void;
+  /** Shows the text as the error of the view until the next read. */
+  fail(text: string): void;
+}
+
+/** The end of a read that a new pairing made stale. */
+class Stale extends Error {
+  constructor() {
+    super("the GUI tab follows another terminal tab; the GUI reads it again");
+  }
 }
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-export function createFollower({ port, tab, changed, window = WINDOW }: { port: Port; tab: string; changed: (view: SessionView) => void; window?: number }): Follower {
+export function createFollower({ port, tab: first, changed, window = WINDOW }: { port: Port; tab: string; changed: (view: SessionView) => void; window?: number }): Follower {
+  let tab = first;
+  // The count of pairings; a read of an earlier pairing is dropped.
+  let pairing = 0;
   const view: SessionView = {
     tab, paired: false, program: null, kind: null, session: null, title: null, total: 0, start: 0, items: [], tools: {}, meta: null, error: null,
   };
@@ -54,7 +68,14 @@ export function createFollower({ port, tab, changed, window = WINDOW }: { port: 
   let lastProgram = "";
   let lastRow = "";
 
-  const read = async (from: number, count: number) => parsePage(await port.call("agents.session.read", { tab, from, count }));
+  // A call of the session of the tab, refused as stale when the GUI tab paired with another tab while it ran.
+  const ask = async (name: string, params: Record<string, unknown>) => {
+    const at = pairing;
+    const value = await port.call(name, { tab, ...params });
+    if (at !== pairing) throw new Stale();
+    return value;
+  };
+  const read = async (from: number, count: number) => parsePage(await ask("agents.session.read", { from, count }));
 
   // Places the items of a page at their indexes and takes its calls.
   const place = (from: number, items: Item[], tools: Record<string, Tool>) => {
@@ -103,7 +124,7 @@ export function createFollower({ port, tab, changed, window = WINDOW }: { port: 
       if (page.items.length === 0 || page.next >= page.total) break;
       from = page.next;
     }
-    view.meta = parseMeta(await port.call("agents.session.meta", { tab }));
+    view.meta = parseMeta(await ask("agents.session.meta", {}));
   }
 
   async function run(): Promise<void> {
@@ -113,6 +134,10 @@ export function createFollower({ port, tab, changed, window = WINDOW }: { port: 
         await readAll();
         view.error = null;
       } catch (error) {
+        if (error instanceof Stale) {
+          again = true;
+          continue;
+        }
         view.error = message(error);
       }
       changed(view);
@@ -162,6 +187,19 @@ export function createFollower({ port, tab, changed, window = WINDOW }: { port: 
       if (key === lastRow) return;
       lastRow = key;
       if (row !== null) void refresh();
+    },
+    pair(next) {
+      if (next === tab) return;
+      tab = next;
+      pairing += 1;
+      loaded = false;
+      lastProgram = "";
+      lastRow = "";
+      Object.assign(view, { tab, paired: false, program: null, kind: null, session: null, title: null, total: 0, start: 0, items: [], tools: {}, error: null });
+    },
+    fail(text) {
+      view.error = text;
+      changed(view);
     },
   };
 }

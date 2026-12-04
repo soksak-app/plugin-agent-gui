@@ -11,7 +11,7 @@ The plugin `agent-gui` (package `soksak-plugin-agent-gui`) declares:
 - a tab surface, the view page `ui/gui.html`, whose tab takes the parameter `tab`: the terminal tab that it pairs with;
 - the section `agent-gui.actions`, the view page `ui/actions.html`, and the sidebar set that holds it in the right window sidebar ([section](#section));
 - `requires` `["terminal"]` and the setting `terminalPlugin` of the category `terminal`, the terminal plugin whose tabs a GUI tab pairs with;
-- `dependencies` `{"@soksak/plugin-agents": ">=0.0.14"}`, because a view runs only the declared commands and statuses of a plugin that its own plugin lists there, as the view surfaces of core state. The GUI uses `agents.session.read`, `agents.session.meta`, `agents.session.submit`, `agents.session.choices`, `agents.session.answer`, `agents.session.interrupt` and the status `agents.session.list`.
+- `dependencies` `{"@soksak/plugin-agents": ">=0.0.14"}`, because a view runs only the declared commands and statuses of a plugin that its own plugin lists there, as the view surfaces of core state. The GUI uses `agents.session.read`, `agents.session.meta`, `agents.session.submit`, `agents.session.choices`, `agents.session.answer`, `agents.session.interrupt`, `agents.session.resume` and the status `agents.session.list`.
 
 ## Data
 
@@ -121,26 +121,34 @@ While the agent of the terminal tab works, the button `중지` (element `agent-g
 
 ## Switch
 
-A GUI tab keeps its view while another tab of its card is shown, so the scroll place, the draft, the panel and the folds stay as they were. For a restart of the view and for the memory saver, the surface declares `unload` `{format: 1, maxBytes: 65536}` and writes its state with `tab.state.write` 300 ms after each change: `{draft, panel, cards, scroll, queue, terminal}`, where `scroll` is `{end: true}` at the end of the conversation or `{end: false, key, offset}`, the key of the first row in view and the distance of its top above the view, `queue` holds the lines of the input queue and `terminal` the identifiers of the prompts typed in the terminal tab, the last 200. At the start the tab reads `tab.state.read` once and shows the draft, the panel, the open cards and the queue lines again (a line that was being typed is stuck, [input queue](#input-queue)), and scrolls to the saved row when the conversation holds it.
+A GUI tab keeps its view while another tab of its card is shown, so the scroll place, the draft, the panel and the folds stay as they were. For a restart of the view and for the memory saver, the surface declares `unload` `{format: 1, maxBytes: 65536}` and writes its state with `tab.state.write` 300 ms after each change: `{draft, panel, cards, scroll, queue, terminal, tab}`, where `scroll` is `{end: true}` at the end of the conversation or `{end: false, key, offset}`, the key of the first row in view and the distance of its top above the view, `queue` holds the lines of the input queue and `terminal` the identifiers of the prompts typed in the terminal tab, the last 200, and `tab` the terminal tab that the GUI tab follows ([resume](#resume)). At the start the tab reads `tab.state.read` once and shows the draft, the panel, the open cards and the queue lines again, follows the saved `tab` (a line that was being typed is stuck, [input queue](#input-queue)), and scrolls to the saved row when the conversation holds it.
 
 A new prompt of the session that no line of the GUI stands for was typed in the terminal tab: its row shows `터미널에서 입력`. The prompts of the first read are history and are not marked.
 
-While the terminal tab runs no agent app (`claude-code`, `codex`), such as after the agent exited to the shell, the header shows `에이전트 끝남` and the line under it (element `agent-gui.ended`) says `에이전트가 끝났다. 터미널 탭에서 다시 시작하면 이어서 따라간다.`; while the window holds no such tab, it says `터미널 탭이 닫혔다. 대화는 마지막으로 읽은 데까지 보인다.` and the input is disabled. The conversation stays. The line holds the button `터미널 탭으로` (element `agent-gui.ended.terminal`). When an agent runs in the tab again, the program state changes, the GUI reads the session again and follows it, a new session from its last items. The error line of a refused read holds the button `다시 읽기` (element `agent-gui.reconnect`), which runs `agent-gui.reconnect` and reads the session again at once.
+While the terminal tab runs no agent app (`claude-code`, `codex`), such as after the agent exited to the shell, the header shows `에이전트 끝남` and the line under it (element `agent-gui.ended`) says `에이전트가 끝났다. 터미널 탭에서 다시 시작하면 이어서 따라간다.`; while the window holds no such tab, it says `터미널 탭이 닫혔다. 대화는 마지막으로 읽은 데까지 보인다.` and the input is disabled. The conversation stays. The line holds the button `재개` (element `agent-gui.ended.resume`, [resume](#resume)) and the button `터미널 탭으로` (element `agent-gui.ended.terminal`). When an agent runs in the tab again, the program state changes, the GUI reads the session again and follows it, a new session from its last items. The error line of a refused read holds the button `다시 읽기` (element `agent-gui.reconnect`), which runs `agent-gui.reconnect` and reads the session again at once.
+
+## Resume
+
+The meta values of `agents.session.meta` name the kind, the session, the folder `cwd` and the home of the agent app of the session, which `agents.session.resume` takes. While the terminal tab runs no agent app or the window holds no terminal tab, and the last meta values that the GUI read name all four, the ended line shows the button `재개` (element `agent-gui.ended.resume`). It runs `agent-gui.resume`, which calls `agents.session.resume {kind, session, cwd, home}` with those values. The agents plugin opens an owned session that resumes the session, shows it in a new terminal tab of the current card and returns `{session}`. The GUI waits until `core.grid` holds the tab whose parameter `session` is that owned session, at most 10 seconds, and pairs with it: the status `agent-gui.view` names it in `tab`, the stop, the input, the wait and [TUI] act on it, and the GUI reads its session from the start, its prompts of the first read as history. The command returns `{session, tab}`.
+
+The parameter `tab` of the GUI tab keeps the first terminal tab, because a tab cannot change its own parameters; the tab state holds the followed tab, so a restarted GUI tab follows it again ([switch](#switch)). `agent-gui.show` of the new terminal tab opens a GUI tab of its own beside this one.
+
+A refused `agents.session.resume`, a reply without a session, meta values without the four values or a window that does not show the tab in time is the error of the command and of the error line: `재개하지 못했다: <text>`. The GUI tab keeps its pairing.
 
 ## Fixture
 
-The tests read the conversation from `test/fixtures/session-replay.json`, the answers that the agents exposure gave for a recorded Claude Code session. It is made once in a checkout of the agents plugin: its mock window replays the masked timeline `test/mock/timelines/claude.jsonl`, the test types each line of the recording, and before each line and after the answer the script stores `window.read({count: 1000})`, `window.meta()` and the row. The folders of the mock home and of the machine become `{mock}`, `{mock-slug}` and `{tasks}`. The script:
+The tests read the conversation from `test/fixtures/session-replay.json`, the answers that the agents exposure gave for a recorded Claude Code session. It is made once in a checkout of the agents plugin: its mock window replays the masked timeline `test/mock/timelines/claude.jsonl`, the test types each line of the recording, and before each line and after the answer the script stores `window.read({count: 1000})`, `window.meta()` and the row. The folders of the mock home and of the machine become `{mock}`, `{mock-slug}` and `{tasks}`; the meta values hold the home `{mock}/home`. The script:
 
 ```js
 // node make-fixture.mjs > session-replay.json, run in the agents checkout
 const { parseTimeline } = await import("./test/mock/replay.mjs");
 const { createMockWindow } = await import("./test/mock/window.mjs");
 const window = createMockWindow(parseTimeline(readFileSync("test/mock/timelines/claude.jsonl", "utf8")), { app: "claude-code" });
-const look = () => window.row() && { row: window.row(), page: window.read({ count: 1000 }), meta: window.meta() };
+const look = async () => window.row() && { row: window.row(), page: await window.read({ count: 1000 }), meta: await window.meta() };
 for (let text; (text = await window.toPrompt()) !== null;) {
-  const before = look();
+  const before = await look();
   await window.submit(text);
-  turns.push({ text, before, after: look() });
+  turns.push({ text, before, after: await look() });
 }
 ```
 

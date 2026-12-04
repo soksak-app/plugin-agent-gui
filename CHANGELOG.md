@@ -14,3 +14,4 @@
 - G7: The GUI tab writes its draft, panel, scroll place and queue to its tab state and shows them again after a restart, marks prompts typed in the terminal tab, shows the end of the agent and of the terminal tab, follows the tab again when an agent returns, and reads again from `다시 읽기`.
 - G8: The settings `autoClaude` and `autoCodex` open the GUI tab of a terminal tab when that agent starts in it.
 - G11: The button `중지` beside the input runs `agent-gui.stop`, which calls `agents.session.interrupt {tab}`; a refusal hides it.
+- G13: The ended line offers `재개`, which runs `agent-gui.resume`: it resumes the session of the last meta values with `agents.session.resume` and follows the terminal tab that shows the returned owned session; the tab state keeps the followed tab, and the replay fixture holds the home of the meta values.

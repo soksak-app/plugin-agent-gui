@@ -11,7 +11,7 @@ GUI 탭은 터미널 탭에서 도는 에이전트 세션의 대화를 그리고
 - 탭 표면 view 페이지 `ui/gui.html`. 탭은 매개변수 `tab`, 곧 짝을 짓는 터미널 탭을 받는다.
 - 섹션 `agent-gui.actions`(view 페이지 `ui/actions.html`)와 이를 오른쪽 창 사이드바에 담는 사이드바 세트([섹션](#섹션));
 - `requires` `["terminal"]` 과 범주 `terminal` 의 설정 `terminalPlugin`. GUI 탭은 이 터미널 플러그인의 탭과 짝을 짓는다.
-- `dependencies` `{"@soksak/plugin-agents": ">=0.0.14"}`. view 는 자기 플러그인이 여기 적은 플러그인의 선언된 명령과 status 만 쓸 수 있다(core 의 view 표면 명세). GUI 는 `agents.session.read`, `agents.session.meta`, `agents.session.submit`, `agents.session.choices`, `agents.session.answer`, `agents.session.interrupt` 와 status `agents.session.list` 를 쓴다.
+- `dependencies` `{"@soksak/plugin-agents": ">=0.0.14"}`. view 는 자기 플러그인이 여기 적은 플러그인의 선언된 명령과 status 만 쓸 수 있다(core 의 view 표면 명세). GUI 는 `agents.session.read`, `agents.session.meta`, `agents.session.submit`, `agents.session.choices`, `agents.session.answer`, `agents.session.interrupt`, `agents.session.resume` 와 status `agents.session.list` 를 쓴다.
 
 ## 데이터
 
@@ -121,14 +121,22 @@ GUI 탭은 터미널 탭의 세션을 따라간다(`src/follow.ts`). 두 status 
 
 ## 전환
 
-GUI 탭은 같은 카드의 다른 탭이 보이는 동안 view 를 지키므로, 스크롤 위치, 초안, 패널, 접힘이 그대로 남는다. view 의 재시작과 메모리 절약을 위해 표면은 `unload` `{format: 1, maxBytes: 65536}` 를 선언하고, 바뀔 때마다 300 ms 뒤 `tab.state.write` 로 상태 `{draft, panel, cards, scroll, queue, terminal}` 를 쓴다. `scroll` 은 대화 끝이면 `{end: true}`, 아니면 `{end: false, key, offset}` 으로 보이는 첫 행의 키와 그 위가 보기 위로 올라간 거리다. `queue` 는 입력 대기열의 줄, `terminal` 은 터미널 탭에서 친 프롬프트의 식별자 마지막 200개다. 시작할 때 탭은 `tab.state.read` 를 한 번 읽어 초안, 패널, 열린 카드, 대기열 줄을 다시 보이고(입력 중이던 줄은 멈춤, [입력 대기열](#입력-대기열)), 대화가 저장된 행을 가지면 그리로 스크롤한다.
+GUI 탭은 같은 카드의 다른 탭이 보이는 동안 view 를 지키므로, 스크롤 위치, 초안, 패널, 접힘이 그대로 남는다. view 의 재시작과 메모리 절약을 위해 표면은 `unload` `{format: 1, maxBytes: 65536}` 를 선언하고, 바뀔 때마다 300 ms 뒤 `tab.state.write` 로 상태 `{draft, panel, cards, scroll, queue, terminal, tab}` 를 쓴다. `scroll` 은 대화 끝이면 `{end: true}`, 아니면 `{end: false, key, offset}` 으로 보이는 첫 행의 키와 그 위가 보기 위로 올라간 거리다. `queue` 는 입력 대기열의 줄, `terminal` 은 터미널 탭에서 친 프롬프트의 식별자 마지막 200개, `tab` 은 GUI 탭이 따라가는 터미널 탭이다([재개](#재개)). 시작할 때 탭은 `tab.state.read` 를 한 번 읽어 초안, 패널, 열린 카드, 대기열 줄을 다시 보이고, 저장된 `tab` 을 따라가며(입력 중이던 줄은 멈춤, [입력 대기열](#입력-대기열)), 대화가 저장된 행을 가지면 그리로 스크롤한다.
 
 GUI 의 줄이 나타내지 않는 세션의 새 프롬프트는 터미널 탭에서 친 것이다. 그 행은 `터미널에서 입력` 을 보인다. 첫 읽기의 프롬프트는 지난 기록이라 표시하지 않는다.
 
-터미널 탭이 에이전트 앱(`claude-code`, `codex`)을 돌지 않는 동안, 곧 에이전트가 셸로 나간 뒤에는 헤더가 `에이전트 끝남` 을 보이고 그 아래 줄(element `agent-gui.ended`)이 `에이전트가 끝났다. 터미널 탭에서 다시 시작하면 이어서 따라간다.` 를 말한다. 창에 그 탭이 없으면 `터미널 탭이 닫혔다. 대화는 마지막으로 읽은 데까지 보인다.` 를 말하고 입력은 꺼진다. 대화는 남는다. 이 줄에는 `터미널 탭으로` 버튼(element `agent-gui.ended.terminal`)이 있다. 탭에서 에이전트가 다시 돌면 프로그램 상태가 바뀌고, GUI 는 세션을 다시 읽어 따라가며, 새 세션이면 마지막 항목부터 읽는다. 거절된 읽기의 오류 줄에는 `다시 읽기` 버튼(element `agent-gui.reconnect`)이 있고, 이는 `agent-gui.reconnect` 를 실행해 세션을 곧바로 다시 읽는다.
+터미널 탭이 에이전트 앱(`claude-code`, `codex`)을 돌지 않는 동안, 곧 에이전트가 셸로 나간 뒤에는 헤더가 `에이전트 끝남` 을 보이고 그 아래 줄(element `agent-gui.ended`)이 `에이전트가 끝났다. 터미널 탭에서 다시 시작하면 이어서 따라간다.` 를 말한다. 창에 그 탭이 없으면 `터미널 탭이 닫혔다. 대화는 마지막으로 읽은 데까지 보인다.` 를 말하고 입력은 꺼진다. 대화는 남는다. 이 줄에는 `재개` 버튼(element `agent-gui.ended.resume`, [재개](#재개))과 `터미널 탭으로` 버튼(element `agent-gui.ended.terminal`)이 있다. 탭에서 에이전트가 다시 돌면 프로그램 상태가 바뀌고, GUI 는 세션을 다시 읽어 따라가며, 새 세션이면 마지막 항목부터 읽는다. 거절된 읽기의 오류 줄에는 `다시 읽기` 버튼(element `agent-gui.reconnect`)이 있고, 이는 `agent-gui.reconnect` 를 실행해 세션을 곧바로 다시 읽는다.
+
+## 재개
+
+`agents.session.meta` 의 메타 값은 세션의 종류, 세션, 폴더 `cwd`, 에이전트 앱의 홈을 알리고, `agents.session.resume` 이 이 넷을 받는다. 터미널 탭이 에이전트 앱을 돌지 않거나 창에 터미널 탭이 없는 동안, GUI 가 마지막으로 읽은 메타 값이 넷을 모두 알리면 끝남 줄이 `재개` 버튼(element `agent-gui.ended.resume`)을 보인다. 이는 `agent-gui.resume` 을 실행하고, 명령은 그 값으로 `agents.session.resume {kind, session, cwd, home}` 을 부른다. agents 플러그인은 세션을 이어 가는 소유 터미널 세션을 열어 현재 카드의 새 터미널 탭에 보이고 `{session}` 을 돌려준다. GUI 는 `core.grid` 가 파라미터 `session` 이 그 소유 세션인 탭을 가질 때까지 길어야 10초 기다린 뒤 그 탭과 짝을 짓는다. status `agent-gui.view` 는 `tab` 에 그 탭을 알리고, 중지, 입력, 대기, [TUI] 가 그 탭에 작용하며, GUI 는 그 세션을 처음부터 읽고 첫 읽기의 프롬프트는 지난 기록으로 본다. 명령은 `{session, tab}` 을 돌려준다.
+
+탭은 자기 파라미터를 바꿀 수 없으므로 GUI 탭의 파라미터 `tab` 은 처음 터미널 탭으로 남는다. 탭 상태가 따라가는 탭을 지니므로 다시 시작한 GUI 탭도 그 탭을 따라간다([전환](#전환)). 새 터미널 탭의 `agent-gui.show` 는 이 탭 옆에 그 탭만의 GUI 탭을 연다.
+
+거절된 `agents.session.resume`, 세션 없는 답, 넷을 다 갖추지 못한 메타 값, 제때 탭을 보이지 않는 창은 명령의 오류이자 오류 줄의 `재개하지 못했다: <글>` 이다. GUI 탭은 짝을 그대로 둔다.
 
 ## 픽스처
 
-테스트는 `test/fixtures/session-replay.json` 에서 대화를 읽는다. 녹화된 Claude Code 세션에 대해 agents 노출이 준 답이다. agents 플러그인 체크아웃에서 한 번 만든다. 그 mock window 가 마스킹된 타임라인 `test/mock/timelines/claude.jsonl` 을 재생하고, 녹화의 각 줄을 입력하며, 스크립트는 각 줄 전과 답 뒤에 `window.read({count: 1000})`, `window.meta()`, 행을 저장한다. mock 홈과 머신의 폴더는 `{mock}`, `{mock-slug}`, `{tasks}` 가 된다. 스크립트는 [영문 명세](gui.md#fixture)에 있다.
+테스트는 `test/fixtures/session-replay.json` 에서 대화를 읽는다. 녹화된 Claude Code 세션에 대해 agents 노출이 준 답이다. agents 플러그인 체크아웃에서 한 번 만든다. 그 mock window 가 마스킹된 타임라인 `test/mock/timelines/claude.jsonl` 을 재생하고, 녹화의 각 줄을 입력하며, 스크립트는 각 줄 전과 답 뒤에 `window.read({count: 1000})`, `window.meta()`, 행을 저장한다. mock 홈과 머신의 폴더는 `{mock}`, `{mock-slug}`, `{tasks}` 가 되고, 메타 값은 홈 `{mock}/home` 을 지닌다. 스크립트는 [영문 명세](gui.md#fixture)에 있다.
 
 이 저장소의 테스트는 agents 플러그인의 어떤 것도 import 하지 않는다. 픽스처를 그 노출의 답으로 읽는다.

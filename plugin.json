@@ -225,6 +225,10 @@
         "description": "The button 터미널 탭으로 of the ended line, which selects the terminal tab with agent-gui.tui."
       },
       {
+        "name": "agent-gui.ended.resume",
+        "description": "The button 재개 of the ended line while the agent of the terminal tab has ended and the last meta values name the kind, the session, the folder and the home of its session; it runs agent-gui.resume."
+      },
+      {
         "name": "agent-gui.reconnect",
         "description": "The button 다시 읽기 of the error line, which reads the session again with agent-gui.reconnect."
       },
@@ -430,6 +434,29 @@
           },
           "required": [
             "error"
+          ]
+        }
+      },
+      {
+        "name": "agent-gui.resume",
+        "description": "Resumes the session of the last meta values that the GUI tab read with agents.session.resume {kind, session, cwd, home}, waits until core.grid shows the tab whose parameter session is the returned owned session, and follows that tab from then on. A refusal is the error of the command and of the error line. Returns {session, tab}.",
+        "params": {
+          "type": "object",
+          "properties": {}
+        },
+        "result": {
+          "type": "object",
+          "properties": {
+            "session": {
+              "type": "string"
+            },
+            "tab": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "session",
+            "tab"
           ]
         }
       },

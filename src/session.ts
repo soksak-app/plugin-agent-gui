@@ -66,6 +66,8 @@ export interface Meta {
   cost: { usd: number | null; linesAdded?: number; linesRemoved?: number; durationMs?: number } | null;
   tasks: Task[];
   cwd?: string | null;
+  /** The home folder of the agent app of the session, which agents.session.resume takes. */
+  home?: string | null;
   branch?: string | null;
   environment?: { cwd?: string; isGitRepo?: boolean; isWorktree?: boolean; directories?: string[] } | null;
   compactions?: number;
