@@ -43,7 +43,7 @@ describe("end of the conversation", () => {
 
   it("stays where the person scrolled, and follows the end again for the tab of a resumed session", async () => {
     const { port, root, page } = open();
-    port.answer("agents.session.resume", () => ({ session: "owned-2" }));
+    port.answer("agents.session.resume", () => ({ card: "card", tab: "t2" }));
     const conversation = root.querySelector<HTMLElement>('[data-expose="agent-gui.conversation"]')!;
     const { max } = layout(conversation);
     port.emit("core.grid", gridWith({ state: "working", pid: 1, app: "claude-code" }));

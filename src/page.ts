@@ -12,7 +12,7 @@ import { PANEL_CSS, drawPanel } from "./panel";
 import { AGENT_APPS } from "./auto-gui";
 import { joins, normalize } from "./input-queue";
 import { WAIT_CSS, drawWait, waitOf, type Choice, type WaitKind } from "./wait";
-import { resumeOf, tabShowing } from "./resume";
+import { resumeOf } from "./resume";
 
 /** The value of the status agent-gui.view. */
 export interface ViewStatus {
@@ -125,14 +125,12 @@ export function lineLabel(line: Line): string {
   }
 }
 
-export function startPage({ port, root, tab: first, surface, failed = () => {}, now = () => Date.now(), saveDelay = 300, resumeWait = 10000 }: {
+export function startPage({ port, root, tab: first, surface, failed = () => {}, now = () => Date.now(), saveDelay = 300 }: {
   port: Port; root: HTMLElement; tab: string; failed?: (text: string) => void; now?: () => number;
   /** The tab of the GUI tab itself in core.grid, the surface of its start values; the seen mark needs it. */
   surface?: string;
   /** The milliseconds that a change of the saved state waits before it is written, so a burst of changes writes once. */
   saveDelay?: number;
-  /** The milliseconds that agent-gui.resume waits for core.grid to show the tab of the resumed session. */
-  resumeWait?: number;
 }): GuiPage {
   // The terminal tab that the GUI tab follows: the parameter tab, until a resume pairs it with the tab of the resumed session.
   let tab = first;
@@ -429,27 +427,6 @@ export function startPage({ port, root, tab: first, surface, failed = () => {}, 
     save();
   }
 
-  // The waits of agent-gui.resume for a value of core.grid that shows the tab of the resumed session.
-  const showing = new Set<() => void>();
-  function tabOf(session: string): Promise<string> {
-    const found = tabShowing(grid, session);
-    if (found !== null) return Promise.resolve(found);
-    return new Promise((resolve, reject) => {
-      const check = () => {
-        const tab = tabShowing(grid, session);
-        if (tab === null) return;
-        clearTimeout(timer);
-        showing.delete(check);
-        resolve(tab);
-      };
-      const timer = setTimeout(() => {
-        showing.delete(check);
-        reject(new Error(`the window shows no tab of the resumed session ${session}`));
-      }, resumeWait);
-      showing.add(check);
-    });
-  }
-
   // The seen mark (docs/spec/gui.md#seen): while the GUI tab is the shown tab of its card, an unread row of the followed tab in
   // agents.session.list is marked seen with agents.session.seen {tab}, once for each unread value, so the list of the agents plugin does
   // not keep a session unread that the person reads here.
@@ -470,7 +447,6 @@ export function startPage({ port, root, tab: first, surface, failed = () => {}, 
   const stops = [
     port.watch("core.grid", (value) => {
       grid = value as Grid | null;
-      for (const check of [...showing]) check();
       follower.grid(value);
       markSeen();
     }),
@@ -527,12 +503,12 @@ export function startPage({ port, root, tab: first, surface, failed = () => {}, 
         const target = resumeOf(follower.view().meta);
         try {
           if (target === null) throw new Error("the GUI read no kind, session, folder and home of a session to resume");
+          // The agents plugin opens the terminal tab of the resumed session and answers its card and tab.
           const reply = await port.call("agents.session.resume", { ...target });
-          const session = reply?.session;
-          if (typeof session !== "string" || session === "") throw new Error("agents.session.resume answered no session");
-          const next = await tabOf(session);
+          const next = reply?.tab;
+          if (typeof next !== "string" || next === "") throw new Error("agents.session.resume answered no tab");
           pair(next);
-          return { session, tab: next };
+          return { card: typeof reply.card === "string" ? reply.card : null, tab: next };
         } catch (reason) {
           follower.fail(`재개하지 못했다: ${reason instanceof Error ? reason.message : String(reason)}`);
           throw reason;

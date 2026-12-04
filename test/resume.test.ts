@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // The resume of an ended agent (docs/spec/gui.md#resume) on the mock of the exposure boundary: the recorded meta values name the session,
-// 재개 runs agents.session.resume with them, and the GUI tab follows the terminal tab of core.grid that shows the returned owned session.
+// 재개 runs agents.session.resume with them, and the GUI tab follows the terminal tab that the reply names.
 import { describe, expect, it } from "vitest";
 import type { GridTab } from "../src/port";
 import { resumeOf } from "../src/resume";
@@ -21,9 +21,9 @@ describe("resume", () => {
     expect(resumeOf(null)).toBeNull();
   });
 
-  it("offers 재개 after the agent ended, resumes the session and follows the tab that shows it", async () => {
+  it("offers 재개 after the agent ended, resumes the session and follows the tab of the reply", async () => {
     const { port, page, root } = open();
-    port.answer("agents.session.resume", () => ({ session: "owned-2" }));
+    port.answer("agents.session.resume", () => ({ card: "card", tab: "t2" }));
     port.emit("core.grid", gridWith());
     await settle();
     expect(button(root).hidden).toBe(true);
@@ -36,7 +36,7 @@ describe("resume", () => {
     button(root).click();
     await settle();
     expect(port.calls.find((call) => call.name === "agents.session.resume")?.params).toEqual({ kind: "claude", session: meta.session, cwd: "{mock}/project", home: "{mock}/home" });
-    expect(page.status().tab).toBe("t");
+    expect(page.status().tab).toBe("t2");
 
     port.show(after("Say hello"));
     port.emit("core.grid", gridWith(ENDED, [RESUMED]));
@@ -61,20 +61,33 @@ describe("resume", () => {
     expect(root.querySelector<HTMLElement>(".error")!.hidden).toBe(false);
   });
 
-  it("refuses when the window shows no tab of the resumed session in time", async () => {
+  it("follows the tab of the reply at once, before core.grid shows it", async () => {
+    const { port, page } = open();
+    port.answer("agents.session.resume", () => ({ card: "card", tab: "t2" }));
+    port.emit("core.grid", gridWith(ENDED));
+    await settle();
+    expect(await page.commands["agent-gui.resume"]({})).toEqual({ card: "card", tab: "t2" });
+    expect(page.status()).toMatchObject({ tab: "t2", error: null });
+    port.show(after("Say hello"));
+    port.emit("core.grid", gridWith(ENDED, [RESUMED]));
+    await settle();
+    expect(page.status()).toMatchObject({ tab: "t2", paired: true, session: after("Say hello").page!.session });
+  });
+
+  it("refuses a reply that names no tab and keeps the pairing", async () => {
     const port = createMockPort({ look: after("Use the Bash tool") });
     port.answer("agents.session.resume", () => ({ session: "owned-2" }));
     const root = document.createElement("div");
-    const page = startPage({ port, root, tab: "t", resumeWait: 5 });
+    const page = startPage({ port, root, tab: "t" });
     port.emit("core.grid", gridWith(ENDED));
     await settle();
-    await expect(page.commands["agent-gui.resume"]({})).rejects.toThrow("the window shows no tab of the resumed session owned-2");
-    expect(page.status()).toMatchObject({ tab: "t", error: "재개하지 못했다: the window shows no tab of the resumed session owned-2" });
+    await expect(page.commands["agent-gui.resume"]({})).rejects.toThrow("agents.session.resume answered no tab");
+    expect(page.status()).toMatchObject({ tab: "t", error: "재개하지 못했다: agents.session.resume answered no tab" });
   });
 
   it("writes the followed tab to the tab state, and a restored GUI tab follows it", async () => {
     const port = createMockPort({ look: after("Use the Bash tool") });
-    port.answer("agents.session.resume", () => ({ session: "owned-2" }));
+    port.answer("agents.session.resume", () => ({ card: "card", tab: "t2" }));
     const first = startPage({ port, root: document.createElement("div"), tab: "t", saveDelay: 0 });
     await first.ready;
     port.emit("core.grid", gridWith(ENDED, [RESUMED]));

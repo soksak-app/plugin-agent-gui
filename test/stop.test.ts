@@ -42,7 +42,7 @@ describe("stop", () => {
   it("shows the button again for the tab of a resumed session and after an interrupt that succeeds", async () => {
     const { port, root, page } = open();
     port.answer("agents.session.interrupt", ({ tab }) => { if (tab === "t") throw new Error("tab t shows no owned session"); return { tab }; });
-    port.answer("agents.session.resume", () => ({ session: "owned-2" }));
+    port.answer("agents.session.resume", () => ({ card: "card", tab: "t2" }));
     port.emit("core.grid", gridWith(WORKING));
     await settle();
     await expect(page.commands["agent-gui.stop"]({})).rejects.toThrow("tab t shows no owned session");

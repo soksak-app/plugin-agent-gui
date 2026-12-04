@@ -429,7 +429,7 @@
       },
       {
         "name": "agent-gui.resume",
-        "description": "Resumes the session of the last meta values that the GUI tab read with agents.session.resume {kind, session, cwd, home}, waits until core.grid shows the tab whose parameter session is the returned owned session, and follows that tab from then on. A refusal is the error of the command and of the error line. Returns {session, tab}.",
+        "description": "Resumes the session of the last meta values that the GUI tab read with agents.session.resume {kind, session, cwd, home}, which opens the terminal tab of the resumed session and answers {card, tab}, and follows that tab from then on. A refusal or a reply without a tab is the error of the command and of the error line. Returns {card, tab}.",
         "params": {
           "type": "object",
           "properties": {}
@@ -437,15 +437,18 @@
         "result": {
           "type": "object",
           "properties": {
-            "session": {
-              "type": "string"
+            "card": {
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "tab": {
               "type": "string"
             }
           },
           "required": [
-            "session",
+            "card",
             "tab"
           ]
         }

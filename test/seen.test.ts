@@ -55,7 +55,7 @@ describe("seen", () => {
   it("marks the unread session of the tab that a resume follows", async () => {
     const { port, page } = open();
     port.answer("agents.session.seen", () => null);
-    port.answer("agents.session.resume", () => ({ session: "owned-2" }));
+    port.answer("agents.session.resume", () => ({ card: "card", tab: "t2" }));
     const resumed = { tab: "t2", plugin: "terminal", title: "claude", active: false, params: { session: "owned-2" }, program: IDLE };
     port.emit("core.grid", gridWith({ state: "idle", pid: 2, app: "zsh" }, [resumed]));
     port.emit("agents.session.list", row(true, "t2"));

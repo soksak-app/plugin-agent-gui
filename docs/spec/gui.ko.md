@@ -152,11 +152,11 @@ GUI 의 줄이 나타내지 않는 세션의 새 프롬프트는 터미널 탭�
 
 ## 재개
 
-`agents.session.meta` 의 메타 값은 세션의 종류, 세션, 폴더 `cwd`, 에이전트 앱의 홈을 알리고, `agents.session.resume` 이 이 넷을 받는다. 터미널 탭이 에이전트 앱을 돌지 않거나 창에 터미널 탭이 없는 동안, GUI 가 마지막으로 읽은 메타 값이 넷을 모두 알리면 끝남 줄이 `재개` 버튼(element `agent-gui.ended.resume`)을 보인다. 이는 `agent-gui.resume` 을 실행하고, 명령은 그 값으로 `agents.session.resume {kind, session, cwd, home}` 을 부른다. agents 플러그인은 세션을 이어 가는 소유 터미널 세션을 열어 현재 카드의 새 터미널 탭에 보이고 `{session}` 을 돌려준다. GUI 는 `core.grid` 가 파라미터 `session` 이 그 소유 세션인 탭을 가질 때까지 길어야 10초 기다린 뒤 그 탭과 짝을 짓는다. status `agent-gui.view` 는 `tab` 에 그 탭을 알리고, 중지, 입력, 대기, [TUI] 가 그 탭에 작용하며, GUI 는 그 세션을 처음부터 읽고 첫 읽기의 프롬프트는 지난 기록으로 본다. 명령은 `{session, tab}` 을 돌려준다.
+`agents.session.meta` 의 메타 값은 세션의 종류, 세션, 폴더 `cwd`, 에이전트 앱의 홈을 알리고, `agents.session.resume` 이 이 넷을 받는다. 터미널 탭이 에이전트 앱을 돌지 않거나 창에 터미널 탭이 없는 동안, GUI 가 마지막으로 읽은 메타 값이 넷을 모두 알리면 끝남 줄이 `재개` 버튼(element `agent-gui.ended.resume`)을 보인다. 이는 `agent-gui.resume` 을 실행하고, 명령은 그 값으로 `agents.session.resume {kind, session, cwd, home}` 을 부른다. agents 플러그인은 세션을 이어 가는 터미널 탭을 현재 카드에 열고 그 탭의 `{card, tab}` 을 돌려준다. GUI 는 `core.grid` 가 그 탭을 보이기 전이라도 답의 탭과 바로 짝을 짓는다. status `agent-gui.view` 는 `tab` 에 그 탭을 알리고, 중지, 입력, 대기, [TUI] 가 그 탭에 작용하며, GUI 는 그 세션을 처음부터 읽고 첫 읽기의 프롬프트는 지난 기록으로 본다. 명령은 `{card, tab}` 을 돌려준다.
 
 탭은 자기 파라미터를 바꿀 수 없으므로 GUI 탭의 파라미터 `tab` 은 처음 터미널 탭으로 남는다. 탭 상태가 따라가는 탭을 지니므로 다시 시작한 GUI 탭도 그 탭을 따라간다([전환](#전환)). 헤더, 탭 제목, `agent-gui.view` 는 따라가는 탭과 그 세션을 가리킨다. 새 터미널 탭의 `agent-gui.show` 는 이 탭 옆에 그 탭만의 GUI 탭을 연다.
 
-거절된 `agents.session.resume`, 세션 없는 답, 넷을 다 갖추지 못한 메타 값, 제때 탭을 보이지 않는 창은 명령의 오류이자 오류 줄의 `재개하지 못했다: <글>` 이다. GUI 탭은 짝을 그대로 둔다.
+거절된 `agents.session.resume`, 탭 없는 답, 넷을 다 갖추지 못한 메타 값은 명령의 오류이자 오류 줄의 `재개하지 못했다: <글>` 이다. GUI 탭은 짝을 그대로 둔다.
 
 ## 픽스처
 
