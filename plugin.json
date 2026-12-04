@@ -153,6 +153,9 @@
                 "string",
                 "null"
               ]
+            },
+            "panel": {
+              "type": "boolean"
             }
           },
           "required": [
@@ -164,6 +167,7 @@
             "from",
             "total",
             "queue",
+            "panel",
             "error"
           ]
         }
@@ -186,6 +190,14 @@
       {
         "name": "agent-gui.older",
         "description": "The button above the conversation that runs agent-gui.older and loads the items before the first loaded item."
+      },
+      {
+        "name": "agent-gui.panel.toggle",
+        "description": "The button [패널] in the header of the GUI tab, which shows or hides the session panel with agent-gui.panel."
+      },
+      {
+        "name": "agent-gui.panel",
+        "description": "The session panel of the GUI tab: folding cards of the environment, the usage, the MCP servers, the files, the pull requests, the background tasks and the recap of agents.session.meta; a card without a value is not drawn."
       },
       {
         "name": "agent-gui.status-line",
@@ -318,6 +330,29 @@
           "required": [
             "from",
             "total"
+          ]
+        }
+      },
+      {
+        "name": "agent-gui.panel",
+        "description": "Shows the session panel of the GUI tab with open true, hides it with open false and switches it without open. Returns {open}.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "open": {
+              "type": "boolean"
+            }
+          }
+        },
+        "result": {
+          "type": "object",
+          "properties": {
+            "open": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "open"
           ]
         }
       }

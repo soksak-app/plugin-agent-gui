@@ -9,6 +9,7 @@ GUI 탭은 터미널 탭에서 도는 에이전트 세션의 대화를 그리고
 플러그인 `agent-gui`(패키지 `soksak-plugin-agent-gui`)는 다음을 선언한다.
 
 - 탭 표면 view 페이지 `ui/gui.html`. 탭은 매개변수 `tab`, 곧 짝을 짓는 터미널 탭을 받는다.
+- 섹션 `agent-gui.actions`(view 페이지 `ui/actions.html`)와 이를 오른쪽 창 사이드바에 담는 사이드바 세트([섹션](#섹션));
 - `requires` `["terminal"]` 과 범주 `terminal` 의 설정 `terminalPlugin`. GUI 탭은 이 터미널 플러그인의 탭과 짝을 짓는다.
 - `dependencies` `{"@soksak/plugin-agents": ">=0.0.14"}`. view 는 자기 플러그인이 여기 적은 플러그인의 선언된 명령과 status 만 쓸 수 있다(core 의 view 표면 명세). GUI 는 `agents.session.read`, `agents.session.meta`, `agents.session.submit` 과 status `agents.session.list` 를 쓴다.
 
@@ -97,6 +98,10 @@ GUI 탭은 터미널 탭의 세션을 따라간다(`src/follow.ts`). 두 status 
 입력 칸(element `agent-gui.input`)과 보내기 버튼(element `agent-gui.send`)은 `agent-gui.send {text}` 를 실행한다. Enter 는 보내고, Shift+Enter 는 줄을 바꾸며, 칸의 변경은 아무것도 실행하지 않는다. 보내기 버튼은 칸의 글을 params 로 가진다. 보내기는 `agents.session.submit` 이 한 줄만 받으므로 줄바꿈을 공백으로 이어 글을 [입력 대기열](#입력-대기열)에 넣고, 칸이 보낸 글을 담고 있으면 칸을 비운다. 다른 곳에서 온 보내기는 사람의 초안을 남긴다.
 
 칸 위의 대기열 칩(element `agent-gui.queue.chip`)은 대기열의 각 줄과 상태를 보인다. `입력 중`, `대기열`, `응답 대기 중 보류`, `보류`, `다시 시도: <거절>`, `멈춤: <사유>`. 보류되었거나 멈춘 줄에는 `agent-gui.queue.remove {index}` 를 실행하는 지우기 버튼(element `agent-gui.queue.remove`)이 있다. 그 뒤로, 에이전트가 대기열에 두었고 GUI 의 줄이 대신하지 않는 프롬프트(사람이 터미널 탭에서 친 줄 등)마다 `에이전트 대기열` 칩이 선다. 대기열은 읽을 때마다 마지막으로 본 끝 뒤의 항목에 있는 프롬프트와 meta 값의 대기 프롬프트를 본다. 새 세션은 첫 실린 항목부터 프롬프트를 보인다.
+
+## 패널
+
+세션 패널(`src/panel.ts`, element `agent-gui.panel`)은 대화 오른쪽에 서고 `agents.session.meta` 의 값을 접이식 카드로 이 순서로 보인다. 환경(폴더, git 폴더의 브랜치, worktree, 모델, 권한 모드, 추가 폴더), 사용량(컨텍스트 토큰, 압축, 턴, 비용, 바뀐 줄), MCP 서버(실패, 연결 중, 연결된 서버와 그 수), 파일(쓴 파일과 그 동작, 횟수), 풀 리퀘스트, 백그라운드 작업(각 작업과 상태), 요약(recap). 값이 없는 카드는 그리지 않고, meta 값이 없는 세션은 `세션 정보가 아직 없다.` 를 보인다. 패널은 처음에 보이고 카드 환경과 사용량이 열려 있다. 헤더의 `패널` 버튼(element `agent-gui.panel.toggle`)은 `agent-gui.panel {open}` 을 실행해 패널을 보이거나 숨기고, `open` 이 없으면 바꾼다. `agent-gui.view` 는 이를 `panel` 로 알린다. 패널은 meta 값이 바뀔 때만 다시 그리고, 각 카드의 접힘은 다시 그려도 유지된다.
 
 ## 픽스처
 

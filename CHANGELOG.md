@@ -9,3 +9,4 @@
 - G3: The conversation draws every item kind of the session: prompts, markdown answers, thinking, calls by kind with diffs and outputs, groups, subagents, background task notices, messages, turns and system rows, and keeps the rows that did not change.
 - G4: The status line shows the program state with the elapsed time of the turn, the context meter, the background tasks, the mode and the model, and the input sends lines through the input queue with chips for each line and for the prompts that the agent queued.
 - G10: The section `agent-gui.actions`, in a default right window sidebar set, lists the agent tabs, serves `agent-gui.show`, sets the [GUI] action on each agent tab of `core.grid` and follows the presses of `<plugin>.actions` of each tab; the GUI tab no longer sets actions.
+- G5: The session panel right of the conversation shows the values of `agents.session.meta` as folding cards, and `agent-gui.panel` shows or hides it.

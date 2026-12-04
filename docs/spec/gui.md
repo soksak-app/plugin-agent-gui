@@ -9,6 +9,7 @@ A GUI tab draws the conversation of an agent session that runs in a terminal tab
 The plugin `agent-gui` (package `soksak-plugin-agent-gui`) declares:
 
 - a tab surface, the view page `ui/gui.html`, whose tab takes the parameter `tab`: the terminal tab that it pairs with;
+- the section `agent-gui.actions`, the view page `ui/actions.html`, and the sidebar set that holds it in the right window sidebar ([section](#section));
 - `requires` `["terminal"]` and the setting `terminalPlugin` of the category `terminal`, the terminal plugin whose tabs a GUI tab pairs with;
 - `dependencies` `{"@soksak/plugin-agents": ">=0.0.14"}`, because a view runs only the declared commands and statuses of a plugin that its own plugin lists there, as the view surfaces of core state. The GUI uses `agents.session.read`, `agents.session.meta`, `agents.session.submit` and the status `agents.session.list`.
 
@@ -97,6 +98,10 @@ The status line under the conversation (element `agent-gui.status-line`, `src/st
 The input field (element `agent-gui.input`) and the send button (element `agent-gui.send`) run `agent-gui.send {text}`: Enter sends, Shift+Enter breaks the line, and a change of the field runs nothing. The send button carries the text of the field as its params. A send adds the text to the [input queue](#input-queue) with its line breaks joined into spaces, because `agents.session.submit` takes one line, and empties the field when the field holds the sent text; a send from elsewhere keeps the draft of the person.
 
 Over the field the chips of the queue (element `agent-gui.queue.chip`) show each line of the queue with its state: `입력 중`, `대기열`, `응답 대기 중 보류`, `보류`, `다시 시도: <refusal>` and `멈춤: <reason>`. A held or stuck line has a remove button (element `agent-gui.queue.remove`), which runs `agent-gui.queue.remove {index}`. After them, a chip `에이전트 대기열` shows each prompt that the agent queued and that no line of the GUI stands for, such as a line that the person typed in the terminal tab. The queue sees the prompts of the items after the end that it saw last, and the queued prompts of the meta values, at each read; a new session shows its prompts from its first loaded item.
+
+## Panel
+
+The session panel (`src/panel.ts`, element `agent-gui.panel`) stands right of the conversation and shows the values of `agents.session.meta` as folding cards, in this order: 환경 (the folder, the branch of a git folder, a worktree, the model, the permission mode and the added folders), 사용량 (the context tokens, the compactions, the turns, the cost and the changed lines), MCP 서버 (the failed, the pending and the connected servers, with their count), 파일 (the written files with their operation and their count), 풀 리퀘스트, 백그라운드 작업 (each task with its state) and 요약 (the recap). A card without a value is not drawn, and a session without meta values shows `세션 정보가 아직 없다.`. The panel is shown at the start with the cards 환경 and 사용량 open. The button `패널` in the header (element `agent-gui.panel.toggle`) runs `agent-gui.panel {open}`, which shows or hides the panel, and without `open` switches it; `agent-gui.view` reports it as `panel`. The panel is drawn again only when the meta values change, and the fold of each card is kept across draws.
 
 ## Fixture
 

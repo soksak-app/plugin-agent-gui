@@ -63,8 +63,16 @@ export interface Meta {
   model: string | null;
   permissionMode: string | null;
   context: { tokens: number; window?: number } | null;
-  cost: { usd: number | null } | null;
+  cost: { usd: number | null; linesAdded?: number; linesRemoved?: number; durationMs?: number } | null;
   tasks: Task[];
+  cwd?: string | null;
+  branch?: string | null;
+  environment?: { cwd?: string; isGitRepo?: boolean; isWorktree?: boolean; directories?: string[] } | null;
+  compactions?: number;
+  connectors?: { pending: string[]; failed: string[]; connected: string[] } | null;
+  files?: Array<{ path: string; op: string; time?: string; count?: number }>;
+  prs?: Array<{ url: string; number: number; repository: string }>;
+  recap?: string | { text: string } | null;
   queue: string[];
   turn: { start: string; prompt: string } | null;
   turns: number;
