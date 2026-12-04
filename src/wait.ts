@@ -1,6 +1,6 @@
 // The card of a wait (docs/spec/gui.md#wait): while the program of the terminal tab is blocked, the card names what the agent waits for and
-// shows the choices of agents.session.choices as buttons that answer with agents.session.answer. A wait without choices, such as a sign-in
-// or a form of an MCP server, gets one button to the terminal tab.
+// shows the choices of agents.session.choices as buttons that answer with agents.session.answer, for every kind of wait. A wait without
+// choices, such as a sign-in or a form of an MCP server, gets only the button to the terminal tab.
 import { control, el } from "./dom";
 import type { SessionView } from "./follow";
 import { markdown } from "./markdown";
@@ -46,7 +46,7 @@ export function waitOf(view: SessionView): Wait | null {
 
 const TITLES: Record<WaitKind, string> = { permission: "권한 요청", question: "질문", plan: "플랜 승인", other: "터미널에서 응답 필요" };
 
-function body(wait: Wait): Node[] {
+function body(wait: Wait, choices: Choice[] | null): Node[] {
   const input = wait.tool?.input ?? {};
   if (wait.kind === "question") {
     const questions = Array.isArray(input.questions) ? input.questions : [];
@@ -57,6 +57,7 @@ function body(wait: Wait): Node[] {
     const object = objectOf(wait.tool!);
     return [el("div", {}, `${wait.tool!.name}${object === null ? "" : ` · ${object}`}`)];
   }
+  if (choices !== null && choices.length > 0) return [el("div", {}, "에이전트가 화면의 선택을 기다린다.")];
   return [el("div", {}, "에이전트가 GUI 가 답할 수 없는 입력을 기다린다. 터미널 탭에서 답한다.")];
 }
 
@@ -71,15 +72,15 @@ export function drawWait(card: HTMLElement, wait: Wait | null, choices: Choice[]
     return;
   }
   card.dataset.kind = wait.kind;
-  const buttons = wait.kind === "other" ? [] : (choices ?? []).map((choice) => {
+  const buttons = (choices ?? []).map((choice) => {
     const button = control(el("button", { type: "button" }, choice.text), "agent-gui.answer", "agent-gui.wait.choice", { index: choice.index, text: choice.text });
     if (choice.current) button.dataset.current = "";
     return button;
   });
   const note = refused !== null ? `선택지를 읽지 못했다: ${refused}` : wait.kind !== "other" && choices !== null && choices.length === 0 ? "화면에 선택지가 없다." : null;
   card.replaceChildren(
-    el("div", { class: "wait-title" }, TITLES[wait.kind]),
-    el("div", { class: "wait-body" }, ...body(wait)),
+    el("div", { class: "wait-title" }, wait.kind === "other" && buttons.length > 0 ? "응답 필요" : TITLES[wait.kind]),
+    el("div", { class: "wait-body" }, ...body(wait, choices)),
     el("div", { class: "choices" }, ...buttons, control(el("button", { type: "button" }, "터미널에서 답하기"), "agent-gui.tui", "agent-gui.wait.terminal")),
     ...(note === null ? [] : [el("div", { class: "note" }, note)]),
   );

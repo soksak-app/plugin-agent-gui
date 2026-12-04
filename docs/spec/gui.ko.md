@@ -109,9 +109,9 @@ GUI 탭은 터미널 탭의 세션을 따라간다(`src/follow.ts`). 두 status 
 
 ## 대기
 
-터미널 탭의 프로그램이 `blocked` 인 동안 대기 카드(`src/wait.ts`, element `agent-gui.wait`)가 입력 위에 선다. 상태가 `waiting` 인 마지막으로 불러온 호출이 대기를 정한다. 종류 `question` 의 호출은 질문이고 각 질문의 머리와 글을 보인다. 종류 `plan` 의 호출은 플랜 승인이고 플랜을 markdown 으로 보인다. 다른 호출은 권한 요청이고 호출의 이름과 대상을 보인다. 기다리는 호출이 없는 대기, 곧 로그인이나 MCP 서버의 양식은 GUI 가 답할 수 없는 대기다. 카드는 그렇게 말하고 선택지를 두지 않는다.
+터미널 탭의 프로그램이 `blocked` 인 동안 대기 카드(`src/wait.ts`, element `agent-gui.wait`)가 입력 위에 선다. 상태가 `waiting` 인 마지막으로 불러온 호출이 대기를 정한다. 종류 `question` 의 호출은 질문이고 각 질문의 머리와 글을 보인다. 종류 `plan` 의 호출은 플랜 승인이고 플랜을 markdown 으로 보인다. 다른 호출은 권한 요청이고 호출의 이름과 대상을 보인다. 기다리는 호출이 없는 대기는 종류 `other` 다. agents 플러그인이 중계 없이 호출을 읽는 세션, 로그인, MCP 서버의 양식이 그렇다. 화면이 선택지 목록을 보이는 동안 카드는 `응답 필요` 라는 제목으로 `에이전트가 화면의 선택을 기다린다.` 를 말하고, 목록이 없으면 GUI 가 답할 수 없는 대기라고 말하며 선택지를 두지 않는다.
 
-질문, 플랜 승인, 권한 요청이면 GUI 는 대기마다 한 번, 항목이 늘면 다시 `agents.session.choices {tab}` 을 읽고, 각 선택지 `{index, text, current}` 를 `agent-gui.answer {index, text}` 를 실행하는 버튼(element `agent-gui.wait.choice`)으로 보인다. 이 명령은 `agents.session.answer {tab, index, text}` 를 부르고 선택지를 다시 읽는다. 화면이 같은 호출의 다음 질문을 물을 수 있기 때문이다. 커서의 선택지는 굵다. 거절된 읽기는 `선택지를 읽지 못했다: <글>`, 빈 목록은 `화면에 선택지가 없다.` 를 보인다. 모든 카드에는 `agent-gui.tui` 를 실행하는 `터미널에서 답하기` 버튼(element `agent-gui.wait.terminal`)이 있다. `agent-gui.view` 는 대기의 종류를 `wait` 으로 알린다: `permission`, `question`, `plan`, `other`, `null`.
+대기의 종류와 상관없이 GUI 는 세션을 읽은 뒤 대기마다 한 번, 항목이 늘면 다시 `agents.session.choices {tab}` 을 읽고, 각 선택지 `{index, text, current}` 를 `agent-gui.answer {index, text}` 를 실행하는 버튼(element `agent-gui.wait.choice`)으로 보인다. 이 명령은 `agents.session.answer {tab, index, text}` 를 부르고 선택지를 다시 읽는다. 화면이 같은 호출의 다음 질문을 물을 수 있기 때문이다. 커서의 선택지는 굵다. 거절된 읽기는 `선택지를 읽지 못했다: <글>`, 질문·플랜 승인·권한 요청의 빈 목록은 `화면에 선택지가 없다.` 를 보인다. 모든 카드에는 `agent-gui.tui` 를 실행하는 `터미널에서 답하기` 버튼(element `agent-gui.wait.terminal`)이 있다. `agent-gui.view` 는 대기의 종류를 `wait` 으로 알린다: `permission`, `question`, `plan`, `other`, `null`.
 
 ## 패널
 

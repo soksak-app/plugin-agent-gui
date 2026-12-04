@@ -73,14 +73,41 @@ describe("wait card", () => {
     expect(card(root).querySelector(".wait-body")?.textContent).toMatch(/^Bash · /u);
   });
 
-  it("sends a wait without a waiting call to the terminal tab in one press", async () => {
-    const { root, port } = await start(after("Say ok."));
+  it("sends a wait without a waiting call and without choices to the terminal tab in one press", async () => {
+    const opened = open();
+    opened.port.answer("agents.session.choices", () => []);
+    opened.port.show(after("Say ok."));
+    opened.port.emit("core.grid", gridWith(BLOCKED));
+    await settle();
+    await settle();
+    const { root, port } = opened;
     expect(card(root).dataset.kind).toBe("other");
+    expect(port.calls.filter((call) => call.name === "agents.session.choices")).toEqual([{ name: "agents.session.choices", params: { tab: "t" } }]);
     expect(root.querySelectorAll('[data-expose="agent-gui.wait.choice"]')).toHaveLength(0);
-    expect(port.calls.some((call) => call.name === "agents.session.choices")).toBe(false);
+    expect(card(root).querySelector(".note")).toBeNull();
     root.querySelector<HTMLButtonElement>('[data-expose="agent-gui.wait.terminal"]')!.click();
     await settle();
     expect(port.calls.at(-1)).toEqual({ name: "core.layout.select", params: { tab: "t" } });
+  });
+
+  it("reads the choices of a wait without a waiting call and answers with them", async () => {
+    const opened = open();
+    const choices = [{ index: 0, text: "Yes", current: true }, { index: 1, text: "No, and tell the agent what to do differently", current: false }];
+    opened.port.answer("agents.session.choices", () => choices);
+    opened.port.answer("agents.session.answer", () => null);
+    opened.port.show(after("Say ok."));
+    opened.port.emit("core.grid", gridWith(BLOCKED));
+    await settle();
+    await settle();
+    expect(card(opened.root).dataset.kind).toBe("other");
+    expect(opened.page.status().wait).toBe("other");
+    const buttons = [...opened.root.querySelectorAll<HTMLButtonElement>('[data-expose="agent-gui.wait.choice"]')];
+    expect(buttons.map((button) => button.textContent)).toEqual(choices.map((choice) => choice.text));
+    expect(card(opened.root).querySelector(".wait-title")?.textContent).toBe("응답 필요");
+    buttons[0].click();
+    await settle();
+    expect(opened.port.calls.find((call) => call.name === "agents.session.answer")?.params).toEqual({ tab: "t", index: 0, text: "Yes" });
+    expect(opened.root.querySelector('[data-expose="agent-gui.wait.terminal"]')).not.toBeNull();
   });
 
   it("states a refused read of the choices and keeps the button to the terminal tab", async () => {

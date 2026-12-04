@@ -257,11 +257,13 @@ export function startPage({ port, root, tab: first, failed = () => {}, now = () 
   function showWait(view: SessionView): void {
     const wait = waitOf(view);
     const key = wait === null ? null : `${wait.kind}:${wait.tool?.id ?? ""}:${view.total}`;
-    if (key !== waitKey) {
+    // A wait before the first read of the session names no call yet; the choices are read once the session is read.
+    if (key !== waitKey && (wait === null || view.session !== null)) {
       waitKey = key;
       choices = null;
       refused = null;
-      if (wait !== null && wait.kind !== "other") void readChoices(key);
+      // Every wait reads the choices: a wait that no call names, such as without the relay of the agents plugin, may still show a list.
+      if (wait !== null) void readChoices(key);
     }
     drawWait(waitCard, wait, choices, refused);
   }
