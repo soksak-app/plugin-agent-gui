@@ -156,6 +156,19 @@
             },
             "panel": {
               "type": "boolean"
+            },
+            "wait": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "permission",
+                "question",
+                "plan",
+                "other",
+                null
+              ]
             }
           },
           "required": [
@@ -167,6 +180,7 @@
             "from",
             "total",
             "queue",
+            "wait",
             "panel",
             "error"
           ]
@@ -190,6 +204,19 @@
       {
         "name": "agent-gui.older",
         "description": "The button above the conversation that runs agent-gui.older and loads the items before the first loaded item."
+      },
+      {
+        "name": "agent-gui.wait",
+        "description": "The card of the wait of the program above the input: a permission request, a question, a plan approval or a wait that the GUI cannot answer."
+      },
+      {
+        "name": "agent-gui.wait.choice",
+        "description": "A choice of the wait card, which answers the wait with agent-gui.answer.",
+        "many": true
+      },
+      {
+        "name": "agent-gui.wait.terminal",
+        "description": "The button 터미널에서 답하기 of the wait card, which selects the terminal tab with agent-gui.tui."
       },
       {
         "name": "agent-gui.panel.toggle",
@@ -331,6 +358,27 @@
             "from",
             "total"
           ]
+        }
+      },
+      {
+        "name": "agent-gui.answer",
+        "description": "Answers the wait of the program with the choice index that agents.session.choices listed, through agents.session.answer {tab, index, text}; text, when given, must equal the text of the choice on the screen. Returns null.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "index": {
+              "type": "integer"
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "index"
+          ]
+        },
+        "result": {
+          "type": "null"
         }
       },
       {

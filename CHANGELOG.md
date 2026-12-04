@@ -10,3 +10,4 @@
 - G4: The status line shows the program state with the elapsed time of the turn, the context meter, the background tasks, the mode and the model, and the input sends lines through the input queue with chips for each line and for the prompts that the agent queued.
 - G10: The section `agent-gui.actions`, in a default right window sidebar set, lists the agent tabs, serves `agent-gui.show`, sets the [GUI] action on each agent tab of `core.grid` and follows the presses of `<plugin>.actions` of each tab; the GUI tab no longer sets actions.
 - G5: The session panel right of the conversation shows the values of `agents.session.meta` as folding cards, and `agent-gui.panel` shows or hides it.
+- G6: The card of a wait shows a permission request, a question or a plan approval with the choices of `agents.session.choices`, answers with `agent-gui.answer`, and sends another wait to the terminal tab.

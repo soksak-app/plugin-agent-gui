@@ -26,7 +26,7 @@ describe("GUI page", () => {
     expect(document.querySelector(".head .state")?.textContent).toBe("작업 중");
     expect(page.status()).toEqual({
       tab: "t", paired: true, session: after("Use the Bash tool").page!.session, title: "Notes.txt file operations", program: "working",
-      from: 0, total: 14, queue: [], panel: true, error: null,
+      from: 0, total: 14, queue: [], wait: null, panel: true, error: null,
     });
     expect(values.at(-1)).toEqual(page.status());
   });

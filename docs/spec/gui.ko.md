@@ -11,7 +11,7 @@ GUI 탭은 터미널 탭에서 도는 에이전트 세션의 대화를 그리고
 - 탭 표면 view 페이지 `ui/gui.html`. 탭은 매개변수 `tab`, 곧 짝을 짓는 터미널 탭을 받는다.
 - 섹션 `agent-gui.actions`(view 페이지 `ui/actions.html`)와 이를 오른쪽 창 사이드바에 담는 사이드바 세트([섹션](#섹션));
 - `requires` `["terminal"]` 과 범주 `terminal` 의 설정 `terminalPlugin`. GUI 탭은 이 터미널 플러그인의 탭과 짝을 짓는다.
-- `dependencies` `{"@soksak/plugin-agents": ">=0.0.14"}`. view 는 자기 플러그인이 여기 적은 플러그인의 선언된 명령과 status 만 쓸 수 있다(core 의 view 표면 명세). GUI 는 `agents.session.read`, `agents.session.meta`, `agents.session.submit` 과 status `agents.session.list` 를 쓴다.
+- `dependencies` `{"@soksak/plugin-agents": ">=0.0.14"}`. view 는 자기 플러그인이 여기 적은 플러그인의 선언된 명령과 status 만 쓸 수 있다(core 의 view 표면 명세). GUI 는 `agents.session.read`, `agents.session.meta`, `agents.session.submit`, `agents.session.choices`, `agents.session.answer` 와 status `agents.session.list` 를 쓴다.
 
 ## 데이터
 
@@ -20,6 +20,7 @@ GUI 탭은 터미널 탭에서 도는 에이전트 세션의 대화를 그리고
 - `agents.session.read {tab, from?, count?}` 는 페이지 `{tab, kind, session, title, total, from, next, items, tools}` 를 준다. 항목은 프롬프트(`user`), 답(`text`), thinking(`thinking`), 호출(`tool`, 호출 내용은 `tools[id]`), 턴 끝(`turn`), 시스템 행(`system` 과 `subtype`), 다른 세션의 메시지(`message`) 중 하나다.
 - `agents.session.meta {tab}` 은 상태줄 값을 준다. 모델, 권한 모드, 컨텍스트 토큰, 백그라운드 작업, 에이전트가 대기열에 둔 프롬프트, 열린 턴.
 - `agents.session.submit {tab, text}` 는 세션에 한 줄을 입력한다.
+- `agents.session.choices {tab}` 는 기다리는 프로그램의 화면이 보이는 선택지 `{index, text, current}` 를 주고, `agents.session.answer {tab, index, text?}` 가 하나를 고른다([대기](#대기)).
 
 `src/session.ts` 가 이 응답을 읽고, GUI 가 그리는 멤버가 없는 응답은 거절한다.
 
@@ -98,6 +99,12 @@ GUI 탭은 터미널 탭의 세션을 따라간다(`src/follow.ts`). 두 status 
 입력 칸(element `agent-gui.input`)과 보내기 버튼(element `agent-gui.send`)은 `agent-gui.send {text}` 를 실행한다. Enter 는 보내고, Shift+Enter 는 줄을 바꾸며, 칸의 변경은 아무것도 실행하지 않는다. 보내기 버튼은 칸의 글을 params 로 가진다. 보내기는 `agents.session.submit` 이 한 줄만 받으므로 줄바꿈을 공백으로 이어 글을 [입력 대기열](#입력-대기열)에 넣고, 칸이 보낸 글을 담고 있으면 칸을 비운다. 다른 곳에서 온 보내기는 사람의 초안을 남긴다.
 
 칸 위의 대기열 칩(element `agent-gui.queue.chip`)은 대기열의 각 줄과 상태를 보인다. `입력 중`, `대기열`, `응답 대기 중 보류`, `보류`, `다시 시도: <거절>`, `멈춤: <사유>`. 보류되었거나 멈춘 줄에는 `agent-gui.queue.remove {index}` 를 실행하는 지우기 버튼(element `agent-gui.queue.remove`)이 있다. 그 뒤로, 에이전트가 대기열에 두었고 GUI 의 줄이 대신하지 않는 프롬프트(사람이 터미널 탭에서 친 줄 등)마다 `에이전트 대기열` 칩이 선다. 대기열은 읽을 때마다 마지막으로 본 끝 뒤의 항목에 있는 프롬프트와 meta 값의 대기 프롬프트를 본다. 새 세션은 첫 실린 항목부터 프롬프트를 보인다.
+
+## 대기
+
+터미널 탭의 프로그램이 `blocked` 인 동안 대기 카드(`src/wait.ts`, element `agent-gui.wait`)가 입력 위에 선다. 상태가 `waiting` 인 마지막으로 불러온 호출이 대기를 정한다. 종류 `question` 의 호출은 질문이고 각 질문의 머리와 글을 보인다. 종류 `plan` 의 호출은 플랜 승인이고 플랜을 markdown 으로 보인다. 다른 호출은 권한 요청이고 호출의 이름과 대상을 보인다. 기다리는 호출이 없는 대기, 곧 로그인이나 MCP 서버의 양식은 GUI 가 답할 수 없는 대기다. 카드는 그렇게 말하고 선택지를 두지 않는다.
+
+질문, 플랜 승인, 권한 요청이면 GUI 는 대기마다 한 번, 항목이 늘면 다시 `agents.session.choices {tab}` 을 읽고, 각 선택지 `{index, text, current}` 를 `agent-gui.answer {index, text}` 를 실행하는 버튼(element `agent-gui.wait.choice`)으로 보인다. 이 명령은 `agents.session.answer {tab, index, text}` 를 부르고 선택지를 다시 읽는다. 화면이 같은 호출의 다음 질문을 물을 수 있기 때문이다. 커서의 선택지는 굵다. 거절된 읽기는 `선택지를 읽지 못했다: <글>`, 빈 목록은 `화면에 선택지가 없다.` 를 보인다. 모든 카드에는 `agent-gui.tui` 를 실행하는 `터미널에서 답하기` 버튼(element `agent-gui.wait.terminal`)이 있다. `agent-gui.view` 는 대기의 종류를 `wait` 으로 알린다: `permission`, `question`, `plan`, `other`, `null`.
 
 ## 패널
 

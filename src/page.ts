@@ -9,6 +9,7 @@ import { drawStatusLine, statusLine } from "./status-line";
 import type { Grid, Port } from "./port";
 import { CONVERSATION_CSS, createConversation } from "./conversation";
 import { PANEL_CSS, drawPanel } from "./panel";
+import { WAIT_CSS, drawWait, waitOf, type Choice, type WaitKind } from "./wait";
 
 /** The value of the status agent-gui.view. */
 export interface ViewStatus {
@@ -20,6 +21,8 @@ export interface ViewStatus {
   from: number;
   total: number;
   queue: Array<{ text: string; state: string; reason: string | null }>;
+  /** The kind of the wait of the program, or null while it does not wait. */
+  wait: WaitKind | null;
   /** Whether the session panel is shown. */
   panel: boolean;
   error: string | null;
@@ -93,6 +96,7 @@ export function startPage({ port, root, tab, failed = () => {}, now = () => Date
   let panelShown = true;
   const panelOpen = new Set(["environment", "usage"]);
   let panelDrawn: string | null = null;
+  const waitCard = el("section", { class: "wait", "data-expose": "agent-gui.wait", hidden: true });
   const panel = el("aside", { class: "panel", "data-expose": "agent-gui.panel" });
   const panelToggle = control(el("button", { type: "button", title: "세션 패널" }, "패널"), "agent-gui.panel", "agent-gui.panel.toggle", { open: false });
   const error = el("div", { class: "error", hidden: true });
@@ -114,14 +118,14 @@ export function startPage({ port, root, tab, failed = () => {}, now = () => Date
     event.preventDefault();
     if (input.value.trim() !== "") send.click();
   });
-  root.append(el("style", {}, PAGE_CSS + CONVERSATION_CSS + PANEL_CSS), el("div", { class: "gui" }, el("header", { class: "head" }, title, state, panelToggle, tui), error, el("div", { class: "body" }, conversation, panel),
+  root.append(el("style", {}, PAGE_CSS + CONVERSATION_CSS + PANEL_CSS + WAIT_CSS), el("div", { class: "gui" }, el("header", { class: "head" }, title, state, panelToggle, tui), error, el("div", { class: "body" }, conversation, panel), waitCard,
     el("footer", { class: "foot" }, line, chips, el("div", { class: "compose" }, input, send))));
 
   const status = (): ViewStatus => {
     const view = follower.view();
     return {
       tab, paired: view.paired, session: view.session, title: view.title, program: view.program?.state ?? null,
-      from: view.start, total: view.total, queue: queue.lines(), panel: panelShown, error: view.error,
+      from: view.start, total: view.total, queue: queue.lines(), wait: waitOf(view)?.kind ?? null, panel: panelShown, error: view.error,
     };
   };
 
@@ -181,6 +185,33 @@ export function startPage({ port, root, tab, failed = () => {}, now = () => Date
     drawPanel(panel, meta, panelOpen, (key, open) => { if (open) panelOpen.add(key); else panelOpen.delete(key); });
   }
 
+  // The choices of the wait, read again when the wait changes: another call, another kind or new items.
+  let waitKey: string | null = null;
+  let choices: Choice[] | null = null;
+  let refused: string | null = null;
+  function showWait(view: SessionView): void {
+    const wait = waitOf(view);
+    const key = wait === null ? null : `${wait.kind}:${wait.tool?.id ?? ""}:${view.total}`;
+    if (key !== waitKey) {
+      waitKey = key;
+      choices = null;
+      refused = null;
+      if (wait !== null && wait.kind !== "other") void readChoices(key);
+    }
+    drawWait(waitCard, wait, choices, refused);
+  }
+  async function readChoices(key: string | null): Promise<void> {
+    try {
+      const value = await port.call("agents.session.choices", { tab });
+      if (key !== waitKey) return;
+      choices = Array.isArray(value) ? value.filter((choice): choice is Choice => Number.isInteger(choice?.index) && typeof choice?.text === "string") : [];
+    } catch (error) {
+      if (key !== waitKey) return;
+      refused = error instanceof Error ? error.message : String(error);
+    }
+    drawWait(waitCard, waitOf(follower.view()), choices, refused);
+  }
+
   function draw(view: SessionView): void {
     title.textContent = view.title ?? "에이전트 세션";
     state.textContent = programLabel(view);
@@ -191,6 +222,7 @@ export function startPage({ port, root, tab, failed = () => {}, now = () => Date
     queue.tick();
     drawLine();
     drawChips();
+    showWait(view);
     showPanel();
     publish();
   }
@@ -228,6 +260,14 @@ export function startPage({ port, root, tab, failed = () => {}, now = () => Date
         return lines;
       },
       "agent-gui.queue.remove": async ({ index }) => queue.remove(index),
+      "agent-gui.answer": async ({ index, text }) => {
+        if (!Number.isInteger(index)) throw new Error("index must be the index of a choice");
+        await port.call("agents.session.answer", text === undefined ? { tab, index } : { tab, index, text });
+        // The screen may ask the next question of the same call; the choices are read again.
+        choices = null;
+        void readChoices(waitKey);
+        return null;
+      },
       "agent-gui.panel": async ({ open }) => {
         if (open !== undefined && typeof open !== "boolean") throw new Error("open must be true or false");
         panelShown = open ?? !panelShown;

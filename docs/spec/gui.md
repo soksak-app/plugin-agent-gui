@@ -11,7 +11,7 @@ The plugin `agent-gui` (package `soksak-plugin-agent-gui`) declares:
 - a tab surface, the view page `ui/gui.html`, whose tab takes the parameter `tab`: the terminal tab that it pairs with;
 - the section `agent-gui.actions`, the view page `ui/actions.html`, and the sidebar set that holds it in the right window sidebar ([section](#section));
 - `requires` `["terminal"]` and the setting `terminalPlugin` of the category `terminal`, the terminal plugin whose tabs a GUI tab pairs with;
-- `dependencies` `{"@soksak/plugin-agents": ">=0.0.14"}`, because a view runs only the declared commands and statuses of a plugin that its own plugin lists there, as the view surfaces of core state. The GUI uses `agents.session.read`, `agents.session.meta`, `agents.session.submit` and the status `agents.session.list`.
+- `dependencies` `{"@soksak/plugin-agents": ">=0.0.14"}`, because a view runs only the declared commands and statuses of a plugin that its own plugin lists there, as the view surfaces of core state. The GUI uses `agents.session.read`, `agents.session.meta`, `agents.session.submit`, `agents.session.choices`, `agents.session.answer` and the status `agents.session.list`.
 
 ## Data
 
@@ -20,6 +20,7 @@ Every value comes from the agents plugin:
 - `agents.session.read {tab, from?, count?}` gives a page `{tab, kind, session, title, total, from, next, items, tools}`. An item is a prompt (`user`), an answer (`text`), a thinking block (`thinking`), a call (`tool`, whose call is `tools[id]`), the end of a turn (`turn`), a system row (`system` with its `subtype`) or a message of another session (`message`).
 - `agents.session.meta {tab}` gives the values of the status line: the model, the permission mode, the context tokens, the background tasks, the prompts that the agent queued and the open turn.
 - `agents.session.submit {tab, text}` types one line into the session.
+- `agents.session.choices {tab}` gives the choices `{index, text, current}` that the screen of a waiting program shows, and `agents.session.answer {tab, index, text?}` picks one ([wait](#wait)).
 
 `src/session.ts` reads these replies and refuses a reply that lacks the members the GUI draws.
 
@@ -98,6 +99,12 @@ The status line under the conversation (element `agent-gui.status-line`, `src/st
 The input field (element `agent-gui.input`) and the send button (element `agent-gui.send`) run `agent-gui.send {text}`: Enter sends, Shift+Enter breaks the line, and a change of the field runs nothing. The send button carries the text of the field as its params. A send adds the text to the [input queue](#input-queue) with its line breaks joined into spaces, because `agents.session.submit` takes one line, and empties the field when the field holds the sent text; a send from elsewhere keeps the draft of the person.
 
 Over the field the chips of the queue (element `agent-gui.queue.chip`) show each line of the queue with its state: `입력 중`, `대기열`, `응답 대기 중 보류`, `보류`, `다시 시도: <refusal>` and `멈춤: <reason>`. A held or stuck line has a remove button (element `agent-gui.queue.remove`), which runs `agent-gui.queue.remove {index}`. After them, a chip `에이전트 대기열` shows each prompt that the agent queued and that no line of the GUI stands for, such as a line that the person typed in the terminal tab. The queue sees the prompts of the items after the end that it saw last, and the queued prompts of the meta values, at each read; a new session shows its prompts from its first loaded item.
+
+## Wait
+
+While the program of the terminal tab is `blocked`, the card of the wait (`src/wait.ts`, element `agent-gui.wait`) stands above the input. The last loaded call in the state `waiting` names the wait: a call of the kind `question` is a question, which shows the header and the text of each question; a call of the kind `plan` is a plan approval, which shows the plan as markdown; another call is a permission request, which shows the name and the object of the call. A wait without a waiting call, such as a sign-in or a form of an MCP server, is a wait that the GUI cannot answer: the card says so and holds no choice.
+
+For a question, a plan approval or a permission request the GUI reads `agents.session.choices {tab}` once for each wait, again when the items grow, and shows each choice `{index, text, current}` as a button (element `agent-gui.wait.choice`) that runs `agent-gui.answer {index, text}`, which calls `agents.session.answer {tab, index, text}` and reads the choices again, because the screen may ask the next question of the same call. The choice at the cursor is bold. A refused read shows `선택지를 읽지 못했다: <text>`, and an empty list `화면에 선택지가 없다.`. Every card holds the button `터미널에서 답하기` (element `agent-gui.wait.terminal`), which runs `agent-gui.tui`. `agent-gui.view` reports the kind of the wait as `wait`: `permission`, `question`, `plan`, `other` or `null`.
 
 ## Panel
 

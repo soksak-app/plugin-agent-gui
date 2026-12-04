@@ -1,0 +1,104 @@
+// @vitest-environment jsdom
+// The card of a wait (docs/spec/gui.md#wait), on the mock of the exposure boundary. The waiting call is a call of the recorded session in
+// the state that the agents plugin gives it while the program waits, and the choices of agents.session.choices are the options that the
+// recorded question names, so the card draws what the session asked.
+import { describe, expect, it } from "vitest";
+import type { Tool } from "../src/session";
+import { gridWith, settle } from "./mock-port";
+import { open } from "./open-page";
+import { after, type Look } from "./replay";
+
+const BLOCKED = { state: "blocked", pid: 1, app: "claude-code" };
+
+/** The look after the turn with the call of the name in the state waiting. */
+function waiting(text: string, name: string): { look: Look; tool: Tool } {
+  const look = structuredClone(after(text));
+  const tool = Object.values(look.page!.tools).find((entry) => entry.name === name)!;
+  tool.state = "waiting";
+  tool.end = null;
+  tool.result = null;
+  return { look, tool };
+}
+
+async function start(look: Look) {
+  const opened = open();
+  opened.port.show(look);
+  opened.port.emit("core.grid", gridWith(BLOCKED));
+  await settle();
+  await settle();
+  return opened;
+}
+
+const card = (root: HTMLElement) => root.querySelector<HTMLElement>('[data-expose="agent-gui.wait"]')!;
+
+describe("wait card", () => {
+  it("shows the question and answers it with the choice of agents.session.choices", async () => {
+    const { look, tool } = waiting("Use the AskUserQuestion", "AskUserQuestion");
+    const options = (tool.input!.questions as any[])[0].options.map((option: any, index: number) => ({ index, text: option.label, current: index === 0 }));
+    const { port, root, page } = (() => {
+      const opened = open();
+      opened.port.answer("agents.session.choices", () => options);
+      opened.port.answer("agents.session.answer", () => null);
+      return opened;
+    })();
+    port.show(look);
+    port.emit("core.grid", gridWith(BLOCKED));
+    await settle();
+    await settle();
+    expect(card(root).hidden).toBe(false);
+    expect(card(root).dataset.kind).toBe("question");
+    expect(page.status().wait).toBe("question");
+    const choices = [...root.querySelectorAll<HTMLButtonElement>('[data-expose="agent-gui.wait.choice"]')];
+    expect(choices.map((button) => button.textContent)).toEqual(options.map((option: any) => option.text));
+    expect(choices[0].dataset.command).toBe("agent-gui.answer");
+    choices[1].click();
+    await settle();
+    expect(port.calls.find((call) => call.name === "agents.session.answer")).toEqual({ name: "agents.session.answer", params: { tab: "t", index: 1, text: options[1].text } });
+    expect(port.calls.filter((call) => call.name === "agents.session.choices")).toHaveLength(2);
+  });
+
+  it("shows a permission request of a waiting call by its name and object", async () => {
+    const { look } = waiting("Use the Bash tool", "Bash");
+    const { root } = await (async () => {
+      const opened = open();
+      opened.port.answer("agents.session.choices", () => [{ index: 0, text: "Yes", current: true }, { index: 1, text: "No", current: false }]);
+      opened.port.show(look);
+      opened.port.emit("core.grid", gridWith(BLOCKED));
+      await settle();
+      await settle();
+      return opened;
+    })();
+    expect(card(root).dataset.kind).toBe("permission");
+    expect(card(root).querySelector(".wait-title")?.textContent).toBe("권한 요청");
+    expect(card(root).querySelector(".wait-body")?.textContent).toMatch(/^Bash · /u);
+  });
+
+  it("sends a wait without a waiting call to the terminal tab in one press", async () => {
+    const { root, port } = await start(after("Say ok."));
+    expect(card(root).dataset.kind).toBe("other");
+    expect(root.querySelectorAll('[data-expose="agent-gui.wait.choice"]')).toHaveLength(0);
+    expect(port.calls.some((call) => call.name === "agents.session.choices")).toBe(false);
+    root.querySelector<HTMLButtonElement>('[data-expose="agent-gui.wait.terminal"]')!.click();
+    await settle();
+    expect(port.calls.at(-1)).toEqual({ name: "core.layout.select", params: { tab: "t" } });
+  });
+
+  it("states a refused read of the choices and keeps the button to the terminal tab", async () => {
+    const { look } = waiting("Use the AskUserQuestion", "AskUserQuestion");
+    const opened = open();
+    opened.port.answer("agents.session.choices", () => { throw new Error("tab t shows no owned session, so the plugin cannot write to it; write in the tab"); });
+    opened.port.show(look);
+    opened.port.emit("core.grid", gridWith(BLOCKED));
+    await settle();
+    await settle();
+    expect(card(opened.root).querySelector(".note")?.textContent).toBe("선택지를 읽지 못했다: tab t shows no owned session, so the plugin cannot write to it; write in the tab");
+    expect(opened.root.querySelector('[data-expose="agent-gui.wait.terminal"]')).not.toBeNull();
+  });
+
+  it("hides the card while the program does not wait", async () => {
+    const opened = open();
+    opened.port.emit("core.grid", gridWith());
+    await settle();
+    expect(card(opened.root).hidden).toBe(true);
+  });
+});
