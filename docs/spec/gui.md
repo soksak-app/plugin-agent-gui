@@ -22,6 +22,29 @@ Every value comes from the agents plugin:
 
 `src/session.ts` reads these replies and refuses a reply that lacks the members the GUI draws.
 
+## Pairing
+
+A GUI tab names its terminal tab in its parameter `tab` and stands in the card of that tab (`src/pairing.ts`):
+
+- `agent-gui.show {tab}` opens the GUI tab of the terminal tab with `core.layout.open {card, plugin: "agent-gui", params: {tab}}` in the card that holds the terminal tab. That command selects the tab of the plugin with the same params when the window has one, so a terminal tab has one GUI tab, and a second show selects it. The tab must be a tab of the terminal plugin of the setting `terminalPlugin`: a tab that the window does not hold, a tab of another plugin and an empty setting are refused. It returns `{tab}` of the GUI tab.
+- `agent-gui.tui` selects the terminal tab with `core.layout.select {tab}`. The button `TUI` of the header (element `agent-gui.tui`) runs it.
+
+Every GUI tab registers these commands, so they run while the window holds a GUI tab.
+
+## Tab action
+
+A GUI tab sets the action `agent-gui.show` with the label `GUI` on each agent tab that the status `agents.session.list` names, through the terminal plugin that the setting `terminalPlugin` names: `<plugin>.action.set {tab, id: "agent-gui.show", label: "GUI", owner: "agent-gui"}` (`src/tab-action.ts`). It sets the action once for each tab, again for a tab that left the list and came back, and again at the next value after a refused set, whose text goes to the error log of the view. The plugin id is the value of the setting, never a fixed name, and the terminal plugin is no dependency of the plugin.
+
+The page watches the status `<plugin>.actions`. Its value is a list of action records `{tab, id, owner, sequence}`, an object whose `actions` member is that list, or an object of tab to its list; a record without `sequence` has not been pressed. The first sequence that the page sees for a tab is the start; a record of the action `agent-gui.show` of the owner `agent-gui` whose sequence rises opens or selects the GUI tab of that tab as `agent-gui.show` does.
+
+## Following
+
+A GUI tab follows the session of its terminal tab (`src/follow.ts`). It watches two statuses: `core.grid`, which holds the terminal tab with its program state, and `agents.session.list`, whose row of the tab changes when the agents plugin reads a new record of the session. A change of the program state, of the presence of the tab or of the row reads the session again; the same value reads nothing. While a read runs, a change makes one more read after it.
+
+The first read asks `agents.session.read {tab, from: 0, count: 1}` for the session and its total, then loads the last 200 items. A read again starts at the end of the loaded items, or at the first loaded call that was still running, so a call that ended is drawn with its result; a page of the agents plugin holds every running call. A read with another session, such as after a clear, or with a total below the loaded items starts over from the last 200 items of the new session. `agent-gui.older` loads the 200 items before the first loaded item. After the items the GUI reads `agents.session.meta {tab}`. A refused read shows its text in the error line under the header until a read succeeds.
+
+The header shows the title of the session and the program state of the terminal tab: `작업 중`, `응답 필요`, `대기`, `오류`, `실행 중인 에이전트 없음` for a tab without a program state, and `터미널 탭 없음` when the window no longer holds the tab. The status `agent-gui.view` holds `{tab, paired, session, title, program, from, total, queue, error}`.
+
 ## Calls
 
 A call has a short result that states only what its result holds (`src/summaries.ts`): the line count of a read, `+added −removed` of a write, the match count of a search, the output line count of a shell command or `백그라운드` for a command that runs in the background. A call without such a count, or one that still runs, has no summary.

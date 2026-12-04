@@ -1,0 +1,76 @@
+// @vitest-environment jsdom
+// The page of a GUI tab (docs/spec/gui.md#pairing): the header, [TUI] through its declared command, the status agent-gui.view and the
+// statuses that the page watches, on the mock of the exposure boundary.
+import { describe, expect, it } from "vitest";
+import { createBinder } from "@soksak/plugin-api";
+import manifest from "../plugin.json";
+import { startPage } from "../src/page";
+import { createMockPort, gridWith, settle } from "./mock-port";
+import { after } from "./replay";
+
+const declared = new Set(manifest.exposes.commands.map((command) => command.name));
+
+export function open(text = "Use the Bash tool") {
+  const root = document.createElement("div");
+  document.body.replaceChildren(root);
+  const port = createMockPort({ look: after(text) });
+  const page = startPage({ port, root, tab: "t" });
+  // The binder of the page runs a control through the command of its data-command, as expose.delegate does in the window.
+  const binder = createBinder((name, params) => page.commands[name](params), { check: (name) => { if (!declared.has(name)) throw new Error(`${name} is not declared`); } });
+  binder.delegate(root);
+  return { port, page, binder, root };
+}
+
+describe("GUI page", () => {
+  it("watches core.grid, agents.session.list and the actions of the terminal plugin of the setting", async () => {
+    const { port } = open();
+    await settle();
+    expect(port.watched().sort()).toEqual(["agents.session.list", "core.grid", "terminal.actions"]);
+  });
+
+  it("names the session and the program state in its header and reports them in agent-gui.view", async () => {
+    const { port, page } = open();
+    const values: unknown[] = [];
+    page.subscribe((value) => values.push(value));
+    port.emit("core.grid", gridWith({ state: "working", pid: 1, app: "claude-code" }));
+    await settle();
+    expect(document.querySelector(".head .title")?.textContent).toBe("Notes.txt file operations");
+    expect(document.querySelector(".head .state")?.textContent).toBe("작업 중");
+    expect(page.status()).toEqual({
+      tab: "t", paired: true, session: after("Use the Bash tool").page!.session, title: "Notes.txt file operations", program: "working",
+      from: 0, total: 14, queue: [], error: null,
+    });
+    expect(values.at(-1)).toEqual(page.status());
+  });
+
+  it("runs agent-gui.tui from the [TUI] button, which selects the terminal tab", async () => {
+    const { port } = open();
+    port.emit("core.grid", gridWith());
+    await settle();
+    const button = document.querySelector<HTMLButtonElement>('[data-expose="agent-gui.tui"]')!;
+    expect(button.dataset.command).toBe("agent-gui.tui");
+    port.calls.length = 0;
+    button.click();
+    await settle();
+    expect(port.calls).toEqual([{ name: "core.layout.select", params: { tab: "t" } }]);
+  });
+
+  it("shows that the window no longer holds the terminal tab", async () => {
+    const { port } = open();
+    port.emit("core.grid", { cards: [] });
+    await settle();
+    expect(document.querySelector(".head .state")?.textContent).toBe("터미널 탭 없음");
+  });
+
+  it("leaves no control without a command or an element name", async () => {
+    const { port, binder } = open();
+    port.emit("core.grid", gridWith());
+    await settle();
+    expect(binder.audit(document.body)).toEqual([]);
+  });
+
+  it("serves the commands that plugin.json declares", () => {
+    const { page } = open();
+    expect(Object.keys(page.commands).sort()).toEqual([...declared].sort());
+  });
+});

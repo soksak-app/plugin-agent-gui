@@ -5,3 +5,4 @@
 ## Unreleased
 
 - G1: The plugin is `agent-gui` of the package `soksak-plugin-agent-gui`, with the current manifest, TypeScript sources, an esbuild bundle and vitest tests.
+- G2: A GUI tab follows the session of its terminal tab through `agents.session.read` and `agents.session.meta`, reads again at each change of `core.grid` or `agents.session.list`, and serves `agent-gui.show` and `agent-gui.tui` with the status `agent-gui.view`. It sets the action `agent-gui.show` on each agent tab through the terminal plugin of `terminalPlugin` and opens the GUI tab of a pressed one.

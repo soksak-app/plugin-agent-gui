@@ -2,6 +2,8 @@
 // recording typed, the page of agents.session.read {count: 1000} and the meta values of agents.session.meta before the line and after
 // the agent answered it. The tests read the conversation from it as the GUI reads it from the exposure.
 import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import type { Meta, Page, Tool } from "../src/session";
 
 export interface Look {
@@ -16,7 +18,7 @@ export interface Turn {
   after: Look | null;
 }
 
-export const REPLAY: { source: string; turns: Turn[] } = JSON.parse(readFileSync(new URL("./fixtures/session-replay.json", import.meta.url), "utf8"));
+export const REPLAY: { source: string; turns: Turn[] } = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "fixtures", "session-replay.json"), "utf8"));
 
 /** The look after the line that starts with the text. */
 export function after(text: string): Look {

@@ -52,5 +52,153 @@
         }
       ]
     }
-  ]
+  ],
+  "exposes": {
+    "status": [
+      {
+        "name": "agent-gui.view",
+        "description": "What the GUI tab shows: the paired terminal tab, whether the window still holds it, the session and its title, the program state of the tab, the loaded item range of the conversation, the input queue of the tab and the text of the last failure, or null.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "tab": {
+              "type": "string"
+            },
+            "paired": {
+              "type": "boolean"
+            },
+            "session": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "title": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "program": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "from": {
+              "type": "integer"
+            },
+            "total": {
+              "type": "integer"
+            },
+            "queue": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "held",
+                      "injecting",
+                      "awaiting",
+                      "stuck"
+                    ]
+                  },
+                  "reason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "text",
+                  "state",
+                  "reason"
+                ]
+              }
+            },
+            "error": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "tab",
+            "paired",
+            "session",
+            "title",
+            "program",
+            "from",
+            "total",
+            "queue",
+            "error"
+          ]
+        }
+      }
+    ],
+    "element": [
+      {
+        "name": "agent-gui.tui",
+        "description": "The [TUI] button of the header of the GUI tab, which runs agent-gui.tui and selects the paired terminal tab."
+      },
+      {
+        "name": "agent-gui.conversation",
+        "description": "The scrolling conversation of the GUI tab."
+      },
+      {
+        "name": "agent-gui.row",
+        "description": "One row of the conversation: a prompt, an answer, a thinking block, a call, a group of calls, a message, a task notice, a turn end or a system row; data-kind names its kind.",
+        "many": true
+      }
+    ],
+    "commands": [
+      {
+        "name": "agent-gui.show",
+        "description": "Opens the GUI tab of the terminal tab in the card of that tab with core.layout.open, which selects the GUI tab when the window already has it. The tab must be a tab of the terminal plugin of the setting terminalPlugin. Returns {tab} of the GUI tab.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "tab": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "tab"
+          ]
+        },
+        "result": {
+          "type": "object",
+          "properties": {
+            "tab": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "tab"
+          ]
+        }
+      },
+      {
+        "name": "agent-gui.tui",
+        "description": "Selects the terminal tab that the GUI tab is paired with, with core.layout.select.",
+        "params": {
+          "type": "object",
+          "properties": {}
+        },
+        "result": {
+          "type": "null"
+        }
+      }
+    ]
+  }
 }

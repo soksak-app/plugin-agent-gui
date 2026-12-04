@@ -2,10 +2,12 @@
 // package.json pins, names the plugin agent-gui, requires a terminal plugin, depends on the agents plugin for its session commands and
 // declares the setting terminalPlugin of the category terminal.
 import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { validateManifest } from "@soksak/plugin-api";
 
-const read = (path: string) => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), "utf8"));
+const read = (path: string) => JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", path), "utf8"));
 const manifest = read("plugin.json");
 const pkg = read("package.json");
 

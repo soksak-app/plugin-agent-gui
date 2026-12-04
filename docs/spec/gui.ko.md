@@ -22,6 +22,29 @@ GUI 탭은 터미널 탭에서 도는 에이전트 세션의 대화를 그리고
 
 `src/session.ts` 가 이 응답을 읽고, GUI 가 그리는 멤버가 없는 응답은 거절한다.
 
+## 짝 짓기
+
+GUI 탭은 매개변수 `tab` 에 터미널 탭을 적고, 그 탭의 카드에 선다(`src/pairing.ts`).
+
+- `agent-gui.show {tab}` 은 터미널 탭을 담은 카드에 `core.layout.open {card, plugin: "agent-gui", params: {tab}}` 으로 그 탭의 GUI 탭을 연다. 이 명령은 창에 같은 params 의 탭이 있으면 그것을 고르므로, 터미널 탭 하나에 GUI 탭은 하나이고 두 번째 show 는 그 탭을 고른다. 탭은 설정 `terminalPlugin` 의 터미널 플러그인 탭이어야 한다. 창에 없는 탭, 다른 플러그인의 탭, 빈 설정은 거절한다. GUI 탭의 `{tab}` 을 돌려준다.
+- `agent-gui.tui` 는 `core.layout.select {tab}` 으로 터미널 탭을 고른다. 머리의 `TUI` 버튼(element `agent-gui.tui`)이 이것을 실행한다.
+
+모든 GUI 탭이 이 명령을 등록하므로, 창에 GUI 탭이 있는 동안 명령이 돈다.
+
+## 탭 액션
+
+GUI 탭은 status `agents.session.list` 가 적은 각 에이전트 탭에, 설정 `terminalPlugin` 이 가리키는 터미널 플러그인을 통해 라벨 `GUI` 의 액션 `agent-gui.show` 를 건다: `<plugin>.action.set {tab, id: "agent-gui.show", label: "GUI", owner: "agent-gui"}`(`src/tab-action.ts`). 탭마다 한 번 걸고, 목록을 떠났다 돌아온 탭에는 다시 걸며, 거절된 설정은 다음 값에서 다시 걸고 그 글은 view 의 오류 기록으로 간다. 플러그인 id 는 설정 값이며 고정된 이름이 아니고, 터미널 플러그인은 이 플러그인의 의존이 아니다.
+
+페이지는 status `<plugin>.actions` 를 지켜본다. 값은 액션 레코드 `{tab, id, owner, sequence}` 의 목록, 그 목록을 `actions` 멤버로 가진 객체, 또는 탭에서 그 목록으로의 객체다. `sequence` 가 없는 레코드는 눌린 적이 없다. 페이지가 한 탭에서 처음 본 순번이 시작점이고, owner `agent-gui` 의 액션 `agent-gui.show` 레코드의 순번이 오르면 `agent-gui.show` 처럼 그 탭의 GUI 탭을 열거나 고른다.
+
+## 따라가기
+
+GUI 탭은 터미널 탭의 세션을 따라간다(`src/follow.ts`). 두 status 를 지켜본다. 프로그램 상태와 함께 터미널 탭을 담은 `core.grid`, 그리고 agents 플러그인이 세션의 새 레코드를 읽으면 그 탭의 행이 바뀌는 `agents.session.list`. 프로그램 상태, 탭의 존재, 행이 바뀌면 세션을 다시 읽고, 같은 값이면 읽지 않는다. 읽는 동안 바뀌면 그 뒤에 한 번 더 읽는다.
+
+첫 읽기는 `agents.session.read {tab, from: 0, count: 1}` 로 세션과 전체 수를 묻고, 마지막 200 항목을 싣는다. 다시 읽기는 실린 항목의 끝, 또는 아직 돌던 첫 실린 호출에서 시작하므로, 끝난 호출은 결과와 함께 다시 그려진다. agents 플러그인의 페이지는 도는 호출을 모두 담는다. 다른 세션(clear 뒤 등)이나 실린 항목보다 적은 전체 수가 오면 새 세션의 마지막 200 항목부터 다시 시작한다. `agent-gui.older` 는 첫 실린 항목 앞의 200 항목을 싣는다. 항목 뒤에 GUI 는 `agents.session.meta {tab}` 을 읽는다. 거절된 읽기는 읽기가 성공할 때까지 머리 아래 오류 줄에 그 글을 보인다.
+
+머리는 세션 제목과 터미널 탭의 프로그램 상태를 보인다. `작업 중`, `응답 필요`, `대기`, `오류`, 프로그램 상태가 없는 탭은 `실행 중인 에이전트 없음`, 창에 탭이 없으면 `터미널 탭 없음`. status `agent-gui.view` 는 `{tab, paired, session, title, program, from, total, queue, error}` 를 담는다.
+
 ## 호출
 
 호출의 짧은 결과는 결과에 있는 것만 말한다(`src/summaries.ts`). 읽기의 줄 수, 쓰기의 `+추가 −삭제`, 검색의 결과 수, 셸 명령의 출력 줄 수, 백그라운드로 도는 명령의 `백그라운드`. 그런 수가 없는 호출과 아직 도는 호출은 요약이 없다.
