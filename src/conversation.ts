@@ -1,6 +1,7 @@
 // The conversation of a GUI tab (docs/spec/gui.md#conversation). It draws the rows of src/rows.ts, one element for each row with the element
 // name agent-gui.row and data-kind, and keeps the element of a row whose content did not change, so an open block stays open and a redraw
-// of a long session touches only the rows that changed. The view stays at the end while it was at the end before a redraw.
+// of a long session touches only the rows that changed. The view follows the end while the person keeps it there: a scroll of the person
+// decides it, and a draw or a change of the room of the conversation keeps the end in view.
 import { control, el } from "./dom";
 import type { SessionView } from "./follow";
 import { OLDER } from "./follow";
@@ -256,6 +257,12 @@ export const CONVERSATION_CSS = `
 
 export interface Conversation {
   draw(view: SessionView): void;
+  /** Scrolls to the end while the view follows it, such as after the page under the conversation changed its room. */
+  follow(): void;
+  /** Follows the end from now on, such as for the session of another terminal tab. */
+  stick(): void;
+  /** Shows the place of the scroll offset and stops following the end, as a scroll of the person does. */
+  place(top: number): void;
   /** The number of row elements that the last draw built anew. */
   built(): number;
 }
@@ -265,9 +272,26 @@ export function createConversation(container: HTMLElement): Conversation {
   const drawn = new Map<string, { signature: string; element: HTMLElement }>();
   const older = control(el("button", { type: "button", class: "older" }), "agent-gui.older", "agent-gui.older");
   let built = 0;
+  // Whether the view follows the end. Only a scroll decides it: a draw or a smaller room moves no scroll place, so the distance to the end
+  // that they leave says nothing of the place that the person chose.
+  let stuck = true;
+  const distance = () => container.scrollHeight - container.scrollTop - container.clientHeight;
+  const follow = () => {
+    if (stuck) container.scrollTop = container.scrollHeight;
+  };
+  container.addEventListener("scroll", () => { stuck = distance() < 24; });
+  if (typeof ResizeObserver === "function") new ResizeObserver(follow).observe(container);
   return {
+    follow,
+    stick() {
+      stuck = true;
+      follow();
+    },
+    place(top) {
+      stuck = false;
+      container.scrollTop = top;
+    },
     draw(view) {
-      const atEnd = container.scrollHeight - container.scrollTop - container.clientHeight < 24;
       const rows = buildRows(view.items, view.tools, view.start);
       const elements: HTMLElement[] = [];
       const keep = new Set<string>();
@@ -290,7 +314,7 @@ export function createConversation(container: HTMLElement): Conversation {
       // The rows are moved only when their order differs, so a control that stays keeps its place.
       const current = [...container.children];
       if (current.length !== children.length || current.some((child, index) => child !== children[index])) container.replaceChildren(...children);
-      if (atEnd) container.scrollTop = container.scrollHeight;
+      follow();
     },
     built: () => built,
   };

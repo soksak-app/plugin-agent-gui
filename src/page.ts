@@ -295,6 +295,8 @@ export function startPage({ port, root, tab: first, failed = () => {}, now = () 
     drawChips();
     showWait(view);
     showPanel();
+    // The lines under the conversation may have changed its room after the rows were drawn.
+    drawn.follow();
     publish();
   }
 
@@ -335,7 +337,7 @@ export function startPage({ port, root, tab: first, failed = () => {}, now = () 
     const { key, offset } = saved.scroll;
     const row = conversation.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`);
     if (row === null) return;
-    conversation.scrollTop = row.offsetTop + offset;
+    drawn.place(row.offsetTop + offset);
     saved = null;
   }
   const ready = port.call("tab.state.read", {}).then((value) => {
@@ -376,6 +378,7 @@ export function startPage({ port, root, tab: first, failed = () => {}, now = () 
     if (next === tab) return;
     tab = next;
     seen = null;
+    drawn.stick();
     follower.pair(next);
     follower.grid(grid);
     save();
