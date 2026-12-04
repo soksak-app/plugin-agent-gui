@@ -12,7 +12,7 @@ GUI 탭은 터미널 탭에서 도는 에이전트 세션의 대화를 그리고
 - 에이전트 앱을 도는 터미널 탭 위의 라벨 `GUI` 의 탭 액션 `gui`. core 가 그리고 실행한다([탭 액션](#탭-액션)).
 - 플러그인을 불러온 창마다 하나씩 도는, 그리는 것이 없는 view 페이지 `ui/service.html` 의 서비스([서비스](#서비스)).
 - `requires` `["terminal"]` 과 범주 `terminal` 의 설정 `terminalPlugin`. GUI 탭은 이 터미널 플러그인의 탭과 짝을 짓는다.
-- `dependencies` `{"@soksak/plugin-agents": ">=0.0.14"}`. view 는 자기 플러그인이 여기 적은 플러그인의 선언된 명령과 status 만 쓸 수 있다(core 의 view 표면 명세). GUI 는 `agents.session.read`, `agents.session.meta`, `agents.session.submit`, `agents.session.choices`, `agents.session.answer`, `agents.session.interrupt`, `agents.session.clear`, `agents.session.resume`, `agents.session.seen` 과 status `agents.session.list` 를 쓴다. 이 호출은 표면을 적지 않는다. core 는 의존 플러그인의 명령을 그 플러그인의 서비스가 등록했으면 서비스에서, 아니면 그 명령을 등록한 그 플러그인의 표면에서 실행하며, agents 플러그인은 서비스에서 등록한다.
+- `dependencies` `{"@soksak/plugin-agents": ">=0.0.18"}`. view 는 자기 플러그인이 여기 적은 플러그인의 선언된 명령과 status 만 쓸 수 있다(core 의 view 표면 명세). GUI 는 `agents.session.read`, `agents.session.meta`, `agents.session.submit`, `agents.session.choices`, `agents.session.answer`, `agents.session.interrupt`, `agents.session.clear`, `agents.session.resume`, `agents.session.seen` 과 status `agents.session.list` 를 쓴다. 이 호출은 표면을 적지 않는다. core 는 의존 플러그인의 명령을 그 플러그인의 서비스가 등록했으면 서비스에서, 아니면 그 명령을 등록한 그 플러그인의 표면에서 실행하며, agents 플러그인은 서비스에서 등록한다.
 
 ## 데이터
 

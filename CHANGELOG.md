@@ -2,6 +2,14 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.0.5
+
+- G25: The first line after a stop clears the input line of the agent with `agents.session.clear` before its submit, so it is no longer joined to the prompt that the interrupt put back.
+- G26: While the GUI tab is shown, an unread session of the followed tab is marked seen with `agents.session.seen`, so it does not stay `새 응답` in the agents list.
+- G27: `agent-gui.show` and the auto GUI run in the service of the plugin in every window; the section `agent-gui.actions` and its sidebar set are removed.
+- G28: A resume follows the terminal tab that `agents.session.resume` answers.
+- G29: Version 0.0.5 is released, for core `^0.0.72` with the plugin API 0.0.72 and the agents plugin `>=0.0.18`.
+
 ## 0.0.4
 
 - G23: The [GUI] button of the agent terminal tabs is the tab action `gui` of `plugin.json`, which core draws and runs whatever sidebars are chosen; the section no longer sets, clears or follows actions through the terminal plugin.
