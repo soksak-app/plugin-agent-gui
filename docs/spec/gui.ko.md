@@ -36,7 +36,7 @@ GUI 탭은 매개변수 `tab` 에 터미널 탭을 적고, 그 탭의 카드에 
 
 ## 섹션
 
-섹션 `agent-gui.actions`(`ui/actions.html`, `src/section.ts`)는 사이드바에 놓이는 이 플러그인의 view 이고 높이는 120 포인트다. 플러그인은 이 섹션을 담은 사이드바 세트 `agent-gui.agents` 를 선언하고 기본으로 오른쪽 창 사이드바에 연결한다. 사람은 어느 사이드바에나 둘 수 있다. 섹션은 창의 에이전트 탭, 곧 `terminalPlugin` 의 터미널 플러그인 탭 중 프로그램 상태가 에이전트 앱(`claude-code`, `codex`)인 탭을 제목과 `agent-gui.show {tab}` 을 실행하는 `GUI` 버튼(element `agent-gui.actions.open`)과 함께 보인다. 섹션이 `agent-gui.show` 를 제공하므로 GUI 탭이 없어도 명령이 돈다. 섹션은 [탭 액션](#탭-액션)을 돌린다. 섹션 view 는 사이드바가 접히거나 `tabs` 세트의 탭이 선택되지 않아도 계속 돌므로, 보이는 스페이스의 사이드바가 섹션을 담는 동안 액션이 있고, 어떤 사이드바도 담지 않으면 액션은 끝난다.
+섹션 `agent-gui.actions`(`ui/actions.html`, `src/section.ts`)는 사이드바에 놓이는 이 플러그인의 view 이고 높이는 120 포인트다. 플러그인은 이 섹션을 담은 사이드바 세트 `agent-gui.agents` 를 선언하고 기본으로 오른쪽 창 사이드바에 연결한다(`plugin.json` 의 `sidebars.window.right`). 사람은 어느 사이드바에나 둘 수 있다. core 는 이 기본을 플러그인 연결 `{place: "window-right", plugin: "agent-gui", set: "agent-gui.agents"}` 로 만들고, 오른쪽 창 사이드바는 포커스 카드의 활성 탭이 이 플러그인의 탭인 동안 이 세트를, 아니면 그 쪽의 일반 선택을 보인다. `environment.json` 이 `sidebars` 를 선언한 애플리케이션과 저장된 세트·연결 목록은 플러그인의 기본을 대신하므로, 거기서는 그 애플리케이션이나 사람이 연결한 곳에만 세트가 보인다. 섹션은 창의 에이전트 탭, 곧 `terminalPlugin` 의 터미널 플러그인 탭 중 프로그램 상태가 에이전트 앱(`claude-code`, `codex`)인 탭을 제목과 `agent-gui.show {tab}` 을 실행하는 `GUI` 버튼(element `agent-gui.actions.open`)과 함께 보인다. 섹션이 `agent-gui.show` 를 제공하므로 GUI 탭이 없어도 명령이 돈다. 섹션은 [탭 액션](#탭-액션)을 돌린다. 섹션 view 는 사이드바가 접히거나 `tabs` 세트의 탭이 선택되지 않아도 계속 돌므로, 보이는 스페이스의 사이드바가 섹션을 담는 동안 액션이 있고, 어떤 사이드바도 담지 않으면 액션은 끝난다.
 
 ## 탭 액션
 
