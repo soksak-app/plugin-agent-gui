@@ -5,6 +5,8 @@ import { el, control } from "./dom";
 import { createFollower, type SessionView } from "./follow";
 import { selectTui, showGui, terminalPlugin } from "./pairing";
 import { createTabActions } from "./tab-action";
+import { createInputQueue, type Line } from "./input-queue";
+import { drawStatusLine, statusLine } from "./status-line";
 import type { Grid, Port } from "./port";
 import { CONVERSATION_CSS, createConversation } from "./conversation";
 
@@ -53,9 +55,31 @@ body { font: 13px/1.5 -apple-system, BlinkMacSystemFont, sans-serif; color: var(
 .head button { font: inherit; font-size: 12px; padding: 1px 8px; }
 .error { padding: 4px 10px; color: #c0392b; font-size: 12px; }
 .conversation { flex: 1; overflow-y: auto; padding: 8px 12px; }
+.foot { border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent); padding: 6px 10px; display: flex; flex-direction: column; gap: 4px; }
+.status-line { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; opacity: .85; align-items: center; }
+.status-line .state.working { color: #d68910; }
+.status-line .state.blocked { color: #c0392b; }
+.status-line .meter { display: inline-block; width: 60px; height: 6px; border-radius: 3px; background: color-mix(in srgb, currentColor 15%, transparent); vertical-align: middle; overflow: hidden; }
+.status-line .meter .fill { display: block; height: 100%; background: currentColor; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip-line { font-size: 12px; border-radius: 10px; padding: 1px 8px; background: color-mix(in srgb, currentColor 10%, transparent); display: inline-flex; gap: 4px; align-items: center; }
+.chip-line[data-state="stuck"] { color: #c0392b; }
+.chip-line button { font: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
+.compose { display: flex; gap: 6px; }
+.compose textarea { flex: 1; font: inherit; resize: none; min-height: 2.2em; max-height: 10em; }
 `;
 
-export function startPage({ port, root, tab, failed = () => {} }: { port: Port; root: HTMLElement; tab: string; failed?: (text: string) => void }): GuiPage {
+/** The Korean label of a line of the input queue. */
+export function lineLabel(line: Line): string {
+  switch (line.state) {
+    case "held": return line.reason === "blocked" ? "응답 대기 중 보류" : line.reason === null ? "보류" : `다시 시도: ${line.reason}`;
+    case "injecting": return "입력 중";
+    case "awaiting": return "대기열";
+    case "stuck": return `멈춤: ${line.reason ?? ""}`;
+  }
+}
+
+export function startPage({ port, root, tab, failed = () => {}, now = () => Date.now() }: { port: Port; root: HTMLElement; tab: string; failed?: (text: string) => void; now?: () => number }): GuiPage {
   const listeners = new Set<(value: ViewStatus) => void>();
   let grid: Grid | null = null;
 
@@ -65,15 +89,77 @@ export function startPage({ port, root, tab, failed = () => {} }: { port: Port; 
   const error = el("div", { class: "error", hidden: true });
   const conversation = el("main", { class: "conversation", "data-expose": "agent-gui.conversation" });
   const drawn = createConversation(conversation);
-  root.append(el("style", {}, PAGE_CSS + CONVERSATION_CSS), el("div", { class: "gui" }, el("header", { class: "head" }, title, state, tui), error, conversation));
+  const line = el("div", { class: "status-line", "data-expose": "agent-gui.status-line" });
+  const chips = el("div", { class: "chips" });
+  // The input runs agent-gui.send through the send button, whose params follow the text of the input; a change of the input runs nothing.
+  const input = control(el("textarea", { rows: "1", placeholder: "메시지 입력 · Enter 로 보내기, Shift+Enter 줄바꿈" }), "agent-gui.send", "agent-gui.input");
+  input.dataset.value = "text";
+  const send = control(el("button", { type: "button" }, "보내기"), "agent-gui.send", "agent-gui.send", { text: "" });
+  input.addEventListener("change", (event) => event.stopPropagation());
+  input.addEventListener("input", (event) => {
+    event.stopPropagation();
+    send.dataset.params = JSON.stringify({ text: input.value });
+  });
+  input.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+    event.preventDefault();
+    if (input.value.trim() !== "") send.click();
+  });
+  root.append(el("style", {}, PAGE_CSS + CONVERSATION_CSS), el("div", { class: "gui" }, el("header", { class: "head" }, title, state, tui), error, conversation,
+    el("footer", { class: "foot" }, line, chips, el("div", { class: "compose" }, input, send))));
 
   const status = (): ViewStatus => {
     const view = follower.view();
     return {
       tab, paired: view.paired, session: view.session, title: view.title, program: view.program?.state ?? null,
-      from: view.start, total: view.total, queue: [], error: view.error,
+      from: view.start, total: view.total, queue: queue.lines(), error: view.error,
     };
   };
+
+  const publish = () => {
+    const value = status();
+    for (const listener of listeners) listener(value);
+  };
+
+  // The chips of the queue: the lines of the GUI with their state, a remove button on a held or stuck one, and the prompts that the agent
+  // queued that no line of the GUI stands for, such as those typed in the terminal tab.
+  function drawChips(): void {
+    const lines = queue.lines();
+    const own = lines.filter((entry) => entry.state === "awaiting").map((entry) => entry.text);
+    const queued = [...(follower.view().meta?.queue ?? [])];
+    for (const text of own) {
+      const at = queued.indexOf(text);
+      if (at >= 0) queued.splice(at, 1);
+    }
+    chips.replaceChildren(
+      ...lines.map((entry, index) => el("span", { class: "chip-line", "data-expose": "agent-gui.queue.chip", "data-state": entry.state, title: entry.text },
+        `${entry.text.length > 40 ? `${entry.text.slice(0, 39)}…` : entry.text} · ${lineLabel(entry)}`,
+        entry.state === "held" || entry.state === "stuck" ? control(el("button", { type: "button", title: "지우기" }, "×"), "agent-gui.queue.remove", "agent-gui.queue.remove", { index }) : null)),
+      ...queued.map((text) => el("span", { class: "chip-line", "data-expose": "agent-gui.queue.chip", "data-state": "agent", title: text }, `${text.length > 40 ? `${text.slice(0, 39)}…` : text} · 에이전트 대기열`)),
+    );
+  }
+
+  let ticker: ReturnType<typeof setInterval> | null = null;
+  function drawLine(): void {
+    const value = statusLine(follower.view(), now());
+    line.replaceChildren(...drawStatusLine(value));
+    // The elapsed time of a working turn advances each second.
+    if (value.state === "working" && ticker === null) ticker = setInterval(drawLine, 1000);
+    if (value.state !== "working" && ticker !== null) {
+      clearInterval(ticker);
+      ticker = null;
+    }
+  }
+
+  // The end of the items that the queue has seen; the prompts after it are new.
+  let seen: { session: string | null; end: number } | null = null;
+  function observe(view: SessionView): void {
+    const end = view.start + view.items.length;
+    const from = seen === null ? end : seen.session !== view.session ? view.start : seen.end;
+    const prompts = view.items.slice(Math.max(0, from - view.start)).filter((item) => item.kind === "user").map((item) => (item as { text: string }).text);
+    seen = { session: view.session, end };
+    queue.observe({ prompts, queued: view.meta?.queue ?? [] });
+  }
 
   function draw(view: SessionView): void {
     title.textContent = view.title ?? "에이전트 세션";
@@ -81,10 +167,21 @@ export function startPage({ port, root, tab, failed = () => {} }: { port: Port; 
     error.hidden = view.error === null;
     error.textContent = view.error ?? "";
     drawn.draw(view);
-    const value = status();
-    for (const listener of listeners) listener(value);
+    observe(view);
+    queue.tick();
+    drawLine();
+    drawChips();
+    publish();
   }
 
+  const queue = createInputQueue({
+    submit: (text) => port.call("agents.session.submit", { tab, text }),
+    blocked: () => follower.view().program?.state === "blocked",
+    changed: () => {
+      drawChips();
+      publish();
+    },
+  });
   const follower = createFollower({ port, tab, changed: draw });
   // The [GUI] action on the agent tabs of the agents plugin, whose press opens or selects the GUI tab of that tab.
   const tabActions = createTabActions({ port, plugin: () => terminalPlugin(port), show: (terminal) => showGui(port, grid, { tab: terminal }), failed });
@@ -107,6 +204,17 @@ export function startPage({ port, root, tab, failed = () => {} }: { port: Port; 
       "agent-gui.show": (params) => showGui(port, grid, params as { tab: string }),
       "agent-gui.tui": () => selectTui(port, grid, tab),
       "agent-gui.older": () => follower.older(),
+      "agent-gui.send": async ({ text }) => {
+        if (typeof text !== "string") throw new Error("text must be a text");
+        const lines = queue.enqueue(text);
+        // A send of the text of the input empties it; a send from elsewhere keeps the draft of the person.
+        if (input.value.replace(/\s+/gu, " ").trim() === text.replace(/\s+/gu, " ").trim()) {
+          input.value = "";
+          send.dataset.params = JSON.stringify({ text: "" });
+        }
+        return lines;
+      },
+      "agent-gui.queue.remove": async ({ index }) => queue.remove(index),
     },
     status,
     subscribe(listener) {
@@ -115,6 +223,8 @@ export function startPage({ port, root, tab, failed = () => {} }: { port: Port; 
     },
     view: () => follower.view(),
     dispose() {
+      if (ticker !== null) clearInterval(ticker);
+      queue.dispose();
       for (const stop of stops) stop();
       listeners.clear();
     },

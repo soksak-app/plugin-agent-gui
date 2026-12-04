@@ -160,6 +160,28 @@
       {
         "name": "agent-gui.older",
         "description": "The button above the conversation that runs agent-gui.older and loads the items before the first loaded item."
+      },
+      {
+        "name": "agent-gui.status-line",
+        "description": "The status line above the input: the program state, the elapsed time of the turn, the context tokens and the context meter, the model and the permission mode."
+      },
+      {
+        "name": "agent-gui.queue.chip",
+        "description": "One chip of the input queue: a line of the GUI with its state, or a prompt that the agent queued.",
+        "many": true
+      },
+      {
+        "name": "agent-gui.queue.remove",
+        "description": "The remove button of a held or stuck line of the input queue, which runs agent-gui.queue.remove with its index.",
+        "many": true
+      },
+      {
+        "name": "agent-gui.input",
+        "description": "The input field of the GUI tab; Enter runs agent-gui.send with its text."
+      },
+      {
+        "name": "agent-gui.send",
+        "description": "The send button of the GUI tab, which runs agent-gui.send with the text of the input field."
       }
     ],
     "commands": [
@@ -201,6 +223,48 @@
         },
         "result": {
           "type": "null"
+        }
+      },
+      {
+        "name": "agent-gui.send",
+        "description": "Adds the text to the input queue of the GUI tab, which submits it to the session of the paired tab with agents.session.submit when the program does not wait for the person. Line breaks become spaces. Returns the queue.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "text"
+          ]
+        },
+        "result": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      {
+        "name": "agent-gui.queue.remove",
+        "description": "Removes the held or stuck line at the index of the input queue of the GUI tab; a line that was submitted is refused. Returns the queue.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "index": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "index"
+          ]
+        },
+        "result": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
         }
       },
       {

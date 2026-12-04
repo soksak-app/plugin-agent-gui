@@ -80,6 +80,20 @@ A line that the person sends enters the input queue of the GUI tab (`src/input-q
 
 The queue compares texts with their white space collapsed. Only one line is submitted at a time, so the lines reach the session in the order of the sends. A line is `held` while the program waits for the person, and the queue runs again when the wait ends, so a line never answers a question that the person did not see. A refused submit is tried once more and then stops the line as `stuck` with the refusal. A line that was typed is never typed again: a submit that the agent does not take within five seconds stops the line as `stuck`, and the person removes it or sends it again. A prompt that the person types in the terminal tab confirms no held line of the same text. A tab that is unloaded and restored keeps an awaiting line awaiting, makes a line whose submit had not answered stuck, and holds the rest again.
 
+## Status line
+
+The status line under the conversation (element `agent-gui.status-line`, `src/status-line.ts`) shows:
+
+- the program state of the terminal tab, `작업 중`, `응답 필요`, `대기` or `에이전트 없음`, and while it works the time since the start of the open turn of the meta values, which advances each second;
+- the context tokens of the meta values with a meter and its percentage of the context window: the window of the meta values, else 200,000 tokens, which the title of the meter then names;
+- the count of the running background tasks, the permission mode and the model.
+
+## Input
+
+The input field (element `agent-gui.input`) and the send button (element `agent-gui.send`) run `agent-gui.send {text}`: Enter sends, Shift+Enter breaks the line, and a change of the field runs nothing. The send button carries the text of the field as its params. A send adds the text to the [input queue](#input-queue) with its line breaks joined into spaces, because `agents.session.submit` takes one line, and empties the field when the field holds the sent text; a send from elsewhere keeps the draft of the person.
+
+Over the field the chips of the queue (element `agent-gui.queue.chip`) show each line of the queue with its state: `입력 중`, `대기열`, `응답 대기 중 보류`, `보류`, `다시 시도: <refusal>` and `멈춤: <reason>`. A held or stuck line has a remove button (element `agent-gui.queue.remove`), which runs `agent-gui.queue.remove {index}`. After them, a chip `에이전트 대기열` shows each prompt that the agent queued and that no line of the GUI stands for, such as a line that the person typed in the terminal tab. The queue sees the prompts of the items after the end that it saw last, and the queued prompts of the meta values, at each read; a new session shows its prompts from its first loaded item.
+
 ## Fixture
 
 The tests read the conversation from `test/fixtures/session-replay.json`, the answers that the agents exposure gave for a recorded Claude Code session. It is made once in a checkout of the agents plugin: its mock window replays the masked timeline `test/mock/timelines/claude.jsonl`, the test types each line of the recording, and before each line and after the answer the script stores `window.read({count: 1000})`, `window.meta()` and the row. The folders of the mock home and of the machine become `{mock}`, `{mock-slug}` and `{tasks}`. The script:
