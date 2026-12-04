@@ -63,4 +63,51 @@ describe("stop", () => {
     await settle();
     expect(button(root).hidden).toBe(false);
   });
+
+  it("clears the input line before the first line after an interrupt, so the line is not joined to the restored prompt", async () => {
+    const { port, page } = open();
+    port.answer("agents.session.interrupt", ({ tab }) => ({ tab }));
+    port.answer("agents.session.clear", () => ({ cleared: true, text: "write a long story" }));
+    port.emit("core.grid", gridWith(WORKING));
+    await settle();
+    await page.commands["agent-gui.stop"]({});
+    port.emit("core.grid", gridWith({ ...WORKING, state: "idle" }));
+    await settle();
+    await page.commands["agent-gui.send"]({ text: "next line" });
+    await settle();
+    await page.commands["agent-gui.send"]({ text: "after" });
+    await settle();
+    const order = () => port.calls.filter(({ name }) => /^agents\.session\.(interrupt|clear|submit)$/u.test(name));
+    expect(order()).toEqual([
+      { name: "agents.session.interrupt", params: { tab: "t" } },
+      { name: "agents.session.clear", params: { tab: "t" } },
+      { name: "agents.session.submit", params: { tab: "t", text: "next line" } },
+    ]);
+    // The second line waits for the take of the first, and no second clear was sent for it.
+    expect(page.status().queue.map((line) => line.state)).toEqual(["injecting", "held"]);
+  });
+
+  it("submits nothing while the clear is refused and stops the line with the refusal", async () => {
+    const { port, page } = open();
+    port.answer("agents.session.interrupt", ({ tab }) => ({ tab }));
+    port.answer("agents.session.clear", () => { throw new Error("the input line of tab t still reads text"); });
+    port.emit("core.grid", gridWith({ ...WORKING, state: "idle" }));
+    await settle();
+    await page.commands["agent-gui.stop"]({});
+    await page.commands["agent-gui.send"]({ text: "next line" });
+    await settle();
+    expect(port.calls.filter(({ name }) => name === "agents.session.submit")).toEqual([]);
+    expect(port.calls.filter(({ name }) => name === "agents.session.clear")).toHaveLength(2);
+    expect(page.status().queue).toEqual([{ text: "next line", state: "stuck", reason: "the input line of tab t still reads text" }]);
+  });
+
+  it("clears nothing before a line when no interrupt came before it", async () => {
+    const { port, page } = open();
+    port.emit("core.grid", gridWith({ ...WORKING, state: "idle" }));
+    await settle();
+    await page.commands["agent-gui.send"]({ text: "hello" });
+    await settle();
+    expect(port.calls.filter(({ name }) => name === "agents.session.clear")).toEqual([]);
+    expect(port.calls.filter(({ name }) => name === "agents.session.submit")).toEqual([{ name: "agents.session.submit", params: { tab: "t", text: "hello" } }]);
+  });
 });

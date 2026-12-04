@@ -393,8 +393,18 @@ export function startPage({ port, root, tab: first, failed = () => {}, now = () 
   input.addEventListener("input", () => save());
   conversation.addEventListener("scroll", () => save());
 
+  // The terminal tab whose turn agent-gui.stop interrupted: the agent put the interrupted prompt back into its input line, so the first
+  // line after it clears that line with agents.session.clear before its submit, and a refused clear is a refused submit of the line.
+  let interrupted: string | null = null;
   const queue = createInputQueue({
-    submit: (text) => port.call("agents.session.submit", { tab, text }),
+    submit: async (text) => {
+      const target = tab;
+      if (interrupted === target) {
+        await port.call("agents.session.clear", { tab: target });
+        interrupted = null;
+      }
+      return port.call("agents.session.submit", { tab: target, text });
+    },
     blocked: () => follower.view().program?.state === "blocked",
     changed: () => {
       drawChips();
@@ -484,6 +494,7 @@ export function startPage({ port, root, tab: first, failed = () => {}, now = () 
           throw reason;
         }
         if (stopRefused === asked) stopRefused = null;
+        interrupted = asked;
         return null;
       },
       "agent-gui.resume": async () => {
