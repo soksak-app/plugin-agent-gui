@@ -1,22 +1,36 @@
 {
-  "name": "soksak-plugin-agent-claude-gui",
+  "name": "soksak-plugin-agent-gui",
   "version": "0.0.1",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@11.24.0",
+  "description": "Agent GUI plugin: a conversation view of an agent session that runs in a terminal tab, beside that tab in the same card.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/soksak-app/plugin-agent-gui"
+  },
+  "engines": {
+    "soksak": "^0.0.67"
+  },
+  "files": [
+    "plugin.json",
+    "ui/gui.html",
+    "ui/gui.js"
+  ],
   "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --watch",
     "test": "vitest run",
-    "doctor": "soksak-plugin-doctor",
-    "prepublishOnly": "npm run doctor",
-    "test-unit": "vitest run"
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "vitest": "^4",
-    "soksak-plugin-doctor": "github:soksak-ai/soksak-plugin-doctor"
-  },
-  "soksakRelease": {
-    "kind": "plugin",
-    "id": "soksak-plugin-agent-claude-gui",
-    "repository": "https://github.com/soksak-ai/soksak-plugin-agent-claude-gui",
-    "manifest": "release.json"
+    "@soksak/kit": "https://github.com/soksak-app/kit/releases/download/v0.0.22/soksak-kit-0.0.22.tgz",
+    "@soksak/plugin-api": "https://github.com/soksak-app/core/releases/download/v0.0.67/soksak-plugin-api-0.0.67.tgz",
+    "@types/node": "^24.10.1",
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.0.1",
+    "typescript": "~5.9.3",
+    "vitest": "^4.1.12"
   }
 }

@@ -1,8 +1,8 @@
 node_modules/
-
-# 머신-로컬 dev 마커(추적 금지 — 배포 메타는 별도 파일)
-.soksak.json
-
-# local-only working notes (never committed)
-secret/
+*.log
+.DS_Store
 dist/
+# The page bundle is built from src/ by `make build`; the release packs it.
+ui/gui.js
+# The local settings and worktrees of an agent CLI that works in this checkout.
+.claude/
