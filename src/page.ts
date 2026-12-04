@@ -9,6 +9,8 @@ import { drawStatusLine, statusLine } from "./status-line";
 import type { Grid, Port } from "./port";
 import { CONVERSATION_CSS, createConversation } from "./conversation";
 import { PANEL_CSS, drawPanel } from "./panel";
+import { AGENT_APPS } from "./action-host";
+import { normalize } from "./input-queue";
 import { WAIT_CSS, drawWait, waitOf, type Choice, type WaitKind } from "./wait";
 
 /** The value of the status agent-gui.view. */
@@ -33,19 +35,35 @@ export interface GuiPage {
   status(): ViewStatus;
   subscribe(listener: (value: ViewStatus) => void): () => void;
   view(): SessionView;
+  /** Resolves when the saved state was read and applied. */
+  ready: Promise<void>;
   dispose(): void;
+}
+
+/** The state of the tab state store: what a restarted or restored GUI tab shows again (docs/spec/gui.md#switch). */
+export interface SavedState {
+  draft: string;
+  panel: boolean;
+  cards: string[];
+  scroll: { end: true } | { end: false; key: string; offset: number };
+  queue: Line[];
+  terminal: string[];
+}
+
+/** Whether the terminal tab runs an agent app: false after the agent ended, when the shell or no program runs there. */
+export function agentRuns(view: SessionView): boolean {
+  return view.paired && typeof view.program?.app === "string" && Object.hasOwn(AGENT_APPS, view.program.app);
 }
 
 /** The Korean label of a program state of the terminal tab. */
 export function programLabel(view: SessionView): string {
   if (!view.paired) return "터미널 탭 없음";
+  if (!agentRuns(view)) return "에이전트 끝남";
   switch (view.program?.state) {
     case "working": return "작업 중";
     case "blocked": return "응답 필요";
     case "error": return "오류";
-    case "idle":
-    case "done": return "대기";
-    default: return "실행 중인 에이전트 없음";
+    default: return "대기";
   }
 }
 
@@ -58,7 +76,10 @@ body { font: 13px/1.5 -apple-system, BlinkMacSystemFont, sans-serif; color: var(
 .head .title { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .head .state { opacity: .7; font-size: 12px; }
 .head button { font: inherit; font-size: 12px; padding: 1px 8px; }
-.error { padding: 4px 10px; color: #c0392b; font-size: 12px; }
+.error { padding: 4px 10px; color: #c0392b; font-size: 12px; display: flex; gap: 8px; align-items: center; }
+.error button, .ended button { font: inherit; font-size: 12px; padding: 0 8px; }
+.ended { padding: 4px 10px; font-size: 12px; background: color-mix(in srgb, currentColor 8%, transparent); display: flex; gap: 8px; align-items: center; }
+.row.user[data-source="terminal"] .source { font-size: 11px; opacity: .65; }
 .body { flex: 1; display: flex; min-height: 0; }
 .conversation { flex: 1; overflow-y: auto; padding: 8px 12px; }
 .foot { border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent); padding: 6px 10px; display: flex; flex-direction: column; gap: 4px; }
@@ -85,7 +106,11 @@ export function lineLabel(line: Line): string {
   }
 }
 
-export function startPage({ port, root, tab, failed = () => {}, now = () => Date.now() }: { port: Port; root: HTMLElement; tab: string; failed?: (text: string) => void; now?: () => number }): GuiPage {
+export function startPage({ port, root, tab, failed = () => {}, now = () => Date.now(), saveDelay = 300 }: {
+  port: Port; root: HTMLElement; tab: string; failed?: (text: string) => void; now?: () => number;
+  /** The milliseconds that a change of the saved state waits before it is written, so a burst of changes writes once. */
+  saveDelay?: number;
+}): GuiPage {
   const listeners = new Set<(value: ViewStatus) => void>();
   let grid: Grid | null = null;
 
@@ -99,7 +124,15 @@ export function startPage({ port, root, tab, failed = () => {}, now = () => Date
   const waitCard = el("section", { class: "wait", "data-expose": "agent-gui.wait", hidden: true });
   const panel = el("aside", { class: "panel", "data-expose": "agent-gui.panel" });
   const panelToggle = control(el("button", { type: "button", title: "세션 패널" }, "패널"), "agent-gui.panel", "agent-gui.panel.toggle", { open: false });
-  const error = el("div", { class: "error", hidden: true });
+  const errorText = el("span", { class: "text" });
+  const reread = control(el("button", { type: "button" }, "다시 읽기"), "agent-gui.reconnect", "agent-gui.reconnect");
+  const error = el("div", { class: "error", hidden: true }, errorText, reread);
+  // The line of an ended agent or a closed terminal tab; the GUI follows the tab again when an agent runs there again.
+  const endedText = el("span", {});
+  const ended = el("div", { class: "ended", "data-expose": "agent-gui.ended", hidden: true }, endedText,
+    control(el("button", { type: "button" }, "터미널 탭으로"), "agent-gui.tui", "agent-gui.ended.terminal"));
+  // The user items of prompts typed in the terminal tab while the GUI followed it.
+  const terminal = new Set<string>();
   const conversation = el("main", { class: "conversation", "data-expose": "agent-gui.conversation" });
   const drawn = createConversation(conversation);
   const line = el("div", { class: "status-line", "data-expose": "agent-gui.status-line" });
@@ -118,7 +151,7 @@ export function startPage({ port, root, tab, failed = () => {}, now = () => Date
     event.preventDefault();
     if (input.value.trim() !== "") send.click();
   });
-  root.append(el("style", {}, PAGE_CSS + CONVERSATION_CSS + PANEL_CSS + WAIT_CSS), el("div", { class: "gui" }, el("header", { class: "head" }, title, state, panelToggle, tui), error, el("div", { class: "body" }, conversation, panel), waitCard,
+  root.append(el("style", {}, PAGE_CSS + CONVERSATION_CSS + PANEL_CSS + WAIT_CSS), el("div", { class: "gui" }, el("header", { class: "head" }, title, state, panelToggle, tui), ended, error, el("div", { class: "body" }, conversation, panel), waitCard,
     el("footer", { class: "foot" }, line, chips, el("div", { class: "compose" }, input, send))));
 
   const status = (): ViewStatus => {
@@ -169,7 +202,18 @@ export function startPage({ port, root, tab, failed = () => {}, now = () => Date
   function observe(view: SessionView): void {
     const end = view.start + view.items.length;
     const from = seen === null ? end : seen.session !== view.session ? view.start : seen.end;
-    const prompts = view.items.slice(Math.max(0, from - view.start)).filter((item) => item.kind === "user").map((item) => (item as { text: string }).text);
+    const users = view.items.slice(Math.max(0, from - view.start)).filter((item): item is Extract<typeof item, { kind: "user" }> => item?.kind === "user");
+    const prompts = users.map((item) => item.text);
+    // A new prompt that no line of the GUI stands for was typed in the terminal tab; the items of the first read are history.
+    if (seen !== null && seen.session !== null) {
+      const own = queue.lines().filter((line) => line.state !== "held").map((line) => normalize(line.text));
+      for (const item of users) {
+        const at = own.indexOf(normalize(item.text));
+        if (at >= 0) own.splice(at, 1);
+        else if (item.command === null) terminal.add(item.id);
+      }
+      if (users.length > 0) save();
+    }
     seen = { session: view.session, end };
     queue.observe({ prompts, queued: view.meta?.queue ?? [] });
   }
@@ -182,7 +226,11 @@ export function startPage({ port, root, tab, failed = () => {}, now = () => Date
     const signature = JSON.stringify(meta);
     if (!panelShown || signature === panelDrawn) return;
     panelDrawn = signature;
-    drawPanel(panel, meta, panelOpen, (key, open) => { if (open) panelOpen.add(key); else panelOpen.delete(key); });
+    drawPanel(panel, meta, panelOpen, (key, open) => {
+      if (open) panelOpen.add(key);
+      else panelOpen.delete(key);
+      save();
+    });
   }
 
   // The choices of the wait, read again when the wait changes: another call, another kind or new items.
@@ -216,9 +264,15 @@ export function startPage({ port, root, tab, failed = () => {}, now = () => Date
     title.textContent = view.title ?? "에이전트 세션";
     state.textContent = programLabel(view);
     error.hidden = view.error === null;
-    error.textContent = view.error ?? "";
-    drawn.draw(view);
+    errorText.textContent = view.error ?? "";
+    const runs = agentRuns(view);
+    ended.hidden = runs;
+    endedText.textContent = !view.paired ? "터미널 탭이 닫혔다. 대화는 마지막으로 읽은 데까지 보인다." : "에이전트가 끝났다. 터미널 탭에서 다시 시작하면 이어서 따라간다.";
+    input.disabled = !view.paired;
     observe(view);
+    drawn.draw(view);
+    markTerminal();
+    restoreScroll();
     queue.tick();
     drawLine();
     drawChips();
@@ -227,12 +281,74 @@ export function startPage({ port, root, tab, failed = () => {}, now = () => Date
     publish();
   }
 
+  function markTerminal(): void {
+    for (const id of terminal) {
+      const row = conversation.querySelector<HTMLElement>(`[data-key="u:${CSS.escape(id)}"]`);
+      if (row === null || row.dataset.source === "terminal") continue;
+      row.dataset.source = "terminal";
+      row.append(el("span", { class: "source" }, "터미널에서 입력"));
+    }
+  }
+
+  // The saved state: read once at the start, written after each change.
+  let saved: SavedState | null = null;
+  let restored = false;
+  let saveTimer: ReturnType<typeof setTimeout> | null = null;
+  let disposed = false;
+  function scrollState(): SavedState["scroll"] {
+    if (conversation.scrollHeight - conversation.scrollTop - conversation.clientHeight < 24) return { end: true };
+    const top = conversation.scrollTop;
+    const row = [...conversation.querySelectorAll<HTMLElement>("[data-key]")].find((element) => element.offsetTop + element.offsetHeight > top);
+    return row === undefined ? { end: true } : { end: false, key: row.dataset.key!, offset: top - row.offsetTop };
+  }
+  function current(): SavedState {
+    return { draft: input.value, panel: panelShown, cards: [...panelOpen], scroll: scrollState(), queue: queue.lines(), terminal: [...terminal].slice(-200) };
+  }
+  function save(): void {
+    if (disposed || !restored) return;
+    if (saveTimer !== null) clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      saveTimer = null;
+      port.call("tab.state.write", current() as unknown as Record<string, unknown>).catch((reason) => failed(`tab.state.write: ${reason instanceof Error ? reason.message : String(reason)}`));
+    }, saveDelay);
+  }
+  // The scroll place of the saved state, applied once the conversation holds its row.
+  function restoreScroll(): void {
+    if (saved === null || saved.scroll.end) return;
+    const { key, offset } = saved.scroll;
+    const row = conversation.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`);
+    if (row === null) return;
+    conversation.scrollTop = row.offsetTop + offset;
+    saved = null;
+  }
+  const ready = port.call("tab.state.read", {}).then((value) => {
+    if (value === null || typeof value !== "object") return;
+    const state = value as Partial<SavedState>;
+    if (typeof state.draft === "string" && input.value === "") {
+      input.value = state.draft;
+      send.dataset.params = JSON.stringify({ text: state.draft });
+    }
+    if (typeof state.panel === "boolean") panelShown = state.panel;
+    if (Array.isArray(state.cards)) {
+      panelOpen.clear();
+      for (const key of state.cards) if (typeof key === "string") panelOpen.add(key);
+      panelDrawn = null;
+    }
+    if (Array.isArray(state.terminal)) for (const id of state.terminal) if (typeof id === "string") terminal.add(id);
+    if (Array.isArray(state.queue)) queue.restore(state.queue);
+    if (state.scroll !== undefined && state.scroll !== null && typeof state.scroll === "object") saved = { ...current(), scroll: state.scroll } as SavedState;
+    draw(follower.view());
+  }).catch((reason) => failed(`tab.state.read: ${reason instanceof Error ? reason.message : String(reason)}`)).finally(() => { restored = true; });
+  input.addEventListener("input", () => save());
+  conversation.addEventListener("scroll", () => save());
+
   const queue = createInputQueue({
     submit: (text) => port.call("agents.session.submit", { tab, text }),
     blocked: () => follower.view().program?.state === "blocked",
     changed: () => {
       drawChips();
       publish();
+      save();
     },
   });
   const follower = createFollower({ port, tab, changed: draw });
@@ -249,6 +365,10 @@ export function startPage({ port, root, tab, failed = () => {}, now = () => Date
       "agent-gui.show": (params) => showGui(port, grid, params as { tab: string }),
       "agent-gui.tui": () => selectTui(port, grid, tab),
       "agent-gui.older": () => follower.older(),
+      "agent-gui.reconnect": async () => {
+        await follower.refresh();
+        return { error: follower.view().error };
+      },
       "agent-gui.send": async ({ text }) => {
         if (typeof text !== "string") throw new Error("text must be a text");
         const lines = queue.enqueue(text);
@@ -256,6 +376,7 @@ export function startPage({ port, root, tab, failed = () => {}, now = () => Date
         if (input.value.replace(/\s+/gu, " ").trim() === text.replace(/\s+/gu, " ").trim()) {
           input.value = "";
           send.dataset.params = JSON.stringify({ text: "" });
+          save();
         }
         return lines;
       },
@@ -272,6 +393,7 @@ export function startPage({ port, root, tab, failed = () => {}, now = () => Date
         if (open !== undefined && typeof open !== "boolean") throw new Error("open must be true or false");
         panelShown = open ?? !panelShown;
         showPanel();
+        save();
         publish();
         return { open: panelShown };
       },
@@ -282,7 +404,10 @@ export function startPage({ port, root, tab, failed = () => {}, now = () => Date
       return () => listeners.delete(listener);
     },
     view: () => follower.view(),
+    ready,
     dispose() {
+      disposed = true;
+      if (saveTimer !== null) clearTimeout(saveTimer);
       if (ticker !== null) clearInterval(ticker);
       queue.dispose();
       for (const stop of stops) stop();

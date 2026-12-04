@@ -29,6 +29,8 @@ export function createMockPort({ settings = { terminalPlugin: "terminal" } as Re
   const replies = new Map<string, (params: Record<string, any>) => unknown>();
   const calls: MockPort["calls"] = [];
   let current = look;
+  // The tab state store of the surface: null before the first write.
+  let tabState: unknown = null;
   const agents: Record<string, (params: Record<string, any>) => unknown> = {
     "agents.session.read": ({ from = 0, count = 300 }) => {
       if (current?.page == null) throw new Error("the session of tab t is not read yet");
@@ -39,6 +41,11 @@ export function createMockPort({ settings = { terminalPlugin: "terminal" } as Re
       return current.meta;
     },
     "agents.session.submit": () => null,
+    "tab.state.read": () => tabState,
+    "tab.state.write": (value) => {
+      tabState = value;
+      return null;
+    },
     "core.layout.open": ({ card }) => ({ card, tab: "gui" }),
     "core.layout.select": ({ tab }) => ({ card: "card", tab }),
   };

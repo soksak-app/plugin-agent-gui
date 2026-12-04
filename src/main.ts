@@ -13,5 +13,5 @@ if (typeof tab !== "string" || tab === "") {
 const root = document.body;
 const gui = startPage({ port: page.port, root, tab, failed: page.failed });
 await page.expose.status("agent-gui.view", gui.status, gui.subscribe);
-await register(page, root, gui.commands, ["agent-gui.tui", "agent-gui.conversation", "agent-gui.row", "agent-gui.older", "agent-gui.wait", "agent-gui.wait.choice", "agent-gui.wait.terminal", "agent-gui.panel", "agent-gui.panel.toggle", "agent-gui.status-line",
+await register(page, root, gui.commands, ["agent-gui.tui", "agent-gui.ended", "agent-gui.ended.terminal", "agent-gui.reconnect", "agent-gui.conversation", "agent-gui.row", "agent-gui.older", "agent-gui.wait", "agent-gui.wait.choice", "agent-gui.wait.terminal", "agent-gui.panel", "agent-gui.panel.toggle", "agent-gui.status-line",
   "agent-gui.queue.chip", "agent-gui.queue.remove", "agent-gui.input", "agent-gui.send"]);

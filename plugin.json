@@ -20,6 +20,10 @@
       "required": [
         "tab"
       ]
+    },
+    "unload": {
+      "format": 1,
+      "maxBytes": 65536
     }
   },
   "sections": [
@@ -193,6 +197,18 @@
         "description": "The [TUI] button of the header of the GUI tab, which runs agent-gui.tui and selects the paired terminal tab."
       },
       {
+        "name": "agent-gui.ended",
+        "description": "The line under the header of the GUI tab while no agent runs in its terminal tab or the terminal tab is closed."
+      },
+      {
+        "name": "agent-gui.ended.terminal",
+        "description": "The button 터미널 탭으로 of the ended line, which selects the terminal tab with agent-gui.tui."
+      },
+      {
+        "name": "agent-gui.reconnect",
+        "description": "The button 다시 읽기 of the error line, which reads the session again with agent-gui.reconnect."
+      },
+      {
         "name": "agent-gui.conversation",
         "description": "The scrolling conversation of the GUI tab."
       },
@@ -357,6 +373,28 @@
           "required": [
             "from",
             "total"
+          ]
+        }
+      },
+      {
+        "name": "agent-gui.reconnect",
+        "description": "Reads the session of the terminal tab again from the agents plugin, as a change of the program state does. Returns {error}, the text of a refused read or null.",
+        "params": {
+          "type": "object",
+          "properties": {}
+        },
+        "result": {
+          "type": "object",
+          "properties": {
+            "error": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "error"
           ]
         }
       },

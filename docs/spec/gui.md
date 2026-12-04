@@ -49,7 +49,7 @@ A GUI tab follows the session of its terminal tab (`src/follow.ts`). It watches 
 
 The first read asks `agents.session.read {tab, from: 0, count: 1}` for the session and its total, then loads the last 200 items. A read again starts at the end of the loaded items, or at the first loaded call that was still running, so a call that ended is drawn with its result; a page of the agents plugin holds every running call. A read with another session, such as after a clear, or with a total below the loaded items starts over from the last 200 items of the new session. `agent-gui.older` loads the 200 items before the first loaded item. After the items the GUI reads `agents.session.meta {tab}`. A refused read shows its text in the error line under the header until a read succeeds.
 
-The header shows the title of the session and the program state of the terminal tab: `작업 중`, `응답 필요`, `대기`, `오류`, `실행 중인 에이전트 없음` for a tab without a program state, and `터미널 탭 없음` when the window no longer holds the tab. The status `agent-gui.view` holds `{tab, paired, session, title, program, from, total, queue, error}`.
+The header shows the title of the session and the program state of the terminal tab: `작업 중`, `응답 필요`, `대기`, `오류`, `에이전트 끝남` for a tab whose program is no agent app or that has no program state ([switch](#switch)), and `터미널 탭 없음` when the window no longer holds the tab. The status `agent-gui.view` holds `{tab, paired, session, title, program, from, total, queue, wait, panel, error}`.
 
 ## Conversation
 
@@ -109,6 +109,14 @@ For a question, a plan approval or a permission request the GUI reads `agents.se
 ## Panel
 
 The session panel (`src/panel.ts`, element `agent-gui.panel`) stands right of the conversation and shows the values of `agents.session.meta` as folding cards, in this order: 환경 (the folder, the branch of a git folder, a worktree, the model, the permission mode and the added folders), 사용량 (the context tokens, the compactions, the turns, the cost and the changed lines), MCP 서버 (the failed, the pending and the connected servers, with their count), 파일 (the written files with their operation and their count), 풀 리퀘스트, 백그라운드 작업 (each task with its state) and 요약 (the recap). A card without a value is not drawn, and a session without meta values shows `세션 정보가 아직 없다.`. The panel is shown at the start with the cards 환경 and 사용량 open. The button `패널` in the header (element `agent-gui.panel.toggle`) runs `agent-gui.panel {open}`, which shows or hides the panel, and without `open` switches it; `agent-gui.view` reports it as `panel`. The panel is drawn again only when the meta values change, and the fold of each card is kept across draws.
+
+## Switch
+
+A GUI tab keeps its view while another tab of its card is shown, so the scroll place, the draft, the panel and the folds stay as they were. For a restart of the view and for the memory saver, the surface declares `unload` `{format: 1, maxBytes: 65536}` and writes its state with `tab.state.write` 300 ms after each change: `{draft, panel, cards, scroll, queue, terminal}`, where `scroll` is `{end: true}` at the end of the conversation or `{end: false, key, offset}`, the key of the first row in view and the distance of its top above the view, `queue` holds the lines of the input queue and `terminal` the identifiers of the prompts typed in the terminal tab, the last 200. At the start the tab reads `tab.state.read` once and shows the draft, the panel, the open cards and the queue lines again (a line that was being typed is stuck, [input queue](#input-queue)), and scrolls to the saved row when the conversation holds it.
+
+A new prompt of the session that no line of the GUI stands for was typed in the terminal tab: its row shows `터미널에서 입력`. The prompts of the first read are history and are not marked.
+
+While the terminal tab runs no agent app (`claude-code`, `codex`), such as after the agent exited to the shell, the header shows `에이전트 끝남` and the line under it (element `agent-gui.ended`) says `에이전트가 끝났다. 터미널 탭에서 다시 시작하면 이어서 따라간다.`; while the window holds no such tab, it says `터미널 탭이 닫혔다. 대화는 마지막으로 읽은 데까지 보인다.` and the input is disabled. The conversation stays. The line holds the button `터미널 탭으로` (element `agent-gui.ended.terminal`). When an agent runs in the tab again, the program state changes, the GUI reads the session again and follows it, a new session from its last items. The error line of a refused read holds the button `다시 읽기` (element `agent-gui.reconnect`), which runs `agent-gui.reconnect` and reads the session again at once.
 
 ## Fixture
 
