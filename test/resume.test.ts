@@ -54,6 +54,9 @@ describe("resume", () => {
   it("shows a refused resume in the error line and keeps the pairing", async () => {
     const { port, page, root } = open();
     port.answer("agents.session.resume", () => { throw new Error("a session of kind claude cannot be resumed"); });
+    // The GUI reads the meta values of the session while its agent runs; the agents plugin reads no tab after its agent ended.
+    port.emit("core.grid", gridWith());
+    await settle();
     port.emit("core.grid", gridWith(ENDED));
     await settle();
     await expect(page.commands["agent-gui.resume"]({})).rejects.toThrow("a session of kind claude cannot be resumed");
@@ -64,6 +67,9 @@ describe("resume", () => {
   it("follows the tab of the reply at once, before core.grid shows it", async () => {
     const { port, page } = open();
     port.answer("agents.session.resume", () => ({ card: "card", tab: "t2" }));
+    // The GUI reads the meta values of the session while its agent runs; the agents plugin reads no tab after its agent ended.
+    port.emit("core.grid", gridWith());
+    await settle();
     port.emit("core.grid", gridWith(ENDED));
     await settle();
     expect(await page.commands["agent-gui.resume"]({})).toEqual({ card: "card", tab: "t2" });
@@ -79,6 +85,9 @@ describe("resume", () => {
     port.answer("agents.session.resume", () => ({ session: "owned-2" }));
     const root = document.createElement("div");
     const page = startPage({ port, root, tab: "t" });
+    // The GUI reads the meta values of the session while its agent runs; the agents plugin reads no tab after its agent ended.
+    port.emit("core.grid", gridWith());
+    await settle();
     port.emit("core.grid", gridWith(ENDED));
     await settle();
     await expect(page.commands["agent-gui.resume"]({})).rejects.toThrow("agents.session.resume answered no tab");
@@ -90,6 +99,8 @@ describe("resume", () => {
     port.answer("agents.session.resume", () => ({ card: "card", tab: "t2" }));
     const first = startPage({ port, root: document.createElement("div"), tab: "t", saveDelay: 0 });
     await first.ready;
+    port.emit("core.grid", gridWith());
+    await settle();
     port.emit("core.grid", gridWith(ENDED, [RESUMED]));
     await settle();
     await first.commands["agent-gui.resume"]({});

@@ -120,4 +120,18 @@ describe("switch", () => {
     expect(page.status().error).toBeNull();
     expect(root.querySelector<HTMLElement>(".error")!.hidden).toBe(true);
   });
+
+  it("shows no error for the read that the end of the agent refuses", async () => {
+    const port = createMockPort({ look: after("Use the Bash tool") });
+    const { page, root } = await start(port);
+    port.answer("agents.session.read", () => { throw new Error("tab t runs no agent of a known kind"); });
+    port.answer("agents.session.meta", () => { throw new Error("tab t runs no agent of a known kind"); });
+    port.emit("agents.session.list", [{ tab: "t", last: 9 }]);
+    port.emit("core.grid", gridWith({ state: "idle", pid: 2, app: "zsh" }));
+    await settle();
+    expect(page.status().error).toBeNull();
+    expect(root.querySelector<HTMLElement>(".error")!.hidden).toBe(true);
+    expect(root.querySelector<HTMLElement>('[data-expose="agent-gui.ended"]')!.hidden).toBe(false);
+    expect(page.status().total).toBe(after("Use the Bash tool").page!.items.length);
+  });
 });

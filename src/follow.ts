@@ -5,6 +5,7 @@
 // its last window of items, and agent-gui.older loads the pages before it.
 import { parseMeta, parsePage, type Item, type Meta, type Tool } from "./session";
 import { findTab, type Grid, type Port, type Program } from "./port";
+import { AGENT_APPS } from "./auto-gui";
 
 /** The items that the first read loads at most, from the end of the session. */
 export const WINDOW = 200;
@@ -94,6 +95,9 @@ export function createFollower({ port, tab: first, changed, window = WINDOW }: {
     return end;
   };
 
+  // Whether the terminal tab runs an agent app, whose session the agents plugin reads.
+  const runs = () => view.paired && typeof view.program?.app === "string" && Object.hasOwn(AGENT_APPS, view.program.app);
+
   const reset = (session: string | null, total: number) => {
     view.session = session;
     view.total = total;
@@ -138,7 +142,9 @@ export function createFollower({ port, tab: first, changed, window = WINDOW }: {
           again = true;
           continue;
         }
-        view.error = message(error);
+        // After the agent of the tab ended, the agents plugin refuses the read of the tab; the ended line says it, and the conversation
+        // stays as it was read last.
+        view.error = runs() ? message(error) : null;
       }
       changed(view);
     } while (again);
@@ -178,8 +184,9 @@ export function createFollower({ port, tab: first, changed, window = WINDOW }: {
       view.program = program;
       lastProgram = key;
       if (!moved) return;
+      if (!runs()) view.error = null;
       changed(view);
-      if (paired) void refresh();
+      if (runs()) void refresh();
     },
     rows(value) {
       const row = Array.isArray(value) ? value.find((entry) => entry?.tab === tab) ?? null : null;

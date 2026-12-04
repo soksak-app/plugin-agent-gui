@@ -57,6 +57,9 @@ describe("seen", () => {
     port.answer("agents.session.seen", () => null);
     port.answer("agents.session.resume", () => ({ card: "card", tab: "t2" }));
     const resumed = { tab: "t2", plugin: "terminal", title: "claude", active: false, params: { session: "owned-2" }, program: IDLE };
+    // The meta values that the resume takes are read while the agent of the tab runs.
+    port.emit("core.grid", gridWith(IDLE));
+    await settle();
     port.emit("core.grid", gridWith({ state: "idle", pid: 2, app: "zsh" }, [resumed]));
     port.emit("agents.session.list", row(true, "t2"));
     await settle();
