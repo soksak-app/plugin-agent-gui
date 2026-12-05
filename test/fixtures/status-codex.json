@@ -1,0 +1,228 @@
+{
+ "source": "agents test/mock/timelines/codex.jsonl",
+ "turns": [
+  {
+   "text": "Say bye in one word.",
+   "before": {
+    "row": {
+     "tab": "tab",
+     "kind": "codex",
+     "session": "01a2400b-6a5c-7243-9268-4b54f0fb6aac",
+     "file": "{mock}/home/sessions/2026/12/04/rollout-2026-12-04T16-53-39-01a2400b-6a5c-7243-9268-4b54f0fb6aac.jsonl",
+     "home": "{mock}/home",
+     "title": "\uac00\uac00\uac00\uac00",
+     "subtitle": "\uac00\uac00\uac00\uac00\uac00",
+     "state": "idle",
+     "wait": null,
+     "cwd": "{mock}/project",
+     "branch": null,
+     "prs": [],
+     "unread": false,
+     "last": "2026-12-04T07:53:46.179Z",
+     "error": null
+    },
+    "page": {
+     "tab": "tab",
+     "kind": "codex",
+     "session": "01a2400b-6a5c-7243-9268-4b54f0fb6aac",
+     "title": "\uac00\uac00\uac00\uac00",
+     "total": 3,
+     "from": 0,
+     "next": 3,
+     "items": [
+      {
+       "kind": "user",
+       "id": "01a2400b-7ca7-7782-8ba3-5920364421ff",
+       "time": "2026-12-04T07:53:44.360Z",
+       "text": "Say hello in one word.",
+       "command": null,
+       "images": 0
+      },
+      {
+       "kind": "text",
+       "id": "msg_09c3def5b3fe70a5016b12718c038487d0a375d7520727e661",
+       "time": "2026-12-04T07:53:46.153Z",
+       "text": "\uac00\uac00\uac00\uac00\uac00",
+       "durationMs": null,
+       "model": null
+      },
+      {
+       "kind": "turn",
+       "time": "2026-12-04T07:53:46.179Z",
+       "durationMs": 2223
+      }
+     ],
+     "tools": {}
+    },
+    "meta": {
+     "tab": "tab",
+     "kind": "codex",
+     "session": "01a2400b-6a5c-7243-9268-4b54f0fb6aac",
+     "home": "{mock}/home",
+     "title": "\uac00\uac00\uac00\uac00",
+     "state": "idle",
+     "cwd": "{mock}/project",
+     "branch": null,
+     "environment": null,
+     "model": "gpt-5.6-luna",
+     "permissionMode": "workspace-write",
+     "context": {
+      "tokens": 16488,
+      "window": 258400
+     },
+     "cost": null,
+     "compactions": 0,
+     "connectors": {
+      "pending": [],
+      "failed": [],
+      "connected": []
+     },
+     "files": [],
+     "prs": [],
+     "tasks": [],
+     "queue": [],
+     "turn": null,
+     "turns": 1,
+     "recap": null,
+     "status": {
+      "effort": "high",
+      "rateLimits": {
+       "plan": "xxxx",
+       "windows": [
+        {
+         "name": "primary",
+         "minutes": 43200,
+         "usedPercent": 30,
+         "resetsAt": "2026-12-21T11:01:30.000Z"
+        }
+       ]
+      }
+     },
+     "wait": null,
+     "unknown": {}
+    }
+   },
+   "blocked": [],
+   "after": {
+    "row": {
+     "tab": "tab",
+     "kind": "codex",
+     "session": "01a2400b-6a5c-7243-9268-4b54f0fb6aac",
+     "file": "{mock}/home/sessions/2026/12/04/rollout-2026-12-04T16-53-39-01a2400b-6a5c-7243-9268-4b54f0fb6aac.jsonl",
+     "home": "{mock}/home",
+     "title": "\uac00\uac00\uac00\uac00",
+     "subtitle": "\uac00\uac00",
+     "state": "idle",
+     "wait": null,
+     "cwd": "{mock}/project",
+     "branch": null,
+     "prs": [],
+     "unread": false,
+     "last": "2026-12-04T07:54:00.765Z",
+     "error": null
+    },
+    "page": {
+     "tab": "tab",
+     "kind": "codex",
+     "session": "01a2400b-6a5c-7243-9268-4b54f0fb6aac",
+     "title": "\uac00\uac00\uac00\uac00",
+     "total": 6,
+     "from": 0,
+     "next": 6,
+     "items": [
+      {
+       "kind": "user",
+       "id": "01a2400b-7ca7-7782-8ba3-5920364421ff",
+       "time": "2026-12-04T07:53:44.360Z",
+       "text": "Say hello in one word.",
+       "command": null,
+       "images": 0
+      },
+      {
+       "kind": "text",
+       "id": "msg_09c3def5b3fe70a5016b12718c038487d0a375d7520727e661",
+       "time": "2026-12-04T07:53:46.153Z",
+       "text": "\uac00\uac00\uac00\uac00\uac00",
+       "durationMs": null,
+       "model": null
+      },
+      {
+       "kind": "turn",
+       "time": "2026-12-04T07:53:46.179Z",
+       "durationMs": 2223
+      },
+      {
+       "kind": "user",
+       "id": "01a2400b-b6f2-79d1-8439-6897e1c293a7",
+       "time": "2026-12-04T07:53:59.283Z",
+       "text": "Say bye in one word.",
+       "command": null,
+       "images": 0
+      },
+      {
+       "kind": "text",
+       "id": "msg_0e45805fe699bb77016b12719a3f5c87d0b7b694a2860b8835",
+       "time": "2026-12-04T07:54:00.733Z",
+       "text": "\uac00\uac00",
+       "durationMs": null,
+       "model": null
+      },
+      {
+       "kind": "turn",
+       "time": "2026-12-04T07:54:00.765Z",
+       "durationMs": 1871
+      }
+     ],
+     "tools": {}
+    },
+    "meta": {
+     "tab": "tab",
+     "kind": "codex",
+     "session": "01a2400b-6a5c-7243-9268-4b54f0fb6aac",
+     "home": "{mock}/home",
+     "title": "\uac00\uac00\uac00\uac00",
+     "state": "idle",
+     "cwd": "{mock}/project",
+     "branch": null,
+     "environment": null,
+     "model": "gpt-5.6-luna",
+     "permissionMode": "workspace-write",
+     "context": {
+      "tokens": 16550,
+      "window": 258400
+     },
+     "cost": null,
+     "compactions": 0,
+     "connectors": {
+      "pending": [],
+      "failed": [],
+      "connected": []
+     },
+     "files": [],
+     "prs": [],
+     "tasks": [],
+     "queue": [],
+     "turn": null,
+     "turns": 2,
+     "recap": null,
+     "status": {
+      "effort": "high",
+      "rateLimits": {
+       "plan": "xxxx",
+       "windows": [
+        {
+         "name": "primary",
+         "minutes": 43200,
+         "usedPercent": 30,
+         "resetsAt": "2026-12-21T11:01:30.000Z"
+        }
+       ]
+      }
+     },
+     "wait": null,
+     "unknown": {}
+    }
+   }
+  }
+ ]
+}

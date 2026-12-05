@@ -80,6 +80,14 @@ export interface Meta {
   turns: number;
   /** What the session waits for, from the relay of the agents plugin: the kind, the tool and the message; null without the relay. */
   wait?: RelayedWait | null;
+  /** The status of the session that the agent app names apart from its records: the effort and the rate limits of the account. */
+  status?: { effort?: string | null; rateLimits?: RateLimits | null } | null;
+}
+
+/** The rate limits of the account of a session: its plan and the use of each window of time. */
+export interface RateLimits {
+  plan: string | null;
+  windows: Array<{ name: string; minutes: number | null; usedPercent: number | null; resetsAt: string | null }>;
 }
 
 /** A wait of the relay of the agents plugin: permission with the call, such as Bash: touch notes.txt, question, elicitation or a notice. */

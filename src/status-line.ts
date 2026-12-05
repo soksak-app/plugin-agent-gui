@@ -3,6 +3,7 @@
 // from core.grid and agents.session.meta.
 import { el } from "./dom";
 import type { SessionView } from "./follow";
+import type { RateLimits } from "./session";
 import { tokens } from "./verbs";
 
 // The names of the permission modes as each agent app shows them to the person, by the kind of the session: the modes of Claude Code and
@@ -34,6 +35,21 @@ export interface StatusLine {
   mode: string | null;
   modeId: string | null;
   tasks: number;
+  /** The effort of the model, as the agent app names it. */
+  effort: string | null;
+  /** The part of each window of the rate limits that is left, with the plan of the account. */
+  usage: { windows: Array<{ label: string; left: number; resets: string | null }>; plan: string | null } | null;
+}
+
+/** The name of a window of the rate limits by its length, else its name. */
+export function windowName(name: string, minutes: number | null): string {
+  switch (minutes) {
+    case 300: return "5시간";
+    case 1440: return "일간";
+    case 10080: return "주간";
+    case 43200: return "월간";
+    default: return minutes !== null && minutes % 60 === 0 && minutes < 1440 ? `${minutes / 60}시간` : name;
+  }
 }
 
 /** Seconds as `12초`, `3분 4초` or `1시간 2분`. */
@@ -64,7 +80,21 @@ export function statusLine(view: SessionView, now: number): StatusLine {
     mode: meta?.permissionMode ? modeName(meta.kind, meta.permissionMode) : null,
     modeId: meta?.permissionMode ?? null,
     tasks: (meta?.tasks ?? []).filter((task) => task.state === "running").length,
+    effort: typeof meta?.status?.effort === "string" && meta.status.effort !== "" ? meta.status.effort : null,
+    usage: usageOf(meta?.status?.rateLimits ?? null),
   };
+}
+
+/** The part of each window of the rate limits that is left; null without rate limits. */
+function usageOf(limits: RateLimits | null): StatusLine["usage"] {
+  if (limits === null || !Array.isArray(limits.windows)) return null;
+  const windows = limits.windows.filter((entry) => typeof entry?.usedPercent === "number").map((entry) => ({
+    label: windowName(entry.name, typeof entry.minutes === "number" ? entry.minutes : null),
+    left: Math.max(0, Math.round(100 - (entry.usedPercent as number))),
+    resets: typeof entry.resetsAt === "string" && Number.isFinite(Date.parse(entry.resetsAt)) ? new Date(entry.resetsAt).toLocaleString("ko-KR") : null,
+  }));
+  const plan = typeof limits.plan === "string" && limits.plan !== "" ? limits.plan : null;
+  return windows.length === 0 && plan === null ? null : { windows, plan };
 }
 
 /** The elements of the status line. */
@@ -79,5 +109,11 @@ export function drawStatusLine(line: StatusLine): Node[] {
   if (line.tasks > 0) parts.push(el("span", { class: "tasks" }, `백그라운드 ${line.tasks}`));
   if (line.mode !== null) parts.push(el("span", { class: "mode", title: line.modeId }, line.mode));
   if (line.model !== null) parts.push(el("span", { class: "model" }, line.model));
+  if (line.effort !== null) parts.push(el("span", { class: "effort", title: "추론 노력" }, `추론 ${line.effort}`));
+  if (line.usage !== null) {
+    const text = [...line.usage.windows.map((entry) => `${entry.label} ${entry.left}% 남음`), ...(line.usage.plan === null ? [] : [line.usage.plan])].join(" · ");
+    const title = line.usage.windows.filter((entry) => entry.resets !== null).map((entry) => `${entry.label} 초기화 ${entry.resets}`).join(", ");
+    parts.push(el("span", { class: "usage", title: title === "" ? null : title }, text));
+  }
   return parts;
 }

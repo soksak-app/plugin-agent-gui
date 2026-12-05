@@ -46,6 +46,8 @@ export const INTERRUPT = { claude: loadReplay("interrupt-claude.json"), codex: l
  */
 export const REFUSAL = loadReplay("refusal-claude.json");
 export const CODEX_ERROR = loadReplay("error-codex.json");
+/** The last turn of the recorded Codex session test/mock/timelines/codex.jsonl of the agents plugin, whose meta values name the effort and the rate limits. */
+export const CODEX_STATUS = loadReplay("status-codex.json");
 
 /** The look after the line that starts with the text. */
 export function after(text: string): Look {

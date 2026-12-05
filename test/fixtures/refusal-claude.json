@@ -86,10 +86,15 @@
        "linesRemoved": 0
       },
       "rateLimits": {
-       "seven_day": {
-        "used_percentage": 12,
-        "resets_at": 1796684400
-       }
+       "plan": null,
+       "windows": [
+        {
+         "name": "seven_day",
+         "minutes": 10080,
+         "usedPercent": 12,
+         "resetsAt": "2026-12-07T23:00:00.000Z"
+        }
+       ]
       },
       "workspace": {
        "cwd": "{mock}/project",
@@ -296,10 +301,15 @@
          "linesRemoved": 0
         },
         "rateLimits": {
-         "seven_day": {
-          "used_percentage": 12,
-          "resets_at": 1796684400
-         }
+         "plan": null,
+         "windows": [
+          {
+           "name": "seven_day",
+           "minutes": 10080,
+           "usedPercent": 12,
+           "resetsAt": "2026-12-07T23:00:00.000Z"
+          }
+         ]
         },
         "workspace": {
          "cwd": "{mock}/project",
@@ -519,10 +529,15 @@
        "linesRemoved": 0
       },
       "rateLimits": {
-       "seven_day": {
-        "used_percentage": 12,
-        "resets_at": 1796684400
-       }
+       "plan": null,
+       "windows": [
+        {
+         "name": "seven_day",
+         "minutes": 10080,
+         "usedPercent": 12,
+         "resetsAt": "2026-12-07T23:00:00.000Z"
+        }
+       ]
       },
       "workspace": {
        "cwd": "{mock}/project",
@@ -738,10 +753,15 @@
        "linesRemoved": 0
       },
       "rateLimits": {
-       "seven_day": {
-        "used_percentage": 12,
-        "resets_at": 1796684400
-       }
+       "plan": null,
+       "windows": [
+        {
+         "name": "seven_day",
+         "minutes": 10080,
+         "usedPercent": 12,
+         "resetsAt": "2026-12-07T23:00:00.000Z"
+        }
+       ]
       },
       "workspace": {
        "cwd": "{mock}/project",
@@ -1007,10 +1027,15 @@
          "linesRemoved": 0
         },
         "rateLimits": {
-         "seven_day": {
-          "used_percentage": 12,
-          "resets_at": 1796684400
-         }
+         "plan": null,
+         "windows": [
+          {
+           "name": "seven_day",
+           "minutes": 10080,
+           "usedPercent": 12,
+           "resetsAt": "2026-12-07T23:00:00.000Z"
+          }
+         ]
         },
         "workspace": {
          "cwd": "{mock}/project",
@@ -1048,7 +1073,7 @@
      "branch": "HEAD",
      "prs": [],
      "unread": false,
-     "last": "2026-12-05T09:07:41.134Z",
+     "last": "2026-12-05T09:23:10.918Z",
      "error": null
     },
     "page": {
@@ -1289,10 +1314,15 @@
        "linesRemoved": 0
       },
       "rateLimits": {
-       "seven_day": {
-        "used_percentage": 12,
-        "resets_at": 1796684400
-       }
+       "plan": null,
+       "windows": [
+        {
+         "name": "seven_day",
+         "minutes": 10080,
+         "usedPercent": 12,
+         "resetsAt": "2026-12-07T23:00:00.000Z"
+        }
+       ]
       },
       "workspace": {
        "cwd": "{mock}/project",
@@ -1331,7 +1361,7 @@
      "branch": "HEAD",
      "prs": [],
      "unread": false,
-     "last": "2026-12-05T09:07:41.134Z",
+     "last": "2026-12-05T09:23:10.918Z",
      "error": null
     },
     "page": {
@@ -1572,10 +1602,15 @@
        "linesRemoved": 0
       },
       "rateLimits": {
-       "seven_day": {
-        "used_percentage": 12,
-        "resets_at": 1796684400
-       }
+       "plan": null,
+       "windows": [
+        {
+         "name": "seven_day",
+         "minutes": 10080,
+         "usedPercent": 12,
+         "resetsAt": "2026-12-07T23:00:00.000Z"
+        }
+       ]
       },
       "workspace": {
        "cwd": "{mock}/project",
@@ -1612,7 +1647,7 @@
      "branch": "HEAD",
      "prs": [],
      "unread": false,
-     "last": "2026-12-05T09:07:41.134Z",
+     "last": "2026-12-05T09:23:10.918Z",
      "error": null
     },
     "page": {
@@ -1888,10 +1923,15 @@
        "linesRemoved": 0
       },
       "rateLimits": {
-       "seven_day": {
-        "used_percentage": 12,
-        "resets_at": 1796684400
-       }
+       "plan": null,
+       "windows": [
+        {
+         "name": "seven_day",
+         "minutes": 10080,
+         "usedPercent": 12,
+         "resetsAt": "2026-12-07T23:00:00.000Z"
+        }
+       ]
       },
       "workspace": {
        "cwd": "{mock}/project",
