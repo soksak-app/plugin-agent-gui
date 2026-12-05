@@ -127,6 +127,18 @@ export function statusView(line: StatusLine): StatusView {
 
 /** The milliseconds after the last change of the draft before the overlay state is written. */
 const DRAFT_DELAY = 300;
+/** The milliseconds after the last edit of the field before the draft replaces the input line of the terminal. */
+const DRAFT_SHARE = 400;
+
+// The refusals of agents.session.draft as the person reads them; another refusal is shown with this tab for the identifier of the tab.
+function draftRefusal(text: string): string {
+  if (/ shows a question; answer it before the draft$/u.test(text)) return "질문에 먼저 답해야 초안을 터미널에 넣는다.";
+  const changed = / changed: it reads (".*")$/u.exec(text);
+  if (changed !== null) return `터미널의 입력 줄이 바뀌었다: ${JSON.parse(changed[1]) as string}`;
+  if (/, not the draft$/u.test(text)) return "터미널이 초안을 받지 않았다.";
+  if (/codex works, and Ctrl\+C would stop its turn$/u.test(text)) return "codex 가 일하는 동안에는 입력 줄을 바꾸지 않는다.";
+  return forPerson(text);
+}
 
 export function startPage({ port, ui, root, tab, now = () => Date.now(), wide = () => (typeof window === "undefined" ? true : window.innerWidth >= 720) }: {
   /** The terminal tab that the GUI covers, the tab of its start values. */
@@ -152,7 +164,7 @@ export function startPage({ port, ui, root, tab, now = () => Date.now(), wide = 
   const frame = c.Frame();
   (root.ownerDocument.head ?? root).append(Styles());
   root.append(frame.root);
-  const composer: ComposerParts = c.Composer({ draft, typed: (text) => { draft = text; save(); } });
+  const composer: ComposerParts = c.Composer({ draft, typed: (text) => { draft = text; save(); shareDraft(); } });
   const footChips = { key: "", node: c.QueueChips([]) };
   const footLine = { key: "", node: c.StatusLine({ state: { text: "대기", tone: "neutral" }, parts: [] }) };
   frame.foot.append(footLine.node, footChips.node, composer.node);
@@ -346,6 +358,7 @@ export function startPage({ port, ui, root, tab, now = () => Date.now(), wide = 
     composer.send.disabled = !view.paired;
     composer.stop.hidden = stopRefused || !runs || view.program?.state !== "working";
     observe(view);
+    takeLine(view);
     // The empty state states only what the GUI knows: a question of the screen before the session, or a session that the agents plugin read
     // and that holds no item.
     const empty = view.items.length === 0 && view.start === 0 && runs && (wait !== null || (view.session !== null && view.pending !== true && view.error === null))
@@ -360,6 +373,49 @@ export function startPage({ port, ui, root, tab, now = () => Date.now(), wide = 
     publish();
   }
 
+  // The draft shared with the input line of the terminal (agents A154): seen_line is the text of the input line that the GUI read last, null
+  // while the terminal shows a question or no input line; an edit of the field replaces the input line DRAFT_SHARE after the last one.
+  let seen_line: string | null = null;
+  let shareTimer: ReturnType<typeof setTimeout> | null = null;
+  let sharing = false;
+  const flat = (text: string) => text.replace(/\s+/gu, " ").trim();
+  function shareDraft(): void {
+    if (shareTimer !== null) clearTimeout(shareTimer);
+    shareTimer = setTimeout(() => { shareTimer = null; void sendDraft(); }, DRAFT_SHARE);
+  }
+  async function sendDraft(): Promise<void> {
+    if (!agentRuns(follower.view()) || seen_line === null || flat(draft) === flat(seen_line)) return;
+    sharing = true;
+    try {
+      const reply = await port.call("agents.session.draft", { tab, text: draft, expect: { text: seen_line } });
+      seen_line = typeof reply?.text === "string" ? reply.text : draft;
+      composer.note(null);
+    } catch (reason) {
+      const text = reason instanceof Error ? reason.message : String(reason);
+      const changed = / changed: it reads (".*")$/u.exec(text);
+      if (changed !== null) seen_line = JSON.parse(changed[1]) as string;
+      composer.note(draftRefusal(text));
+    } finally {
+      sharing = false;
+    }
+  }
+  // Shows the input line of the terminal in the field while the person is not in it; a draft of several lines of the GUI, which the screen
+  // reads with spaces, stays.
+  function takeLine(view: SessionView): void {
+    const line = agentRuns(view) ? view.meta?.input : undefined;
+    if (line === undefined) return;
+    if (line === null) {
+      seen_line = null;
+      return;
+    }
+    seen_line = line.text;
+    if (composer.focused() || shareTimer !== null || sharing || !restored || flat(composer.input.value) === flat(line.text)) return;
+    composer.input.value = line.text;
+    composer.fit();
+    draft = line.text;
+    save();
+  }
+
   // Whether agent-gui.stop interrupted the turn: the agent put the interrupted prompt back into its input line, so the first line after
   // it clears that line with agents.session.clear before its submit. The clear belongs to that line (clearing): each try of the line
   // clears first, and a refused clear is a refused submit of the line, which stops it as stuck after its tries; the lines after it, also
@@ -372,9 +428,12 @@ export function startPage({ port, ui, root, tab, now = () => Date.now(), wide = 
         interrupted = false;
         clearing = line;
       }
+      // The input line holds the draft that the GUI shared, or that the person typed in the terminal: it is cleared before the submit.
+      if (seen_line !== null && seen_line !== "") clearing = line;
       if (clearing === line) {
         await port.call("agents.session.clear", { tab });
         clearing = null;
+        seen_line = "";
       }
       return port.call("agents.session.submit", { tab, text });
     },
@@ -474,6 +533,8 @@ export function startPage({ port, ui, root, tab, now = () => Date.now(), wide = 
         const lines = queue.enqueue(line);
         // A send of the text of the input empties it; a send from elsewhere keeps the draft of the person.
         if (normalize(composer.input.value) === normalize(line)) {
+          if (shareTimer !== null) clearTimeout(shareTimer);
+          shareTimer = null;
           composer.input.value = "";
           composer.fit();
           draft = "";
@@ -583,6 +644,7 @@ export function startPage({ port, ui, root, tab, now = () => Date.now(), wide = 
       disposed = true;
       if (ticker !== null) clearInterval(ticker);
       if (saveTimer !== null) clearTimeout(saveTimer);
+      if (shareTimer !== null) clearTimeout(shareTimer);
       queue.dispose();
       for (const stop of stops) stop();
       listeners.clear();

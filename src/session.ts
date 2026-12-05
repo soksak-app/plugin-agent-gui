@@ -78,6 +78,8 @@ export interface Meta {
   prs?: Array<{ url: string; number: number; repository: string }>;
   recap?: string | { text: string } | null;
   queue: string[];
+  /** The input line that the terminal of the tab draws (agents A154): its text, line breaks read as spaces; null while a question or no input line shows. */
+  input?: { text: string } | null;
   turn: { start: string; prompt: string } | null;
   turns: number;
   /** What the session waits for, from the relay of the agents plugin: the kind, the tool and the message; null without the relay. */

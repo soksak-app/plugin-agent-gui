@@ -80,6 +80,10 @@ export interface ComposerParts {
   stop: HTMLButtonElement;
   /** Sets the height of the field to its text, such as after the page set its text. */
   fit(): void;
+  /** Whether the person is in the field now. */
+  focused(): boolean;
+  /** Shows a line under the field, such as a refused draft, or none. */
+  note(text: string | null): void;
 }
 
 /** Creates the components of agent-gui over the kit of the view. */
@@ -421,7 +425,14 @@ export function createComponents(ui: Kit) {
         event.preventDefault();
         if (input.value.trim() !== "") send.click();
       });
-      return { node: el("div", { class: "g-compose" }, field, stop, send), input, send, stop, fit };
+      const line = el("div", { class: "g-compose__note", hidden: true });
+      const note = (text: string | null) => {
+        line.hidden = text === null;
+        line.replaceChildren(...(text === null ? [] : [mark(ui.Caption({ text }), "draft-note")]));
+        line.firstElementChild?.setAttribute("data-part", "draft-note");
+      };
+      return { node: el("div", { class: "g-composer" }, el("div", { class: "g-compose" }, field, stop, send), line), input, send, stop, fit, note,
+        focused: () => input.ownerDocument.activeElement === input };
     },
   };
 }

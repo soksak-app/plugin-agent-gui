@@ -73,6 +73,7 @@ body { background: var(--card); }
 .g-status { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .g-status > * { flex: none; white-space: nowrap; margin: 0; }
 .g-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.g-composer { display: flex; flex-direction: column; gap: 4px; }
 .g-compose { display: flex; gap: 8px; align-items: flex-end; }
 .g-compose > :first-child { flex: 1; min-width: 0; }
 .g-compose > .set-btn { flex: none; }

@@ -1,0 +1,750 @@
+{
+ "source": "agents 789739f test/mock/screens, waitOf(null, waitScreen(screen, kind, {width: 120}))",
+ "waits": {
+  "claude-form-start": {
+   "kind": "elicitation",
+   "tool": null,
+   "message": null,
+   "time": null,
+   "title": "MCP server “ask” requests your input",
+   "question": "Tell me about the order.",
+   "lines": [
+    "MCP server “ask” requests your input",
+    "Tell me about the order.",
+    "❯ Name*:      Type something…",
+    "The name on the order",
+    "Size:       not set",
+    "Gift wrap:  not set",
+    "Accept    Decline"
+   ],
+   "links": [],
+   "choices": [],
+   "input": {
+    "kind": "form"
+   },
+   "form": {
+    "fields": [
+     {
+      "index": 0,
+      "label": "Name",
+      "required": true,
+      "value": "",
+      "current": true,
+      "kind": "text",
+      "options": null,
+      "description": "The name on the order"
+     },
+     {
+      "index": 1,
+      "label": "Size",
+      "required": false,
+      "value": null,
+      "current": false,
+      "kind": null,
+      "options": null,
+      "description": null
+     },
+     {
+      "index": 2,
+      "label": "Gift wrap",
+      "required": false,
+      "value": null,
+      "current": false,
+      "kind": null,
+      "options": null,
+      "description": null
+     }
+    ],
+    "buttons": {
+     "current": null
+    },
+    "position": null
+   },
+   "actions": [
+    {
+     "action": "cancel",
+     "key": "esc",
+     "label": "cancel"
+    }
+   ]
+  },
+  "claude-form-large": {
+   "kind": "elicitation",
+   "tool": null,
+   "message": null,
+   "time": null,
+   "title": "MCP server “ask” requests your input",
+   "question": "Tell me about the order.",
+   "lines": [
+    "MCP server “ask” requests your input",
+    "Tell me about the order.",
+    "Name*:      ada",
+    "The name on the order",
+    "❯ Size:       ▾",
+    "◯ small",
+    "❯ ◯ large",
+    "Gift wrap:  not set",
+    "Accept    Decline"
+   ],
+   "links": [],
+   "choices": [],
+   "input": {
+    "kind": "form"
+   },
+   "form": {
+    "fields": [
+     {
+      "index": 0,
+      "label": "Name",
+      "required": true,
+      "value": "ada",
+      "current": false,
+      "kind": null,
+      "options": null,
+      "description": "The name on the order"
+     },
+     {
+      "index": 1,
+      "label": "Size",
+      "required": false,
+      "value": null,
+      "current": true,
+      "kind": "choice",
+      "options": [
+       {
+        "text": "small",
+        "current": false
+       },
+       {
+        "text": "large",
+        "current": true
+       }
+      ],
+      "description": null
+     },
+     {
+      "index": 2,
+      "label": "Gift wrap",
+      "required": false,
+      "value": null,
+      "current": false,
+      "kind": null,
+      "options": null,
+      "description": null
+     }
+    ],
+    "buttons": {
+     "current": null
+    },
+    "position": null
+   },
+   "actions": [
+    {
+     "action": "cancel",
+     "key": "esc",
+     "label": "cancel"
+    }
+   ]
+  },
+  "claude-form-gift": {
+   "kind": "elicitation",
+   "tool": null,
+   "message": null,
+   "time": null,
+   "title": "MCP server “ask” requests your input",
+   "question": "Tell me about the order.",
+   "lines": [
+    "MCP server “ask” requests your input",
+    "Tell me about the order.",
+    "Name*:      ada",
+    "The name on the order",
+    "Size:       large",
+    "❯ Gift wrap:  not set",
+    "Accept    Decline"
+   ],
+   "links": [],
+   "choices": [],
+   "input": {
+    "kind": "form"
+   },
+   "form": {
+    "fields": [
+     {
+      "index": 0,
+      "label": "Name",
+      "required": true,
+      "value": "ada",
+      "current": false,
+      "kind": null,
+      "options": null,
+      "description": "The name on the order"
+     },
+     {
+      "index": 1,
+      "label": "Size",
+      "required": false,
+      "value": "large",
+      "current": false,
+      "kind": null,
+      "options": null,
+      "description": null
+     },
+     {
+      "index": 2,
+      "label": "Gift wrap",
+      "required": false,
+      "value": null,
+      "current": true,
+      "kind": "toggle",
+      "options": null,
+      "description": null
+     }
+    ],
+    "buttons": {
+     "current": null
+    },
+    "position": null
+   },
+   "actions": [
+    {
+     "action": "cancel",
+     "key": "esc",
+     "label": "cancel"
+    }
+   ]
+  },
+  "codex-form-gift": {
+   "kind": "elicitation",
+   "tool": null,
+   "message": null,
+   "time": null,
+   "title": "Server: ask",
+   "question": "Tell me about the order.",
+   "lines": [
+    "Field 1/3 (1 required unanswered)",
+    "Server: ask",
+    "Tell me about the order.",
+    "Gift wrap",
+    "› 1. True",
+    "2. False"
+   ],
+   "links": [],
+   "choices": [
+    {
+     "index": 0,
+     "text": "1. True",
+     "current": true,
+     "amend": false
+    },
+    {
+     "index": 1,
+     "text": "2. False",
+     "current": false,
+     "amend": false
+    }
+   ],
+   "input": {
+    "kind": "form"
+   },
+   "form": {
+    "fields": [
+     {
+      "index": 0,
+      "label": "Gift wrap",
+      "required": null,
+      "value": null,
+      "current": true,
+      "kind": "choice",
+      "options": [
+       {
+        "text": "True",
+        "current": true
+       },
+       {
+        "text": "False",
+        "current": false
+       }
+      ],
+      "description": null
+     }
+    ],
+    "buttons": null,
+    "position": {
+     "field": 1,
+     "total": 3,
+     "unanswered": 1
+    }
+   },
+   "actions": [
+    {
+     "action": "choose",
+     "key": "enter",
+     "label": "submit answer"
+    },
+    {
+     "action": "key",
+     "key": "f6",
+     "label": "decline"
+    },
+    {
+     "action": "cancel",
+     "key": "esc",
+     "label": "cancel"
+    }
+   ]
+  },
+  "codex-form-name": {
+   "kind": "elicitation",
+   "tool": null,
+   "message": null,
+   "time": null,
+   "title": "Server: ask",
+   "question": "Tell me about the order.",
+   "lines": [
+    "Field 2/3 (1 required unanswered)",
+    "Server: ask",
+    "Tell me about the order.",
+    "Name",
+    "The name on the order",
+    "› Type your answer"
+   ],
+   "links": [],
+   "choices": [],
+   "input": {
+    "kind": "form"
+   },
+   "form": {
+    "fields": [
+     {
+      "index": 1,
+      "label": "Name",
+      "required": null,
+      "value": "",
+      "current": true,
+      "kind": "text",
+      "options": null,
+      "description": "The name on the order"
+     }
+    ],
+    "buttons": null,
+    "position": {
+     "field": 2,
+     "total": 3,
+     "unanswered": 1
+    }
+   },
+   "actions": [
+    {
+     "action": "choose",
+     "key": "enter",
+     "label": "submit answer"
+    },
+    {
+     "action": "key",
+     "key": "f6",
+     "label": "decline"
+    },
+    {
+     "action": "cancel",
+     "key": "esc",
+     "label": "cancel"
+    }
+   ]
+  },
+  "claude-url": {
+   "kind": "elicitation",
+   "tool": null,
+   "message": null,
+   "time": null,
+   "title": "MCP server “ask” wants to open a URL",
+   "question": "Sign in to the test service.",
+   "lines": [
+    "MCP server “ask” wants to open a URL",
+    "Sign in to the test service.",
+    "http://127.0.0.1:9/sign-in",
+    "❯ Accept    Decline"
+   ],
+   "links": [
+    "http://127.0.0.1:9/sign-in"
+   ],
+   "choices": [
+    {
+     "index": 0,
+     "text": "Accept",
+     "current": true,
+     "amend": false
+    },
+    {
+     "index": 1,
+     "text": "Decline",
+     "current": false,
+     "amend": false
+    }
+   ],
+   "input": {
+    "kind": "form"
+   },
+   "form": null,
+   "actions": [
+    {
+     "action": "cancel",
+     "key": "esc",
+     "label": "cancel"
+    }
+   ]
+  },
+  "claude-mcp-menu-signin": {
+   "kind": "mcp",
+   "tool": null,
+   "message": null,
+   "time": null,
+   "title": "MCP servers",
+   "question": null,
+   "lines": [
+    "MCP servers",
+    "4 servers",
+    "Plugin MCPs (/plugin to manage)",
+    "✔ easel              1 tool",
+    "Other MCPs",
+    "✔ claude-in-chrome   20 tools",
+    "◯ computer-use",
+    "❯ ⚠ signin             needs sign-in",
+    "Learn more: https://code.claude.com/docs/en/mcp"
+   ],
+   "links": [
+    "https://code.claude.com/docs/en/mcp"
+   ],
+   "choices": [
+    {
+     "index": 0,
+     "text": "✔ easel 1 tool",
+     "current": false,
+     "amend": false
+    },
+    {
+     "index": 1,
+     "text": "✔ claude-in-chrome 20 tools",
+     "current": false,
+     "amend": false
+    },
+    {
+     "index": 2,
+     "text": "◯ computer-use",
+     "current": false,
+     "amend": false
+    },
+    {
+     "index": 3,
+     "text": "⚠ signin needs sign-in",
+     "current": true,
+     "amend": false
+    }
+   ],
+   "input": {
+    "kind": "choice"
+   },
+   "form": null,
+   "actions": [
+    {
+     "action": "choose",
+     "key": "enter",
+     "label": "view"
+    },
+    {
+     "action": "cancel",
+     "key": "esc",
+     "label": "close"
+    }
+   ]
+  },
+  "claude-mcp-server": {
+   "kind": "mcp",
+   "tool": null,
+   "message": null,
+   "time": null,
+   "title": "signin",
+   "question": null,
+   "lines": [
+    "signin",
+    "MCP server",
+    "Status:           ⚠ needs sign-in",
+    "URL:              http://127.0.0.1:47391",
+    "Config location:  Dynamically configured",
+    "❯ Authenticate",
+    "Disable in this project",
+    "Back"
+   ],
+   "links": [
+    "http://127.0.0.1:47391"
+   ],
+   "choices": [
+    {
+     "index": 0,
+     "text": "Authenticate",
+     "current": true,
+     "amend": false
+    },
+    {
+     "index": 1,
+     "text": "Disable in this project",
+     "current": false,
+     "amend": false
+    },
+    {
+     "index": 2,
+     "text": "Back",
+     "current": false,
+     "amend": false
+    }
+   ],
+   "input": {
+    "kind": "choice"
+   },
+   "form": null,
+   "actions": [
+    {
+     "action": "choose",
+     "key": "enter",
+     "label": "select"
+    },
+    {
+     "action": "cancel",
+     "key": "esc",
+     "label": "go back"
+    }
+   ]
+  },
+  "claude-mcp-signin": {
+   "kind": "mcp",
+   "tool": null,
+   "message": null,
+   "time": null,
+   "title": "Authenticate with signin",
+   "question": "Waiting for you to sign in with your browser…",
+   "input": {
+    "kind": "text",
+    "index": null,
+    "placeholder": null,
+    "text": ""
+   },
+   "lines": [
+    "Authenticate with signin",
+    "✳ Waiting for you to sign in with your browser…",
+    "Browser didn't open? Use the URL below to sign in (c to copy)",
+    "http://127.0.0.1:47391/authorize?response_type=code&client_id=client-d78ea8bd095362f8bf22a718&code_challenge=Cc2YZVh95We",
+    "xmHRnbF-4zNFExLrhhr1NWRf0omXnzSA&code_challenge_method=S256&redirect_uri=http%3A%2F%2Flocalhost%3A59037%2Fcallback&state",
+    "=Uj9o7xoKzGknvthWZc6DhGASLhrCUHucN_OCCGADs6w&resource=http%3A%2F%2F127.0.0.1%3A47391%2Fmcp",
+    "Hold Option while selecting to use your terminal's native copy",
+    "If the redirect page shows a connection error, paste the URL from your browser's address bar",
+    ">"
+   ],
+   "links": [
+    "http://127.0.0.1:47391/authorize?response_type=code&client_id=client-d78ea8bd095362f8bf22a718&code_challenge=Cc2YZVh95WexmHRnbF-4zNFExLrhhr1NWRf0omXnzSA&code_challenge_method=S256&redirect_uri=http%3A%2F%2Flocalhost%3A59037%2Fcallback&state=Uj9o7xoKzGknvthWZc6DhGASLhrCUHucN_OCCGADs6w&resource=http%3A%2F%2F127.0.0.1%3A47391%2Fmcp"
+   ],
+   "choices": [],
+   "form": null,
+   "actions": [
+    {
+     "action": "choose",
+     "key": "enter",
+     "label": "submit"
+    },
+    {
+     "action": "cancel",
+     "key": "esc",
+     "label": "go back"
+    }
+   ]
+  },
+  "claude-mcp-signin-failed": {
+   "kind": "mcp",
+   "tool": null,
+   "message": null,
+   "time": null,
+   "title": "signin",
+   "question": null,
+   "lines": [
+    "signin",
+    "MCP server",
+    "Status:           ⚠ needs sign-in",
+    "URL:              http://127.0.0.1:47391",
+    "Config location:  Dynamically configured",
+    "✘ OAuth error: access_denied",
+    "❯ Authenticate",
+    "Disable in this project",
+    "Back"
+   ],
+   "links": [
+    "http://127.0.0.1:47391"
+   ],
+   "choices": [
+    {
+     "index": 0,
+     "text": "Authenticate",
+     "current": true,
+     "amend": false
+    },
+    {
+     "index": 1,
+     "text": "Disable in this project",
+     "current": false,
+     "amend": false
+    },
+    {
+     "index": 2,
+     "text": "Back",
+     "current": false,
+     "amend": false
+    }
+   ],
+   "input": {
+    "kind": "choice"
+   },
+   "form": null,
+   "actions": [
+    {
+     "action": "choose",
+     "key": "enter",
+     "label": "select"
+    },
+    {
+     "action": "cancel",
+     "key": "esc",
+     "label": "go back"
+    }
+   ]
+  },
+  "claude-permission": {
+   "kind": "permission",
+   "tool": null,
+   "message": null,
+   "time": null,
+   "title": "Bash command",
+   "question": "Do you want to proceed?",
+   "lines": [
+    "Bash command",
+    "Xxxxxx xxxxx xxxxx-xxxx.xxx xx xxx xxxxxxx xxxxxxxxx",
+    "touch probe-file.txt",
+    "Do you want to proceed?",
+    "❯ 1. Yes",
+    "2. Yes, and always allow access to {project-path} from",
+    "this project",
+    "3. Yes, and switch to auto mode · auto mode handles these prompts for you",
+    "4. No"
+   ],
+   "links": [],
+   "choices": [
+    {
+     "index": 0,
+     "text": "1. Yes",
+     "current": true,
+     "amend": true
+    },
+    {
+     "index": 1,
+     "text": "2. Yes, and always allow access to {project-path} from",
+     "current": false,
+     "amend": false
+    },
+    {
+     "index": 2,
+     "text": "3. Yes, and switch to auto mode · auto mode handles these prompts for you",
+     "current": false,
+     "amend": false
+    },
+    {
+     "index": 3,
+     "text": "4. No",
+     "current": false,
+     "amend": true
+    }
+   ],
+   "input": {
+    "kind": "choice"
+   },
+   "form": null,
+   "actions": [
+    {
+     "action": "cancel",
+     "key": "esc",
+     "label": "cancel"
+    },
+    {
+     "action": "amend",
+     "key": "tab",
+     "label": "amend"
+    },
+    {
+     "action": "key",
+     "key": "ctrl+x r",
+     "label": "report unwanted prompt"
+    }
+   ]
+  },
+  "claude-permission-amend": {
+   "kind": "permission",
+   "tool": null,
+   "message": null,
+   "time": null,
+   "title": "Bash command",
+   "question": "Do you want to proceed?",
+   "lines": [
+    "Bash command",
+    "Xxxxxx xxxxx xxxxx-xxxx.xxx xx xxx xxxxxxx xxxxxxxxx",
+    "touch probe-file.txt",
+    "Do you want to proceed?",
+    "❯ 1. Yes, and tell Claude what to do next",
+    "2. Yes, and always allow access to {project-path} from",
+    "this project",
+    "3. Yes, and switch to auto mode · auto mode handles these prompts for you",
+    "4. No"
+   ],
+   "links": [],
+   "choices": [
+    {
+     "index": 0,
+     "text": "1. Yes, and tell Claude what to do next",
+     "current": true,
+     "amend": true
+    },
+    {
+     "index": 1,
+     "text": "2. Yes, and always allow access to {project-path} from",
+     "current": false,
+     "amend": false
+    },
+    {
+     "index": 2,
+     "text": "3. Yes, and switch to auto mode · auto mode handles these prompts for you",
+     "current": false,
+     "amend": false
+    },
+    {
+     "index": 3,
+     "text": "4. No",
+     "current": false,
+     "amend": true
+    }
+   ],
+   "input": {
+    "kind": "text",
+    "index": 0,
+    "placeholder": "and tell Claude what to do next",
+    "text": ""
+   },
+   "form": null,
+   "actions": [
+    {
+     "action": "cancel",
+     "key": "esc",
+     "label": "cancel"
+    },
+    {
+     "action": "key",
+     "key": "ctrl+x r",
+     "label": "report unwanted prompt"
+    }
+   ]
+  }
+ }
+}
