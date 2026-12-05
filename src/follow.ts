@@ -160,6 +160,9 @@ export function createFollower({ port, tab, changed, window = WINDOW }: { port: 
         view.pending = runs() && notReadYet(text);
         view.error = runs() && !view.pending ? text : null;
         view.errorOf = "read";
+        // A session not read yet still has meta values, such as the question that the agent app asks before it writes its session, which
+        // the agents plugin reads from the screen; a refusal of them keeps the pending line.
+        if (view.pending) view.meta = await ask("agents.session.meta", {}).then(parseMeta, () => view.meta);
       }
       changed(view);
     } while (again);

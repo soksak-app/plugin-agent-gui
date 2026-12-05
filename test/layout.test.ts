@@ -23,8 +23,10 @@ describe("row layout", () => {
     const label = getComputedStyle(row.querySelector(".label")!);
     expect(label.whiteSpace).toBe("nowrap");
     expect(label.flexShrink).toBe("0");
-    // The text takes the room that is left.
-    expect(getComputedStyle(row.querySelector("pre")!).minWidth).toBe("0px");
+    // The text takes the room that is left and wraps by word.
+    const text = getComputedStyle(row.querySelector(".text")!);
+    expect(text.minWidth).toBe("0px");
+    expect(text.whiteSpace).toBe("pre-wrap");
   });
 
   it("does not style a row with the rule of the error line of the page", async () => {
@@ -35,15 +37,17 @@ describe("row layout", () => {
     expect(getComputedStyle(row).paddingLeft).not.toBe("10px");
   });
 
-  it("keeps the time of a call on one line while its verb takes the room that is left", async () => {
+  it("keeps the kind, the state and the time of a call on one line while its target takes the room that is left", async () => {
     const { root } = await shown(REFUSAL.turns[1].after, { state: "idle", pid: 1, app: "claude-code" });
     const row = [...root.querySelectorAll<HTMLElement>('[data-kind="tool"]')].find((entry) => entry.dataset.tool === "bash")!;
-    expect(row.querySelector(".meta")!.textContent).toMatch(/^\d+\.\d초$/u);
-    const meta = getComputedStyle(row.querySelector(".meta")!);
-    expect(meta.whiteSpace).toBe("nowrap");
-    expect(meta.flexShrink).toBe("0");
-    const verb = getComputedStyle(row.querySelector(".verb")!);
-    expect(verb.minWidth).toBe("0px");
-    expect(verb.flexGrow).toBe("1");
+    expect(row.querySelector(".time")!.textContent).toMatch(/^\d+\.\d초$/u);
+    for (const part of [".kind", ".state", ".time"]) {
+      const style = getComputedStyle(row.querySelector(`.line ${part}`)!);
+      expect(style.whiteSpace).toBe("nowrap");
+      expect(style.flexShrink).toBe("0");
+    }
+    const target = getComputedStyle(row.querySelector(".target")!);
+    expect(target.minWidth).toBe("0px");
+    expect(target.flexGrow).toBe("1");
   });
 });

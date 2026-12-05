@@ -1,9 +1,8 @@
-// The card of a wait (docs/spec/gui.md#wait): while the program of the terminal tab is blocked, the card names what the agent waits for and
-// shows the choices of agents.session.choices as buttons that answer with agents.session.answer, for every kind of wait. A wait without
-// choices, such as a sign-in or a form of an MCP server, gets only the button to the terminal tab.
-import { control, el } from "./dom";
+// The wait of the program of the terminal tab (docs/spec/gui.md#wait): which call waits, its kind, and what its card (WaitCard of
+// src/components.ts) shows from the call, the meta value wait that the agents plugin reads from the screen and the choices of
+// agents.session.choices. A wait without choices or a field, such as a sign-in or a form of an MCP server, gets the button to the terminal.
+import type { WaitCardView } from "./components";
 import type { SessionView } from "./follow";
-import { markdown } from "./markdown";
 import { forPerson } from "./person";
 import type { RelayedWait, Tool } from "./session";
 
@@ -22,20 +21,6 @@ export interface Wait {
   /** What the relay of the agents plugin names of the wait, or null without the relay. */
   relayed: RelayedWait | null;
 }
-
-export const WAIT_CSS = `
-.wait { margin: 0 10px 6px; padding: 8px 10px; border-radius: 8px; border: 1px solid #d68910; background: color-mix(in srgb, #d68910 8%, transparent); }
-.wait .wait-title { font-weight: 600; margin-bottom: 4px; }
-.wait .wait-body { max-height: 14em; overflow-y: auto; font-size: 12px; }
-.wait .choices { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-.wait .choices button { font: inherit; font-size: 12px; padding: 2px 10px; }
-.wait .choices button[data-current] { font-weight: 600; }
-.wait .note { font-size: 12px; opacity: .75; margin-top: 4px; }
-.wait .request { font-weight: 600; }
-.wait .description { opacity: .85; }
-.wait .subject { margin: 4px 0; padding: 4px 8px; font: 12px/1.4 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; border-top: 1px dashed color-mix(in srgb, currentColor 30%, transparent); border-bottom: 1px dashed color-mix(in srgb, currentColor 30%, transparent); }
-.wait .question { margin-top: 4px; }
-`;
 
 /**
  * The call that waits for the answer of the person: while the program of the tab is blocked, the last loaded call that is still open. The
@@ -88,47 +73,51 @@ export function requestOf(wait: Wait): { request: string; description: string | 
   return { request, description: text(input.description), subject, question };
 }
 
-const TITLES: Record<WaitKind, string> = { permission: "권한 요청", question: "질문", plan: "플랜 승인", other: "터미널에서 응답 필요" };
+const TITLES: Record<WaitKind, string> = { permission: "권한 요청", question: "질문", plan: "플랜 승인", other: "응답 필요" };
 
-function body(wait: Wait, choices: Choice[] | null): Node[] {
-  const input = wait.tool?.input ?? {};
-  if (wait.kind === "question") {
-    const questions = Array.isArray(input.questions) ? input.questions : [];
-    return questions.map((question: any) => el("div", {}, el("strong", {}, String(question?.header ?? "")), " ", String(question?.question ?? "")));
-  }
-  if (wait.kind === "plan") return typeof input.plan === "string" ? [markdown(input.plan)] : [];
-  if (wait.kind === "permission") {
-    const { request, description, subject, question } = requestOf(wait);
-    return [el("div", { class: "request" }, request), description === null ? null : el("div", { class: "description" }, description),
-      subject === null ? null : el("div", { class: "subject" }, subject), el("div", { class: "question" }, question)].filter((node): node is HTMLDivElement => node !== null);
-  }
-  if (choices !== null && choices.length > 0) return [el("div", {}, "에이전트가 화면의 선택을 기다린다.")];
-  return [el("div", {}, "에이전트가 GUI 가 답할 수 없는 입력을 기다린다. 터미널 탭에서 답한다.")];
+/** The words of the button of an action of the keys row: 취소 (Esc) or 건너뛰기 (Esc) for cancel, else the label that the screen gives. */
+function actionLabel(action: { action: string; key: string; label: string }): string {
+  if (action.action === "cancel") return /skip/iu.test(action.label) ? "건너뛰기 (Esc)" : "취소 (Esc)";
+  return action.label === "" ? action.key : action.label.includes(action.key) ? action.label : `${action.label} (${action.key})`;
 }
 
 /**
- * Draws the card of the wait: its title and body, a button for each choice and the button to the terminal tab. choices is null while
- * agents.session.choices did not answer, and refused holds the text of its refusal.
+ * What the card of the wait shows. choices are the choices of agents.session.choices, null while it did not answer; the choices that the
+ * meta values read from the screen come first. refused is the person-facing line of a refused read of the choices, answer of a refused
+ * answer.
  */
-export function drawWait(card: HTMLElement, wait: Wait | null, choices: Choice[] | null, refused: string | null, answer: string | null = null): void {
-  card.hidden = wait === null;
-  if (wait === null) {
-    card.replaceChildren();
-    return;
+export function waitView(wait: Wait, choices: Choice[] | null, refused: string | null, answer: string | null): WaitCardView {
+  const screen = wait.relayed;
+  const input = wait.tool?.input ?? {};
+  const shown = (screen?.choices?.length ?? 0) > 0 ? screen!.choices! : choices ?? [];
+  const keys = screen?.actions ?? [];
+  const actions = keys.filter((action) => action.action !== "choose" && action.action !== "amend").map((action) => ({ ...action, label: actionLabel(action) }));
+  const current = shown.find((choice) => choice.current) ?? null;
+  const field: WaitCardView["field"] = screen?.input?.kind === "text"
+    ? { action: "text", index: screen.input.index ?? null, label: "답", placeholder: screen.input.placeholder ?? "답 입력 · Enter 로 보내기", text: screen.input.text ?? "" }
+    : keys.some((action) => action.action === "amend") && current !== null
+      ? { action: "amend", index: current.index, label: "고쳐서 답하기", placeholder: "고쳐서 답하기 · 에이전트에게 다르게 할 일을 적고 Enter", text: "" }
+      : null;
+  const note = answer ?? (refused !== null ? `선택지를 읽지 못했다: ${forPerson(refused)}` : wait.kind !== "other" && choices !== null && shown.length === 0 && field === null ? "화면에 선택지가 없다." : null);
+  const answerable = shown.length > 0 || field !== null;
+  const base = { kind: wait.kind as string, choices: shown, field, actions, note, terminal: !answerable, plan: null, description: null, subject: null, request: null };
+  if (wait.kind === "permission") {
+    const { request, description, subject, question } = requestOf(wait);
+    return { ...base, title: TITLES.permission, request, description, subject, question: text(screen?.question) ?? question };
   }
-  card.dataset.kind = wait.kind;
-  const buttons = (choices ?? []).map((choice) => {
-    const button = control(el("button", { type: "button" }, choice.text), "agent-gui.answer", "agent-gui.wait.choice", { index: choice.index, text: choice.text });
-    if (choice.current) button.dataset.current = "";
-    return button;
-  });
-  const note = answer !== null ? answer : refused !== null ? `선택지를 읽지 못했다: ${forPerson(refused)}` : wait.kind !== "other" && choices !== null && choices.length === 0 ? "화면에 선택지가 없다." : null;
-  card.replaceChildren(
-    el("div", { class: "wait-title" }, wait.kind === "other" && buttons.length > 0 ? "응답 필요" : TITLES[wait.kind]),
-    el("div", { class: "wait-body" }, ...body(wait, choices)),
-    el("div", { class: "choices" }, ...buttons, control(el("button", { type: "button" }, "터미널에서 답하기"), "agent-gui.tui", "agent-gui.wait.terminal")),
-    ...(note === null ? [] : [el("div", { class: "note" }, note)]),
-  );
+  if (wait.kind === "question") {
+    const questions = (Array.isArray(input.questions) ? input.questions : []).map((entry: any) => [String(entry?.header ?? ""), String(entry?.question ?? "")].filter(Boolean).join(" · "));
+    return { ...base, title: TITLES.question, question: questions.join("\n") || text(screen?.question) };
+  }
+  if (wait.kind === "plan") return { ...base, title: TITLES.plan, plan: typeof input.plan === "string" ? input.plan : null, question: text(screen?.question) };
+  // A wait that no call names, such as a question of the agent app at its start: the title and the rows of the box of its screen.
+  const drawn = new Set([screen?.title ?? "", screen?.question ?? "", ...shown.map((choice) => choice.text)].map((line) => line.trim()));
+  const labels = keys.map((action) => action.label).filter((label) => label !== "");
+  const rows = (screen?.lines ?? []).map((line) => line.trim()).filter((line) => line !== "" && !drawn.has(line.replace(/^[›❯>]\s*/u, "")) && !labels.some((label) => line.includes(label)));
+  return {
+    ...base, title: text(screen?.title) ?? TITLES.other, question: text(screen?.question),
+    description: rows.length > 0 ? rows.join(" ") : answerable ? null : "에이전트가 GUI 가 답할 수 없는 입력을 기다린다. 터미널 탭에서 답한다.",
+  };
 }
 
 /** The line for the person of a refusal of agents.session.respond or agents.session.answer, which names no tab. */

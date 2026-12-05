@@ -12,7 +12,7 @@ async function mode(look: Look | null, app: string) {
   await settle();
   await settle();
   const line = root.querySelector<HTMLElement>('[data-expose="agent-gui.status-line"] .mode')!;
-  const panel = [...root.querySelectorAll<HTMLElement>('[data-expose="agent-gui.panel"] dt')].find((term) => term.textContent === "권한 모드")!.nextElementSibling as HTMLElement;
+  const panel = [...root.querySelectorAll<HTMLElement>('[data-expose="agent-gui.panel"] .set-row')].find((row) => row.querySelector(".set-row__name")?.textContent === "권한 모드")!.querySelector(".set-row__control")!;
   return { line: line.textContent, title: line.title, panel: panel.textContent };
 }
 

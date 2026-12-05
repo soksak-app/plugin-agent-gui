@@ -1,7 +1,7 @@
 // The status line of the GUI (docs/spec/gui.md#status-line): the program state of the terminal tab with the elapsed time of the open turn,
 // the context tokens with the meter against the context window, the model, the permission mode and the running background tasks, all
 // from core.grid and agents.session.meta.
-import { el } from "./dom";
+import { AGENT_APPS } from "./auto-gui";
 import type { SessionView } from "./follow";
 import type { RateLimits } from "./session";
 import { tokens } from "./verbs";
@@ -61,22 +61,24 @@ export function elapsed(ms: number): string {
 }
 
 export function statusLine(view: SessionView, now: number): StatusLine {
-  const program = view.paired ? view.program?.state ?? null : null;
+  const runs = view.paired && typeof view.program?.app === "string" && Object.hasOwn(AGENT_APPS, view.program.app);
+  const program = runs ? view.program?.state ?? null : null;
   const state = program === "working" ? "working" : program === "blocked" ? "blocked" : program === null ? "none" : "idle";
   const meta = view.meta;
   const start = meta?.turn?.start ? Date.parse(meta.turn.start) : NaN;
   const count = typeof meta?.context?.tokens === "number" ? meta.context.tokens : null;
-  const named = typeof meta?.context?.window === "number" && meta.context.window > 0 ? meta.context.window : null;
+  const size = meta?.status?.contextWindow?.size;
+  const named = typeof meta?.context?.window === "number" && meta.context.window > 0 ? meta.context.window : typeof size === "number" && size > 0 ? size : null;
   const window = named ?? DEFAULT_WINDOW;
   return {
     state,
-    label: { working: "작업 중", blocked: "응답 필요", idle: "대기", none: "에이전트 없음" }[state],
+    label: { working: "작업 중", blocked: "응답 필요", idle: "대기", none: view.paired ? "에이전트 끝남" : "터미널 탭 없음" }[state],
     elapsed: state === "working" && Number.isFinite(start) ? elapsed(now - start) : null,
     tokens: count,
     window,
     assumed: named === null,
     percent: count === null ? null : Math.min(100, Math.round((count / window) * 100)),
-    model: meta?.model ?? null,
+    model: meta?.model ?? meta?.status?.model?.id ?? null,
     mode: meta?.permissionMode ? modeName(meta.kind, meta.permissionMode) : null,
     modeId: meta?.permissionMode ?? null,
     tasks: (meta?.tasks ?? []).filter((task) => task.state === "running").length,
@@ -95,25 +97,4 @@ function usageOf(limits: RateLimits | null): StatusLine["usage"] {
   }));
   const plan = typeof limits.plan === "string" && limits.plan !== "" ? limits.plan : null;
   return windows.length === 0 && plan === null ? null : { windows, plan };
-}
-
-/** The elements of the status line. */
-export function drawStatusLine(line: StatusLine): Node[] {
-  const parts: Node[] = [el("span", { class: `state ${line.state}`, "data-state": line.state }, line.elapsed === null ? line.label : `${line.label} · ${line.elapsed}`)];
-  if (line.tokens !== null) {
-    const title = `${line.tokens.toLocaleString("en-US")} / ${line.window.toLocaleString("en-US")} 토큰${line.assumed ? " (창 크기를 알리지 않아 200k 기준)" : ""}`;
-    parts.push(el("span", { class: "context", title, "data-percent": String(line.percent) },
-      el("span", { class: "meter" }, el("span", { class: "fill", style: `width: ${line.percent}%` })),
-      ` ${tokens(line.tokens)} · ${line.percent}%`));
-  }
-  if (line.tasks > 0) parts.push(el("span", { class: "tasks" }, `백그라운드 ${line.tasks}`));
-  if (line.mode !== null) parts.push(el("span", { class: "mode", title: line.modeId }, line.mode));
-  if (line.model !== null) parts.push(el("span", { class: "model" }, line.model));
-  if (line.effort !== null) parts.push(el("span", { class: "effort", title: "추론 노력" }, `추론 ${line.effort}`));
-  if (line.usage !== null) {
-    const text = [...line.usage.windows.map((entry) => `${entry.label} ${entry.left}% 남음`), ...(line.usage.plan === null ? [] : [line.usage.plan])].join(" · ");
-    const title = line.usage.windows.filter((entry) => entry.resets !== null).map((entry) => `${entry.label} 초기화 ${entry.resets}`).join(", ");
-    parts.push(el("span", { class: "usage", title: title === "" ? null : title }, text));
-  }
-  return parts;
 }

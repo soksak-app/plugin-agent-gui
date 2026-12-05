@@ -4,7 +4,7 @@
 // end of the agent and its new start in the same tab, as the recording exits claude and starts it again with --continue, and a read again.
 import { describe, expect, it } from "vitest";
 import { gridWith, settle, type MockPort } from "./mock-port";
-import { open } from "./open-page";
+import { open, hiddenOf } from "./open-page";
 import { after, REPLAY } from "./replay";
 import type { Grid, GridTab } from "../src/port";
 
@@ -76,14 +76,13 @@ describe("tab overlay", () => {
   it("follows the agent that exits and starts again in its tab, as the recording continues the session, and opens no tab", async () => {
     const restart = REPLAY.turns.find((turn) => turn.text.startsWith("Say bye"))!;
     const { port, page, root } = await start("Say hello");
-    const ended = root.querySelector<HTMLElement>('[data-expose="agent-gui.ended"]')!;
-    expect(ended.hidden).toBe(true);
+    const ended = () => root.querySelector<HTMLElement>('[data-expose="agent-gui.ended"]');
+    expect(ended()).toBeNull();
     // claude exits to the shell of the tab: core keeps the open overlay over the tab, and the agents plugin no longer reads the tab.
     port.answer("agents.session.read", () => { throw new Error("tab t runs no agent of a known kind"); });
     port.emit("core.grid", withOverlay(true, { state: "idle", pid: 7, app: null }));
     await settle();
-    expect(ended.hidden).toBe(false);
-    expect(ended.textContent).toMatch(/^에이전트가 끝났다/u);
+    expect(ended()!.querySelector(".g-text")!.textContent).toMatch(/^에이전트가 끝났다/u);
     expect(root.querySelector(".head .state")?.textContent).toBe("에이전트 끝남");
     expect(page.status().error).toBeNull();
 
@@ -95,7 +94,7 @@ describe("tab overlay", () => {
     port.show(restart.before);
     port.emit("core.grid", withOverlay(true, { state: "idle", pid: 8, app: "claude-code" }));
     await settle();
-    expect(ended.hidden).toBe(true);
+    expect(ended()).toBeNull();
     expect(page.status()).toMatchObject({ tab: "t", session: restart.before!.page!.session, total: restart.before!.page!.items.length });
     expect(root.querySelectorAll('[data-source="terminal"]')).toHaveLength(0);
 
@@ -116,7 +115,7 @@ describe("tab overlay", () => {
     const { page, root, port } = await start();
     port.emit("core.grid", { cards: [{ id: "card", tabs: [] }] });
     await settle();
-    expect(root.querySelector<HTMLElement>('[data-expose="agent-gui.ended"]')!.textContent).toMatch(/^창에 터미널 탭이 없다/u);
+    expect(root.querySelector<HTMLElement>('[data-expose="agent-gui.ended"] .g-text')!.textContent).toMatch(/^창에 터미널 탭이 없다/u);
     expect(root.querySelector<HTMLTextAreaElement>('[data-expose="agent-gui.input"]')!.disabled).toBe(true);
     expect(page.status().paired).toBe(false);
   });
@@ -134,7 +133,7 @@ describe("tab overlay", () => {
     root.querySelector<HTMLButtonElement>('[data-expose="agent-gui.reconnect"]')!.click();
     await settle();
     expect(page.status().error).toBeNull();
-    expect(root.querySelector<HTMLElement>(".read-error")!.hidden).toBe(true);
+    expect(hiddenOf(root, ".read-error")).toBe(true);
   });
 
   it("shows no error for the read that the end of the agent refuses", async () => {
@@ -145,8 +144,8 @@ describe("tab overlay", () => {
     port.emit("core.grid", gridWith({ state: "idle", pid: 2, app: "zsh" }));
     await settle();
     expect(page.status().error).toBeNull();
-    expect(root.querySelector<HTMLElement>(".read-error")!.hidden).toBe(true);
-    expect(root.querySelector<HTMLElement>('[data-expose="agent-gui.ended"]')!.hidden).toBe(false);
+    expect(hiddenOf(root, ".read-error")).toBe(true);
+    expect(hiddenOf(root, '[data-expose="agent-gui.ended"]')).toBe(false);
     expect(page.status().total).toBe(after("Use the Bash tool").page!.items.length);
   });
 });

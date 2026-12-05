@@ -1,7 +1,7 @@
-// The markdown of an answer and of a plan (docs/spec/gui.md#conversation), drawn as elements: fenced code, headings, lists, quotes, tables,
+// The component Markdown of agent-gui: the markdown of an answer and of a plan (docs/spec/gui.md#conversation), drawn as elements: fenced code, headings, lists, quotes, tables,
 // rules and paragraphs, with inline code, strong, emphasis and links. Every text goes in as a text node, so no text becomes markup, and
 // a link shows its address as its title without navigating.
-import { el } from "./dom";
+import { el } from "./components-base";
 
 const INLINE = /(`+)([^`]|[^`][\s\S]*?[^`])\1(?!`)|\*\*([^*]+)\*\*|__([^_]+)__|\*([^*\s][^*]*)\*|\[([^\]]+)\]\(([^)\s]+)\)/gu;
 
@@ -25,8 +25,8 @@ const cells = (line: string) => line.trim().replace(/^\||\|$/gu, "").split("|").
 const LIST = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/u;
 
 /** The block elements of a markdown text. */
-export function markdown(text: string): HTMLElement {
-  const root = el("div", { class: "md" });
+export function Markdown(text: string): HTMLElement {
+  const root = el("div", { class: "md g-answer" });
   const lines = text.replace(/\r\n?/gu, "\n").split("\n");
   let index = 0;
   while (index < lines.length) {
@@ -51,7 +51,7 @@ export function markdown(text: string): HTMLElement {
     if (line.trimStart().startsWith(">")) {
       const body: string[] = [];
       while (index < lines.length && lines[index].trimStart().startsWith(">")) body.push(lines[index++].trimStart().replace(/^>\s?/u, ""));
-      root.append(el("blockquote", {}, markdown(body.join("\n"))));
+      root.append(el("blockquote", {}, Markdown(body.join("\n"))));
       continue;
     }
     if (line.includes("|") && index + 1 < lines.length && /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/u.test(lines[index + 1])) {

@@ -3,7 +3,7 @@
 // writes its session, and a read that the agents plugin refuses: the GUI states them for the person and names no tab identifier.
 import { describe, expect, it } from "vitest";
 import { gridWith, settle } from "./mock-port";
-import { openLook } from "./open-page";
+import { openLook, hiddenOf } from "./open-page";
 import { CODEX_ERROR } from "./replay";
 
 const CODEX_BLOCKED = { state: "blocked", pid: 1, app: "codex" };
@@ -18,10 +18,9 @@ describe("session not read yet", () => {
     await settle();
     await settle();
     expect(page.status().error).toBeNull();
-    expect(root.querySelector<HTMLElement>(".read-error")!.hidden).toBe(true);
-    const pending = root.querySelector<HTMLElement>(".pending")!;
-    expect(pending.hidden).toBe(false);
-    expect(pending.textContent).toBe("에이전트가 아직 세션을 기록하지 않았다. 기록이 생기면 대화를 보인다.");
+    expect(hiddenOf(root, ".read-error")).toBe(true);
+    expect(hiddenOf(root, ".pending")).toBe(false);
+    expect(root.querySelector(".pending .text")!.textContent).toBe("에이전트가 아직 세션을 기록하지 않았다. 기록이 생기면 대화를 보인다.");
     expect(root.textContent).not.toMatch(/tab t\b|not read yet/u);
     // The agents plugin locates the session: its row names it, and the GUI reads it.
     const look = CODEX_ERROR.turns[0].after!;
@@ -30,7 +29,7 @@ describe("session not read yet", () => {
     port.emit("agents.session.list", [look.row]);
     await settle();
     await settle();
-    expect(pending.hidden).toBe(true);
+    expect(hiddenOf(root, ".pending")).toBe(true);
     expect(page.status()).toMatchObject({ session: look.page!.session, error: null });
     expect(root.querySelectorAll('[data-expose="agent-gui.row"]').length).toBe(look.page!.items.length);
   });
@@ -46,7 +45,7 @@ describe("session not read yet", () => {
     await settle();
     await settle();
     const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-expose="agent-gui.wait.choice"]')];
-    expect(buttons.map((button) => button.textContent)).toEqual(["No, exit", "Yes, I trust this folder"]);
+    expect(buttons.map((button) => (button as HTMLElement).title)).toEqual(["No, exit", "Yes, I trust this folder"]);
     expect(root.querySelector<HTMLElement>('[data-expose="agent-gui.wait"] .wait-title')!.textContent).toBe("응답 필요");
     buttons[1].click();
     await settle();
@@ -59,7 +58,7 @@ describe("session not read yet", () => {
     port.emit("core.grid", gridWith({ state: "working", pid: 1, app: "claude-code" }));
     await settle();
     expect(page.status().error).toBeNull();
-    expect(root.querySelector<HTMLElement>(".pending")!.hidden).toBe(false);
+    expect(hiddenOf(root, ".pending")).toBe(false);
   });
 
   it("names no tab identifier in the error line of another refusal", async () => {

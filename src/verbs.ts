@@ -26,10 +26,15 @@ export function objectOf(tool: Tool): string | null {
     case "search": return short(input.pattern ?? input.query);
     case "web": return short(input.url ?? input.query);
     case "agent": return short(input.description);
-    case "mcp": return mcpName(tool.name)?.tool ?? null;
+    case "mcp": {
+      const name = mcpName(tool.name);
+      return name === null ? null : `${name.server} · ${name.tool}`;
+    }
     case "skill": return short(input.skill ?? input.name);
     case "message": return short(tool.message?.to ?? input.to);
-    case "todo": return short(input.subject);
+    case "todo": return Array.isArray(input.todos) ? `할 일 ${input.todos.length}개` : short(input.subject);
+    case "plan": return "플랜";
+    case "question": return Array.isArray(input.questions) ? `질문 ${input.questions.length}개` : null;
     default: return null;
   }
 }
@@ -40,7 +45,7 @@ const RUNNING: Record<string, string> = {
   skill: "스킬 사용 중", other: "도구 사용 중",
 };
 const DONE: Record<string, string> = {
-  bash: "명령 실행함", read: "읽음", edit: "편집함", search: "검색함", web: "웹 확인함", mcp: "도구 사용함",
+  bash: "명령 실행함", read: "읽음", edit: "편집함", search: "검색함", web: "웹 확인함", mcp: "MCP 호출함",
   agent: "서브에이전트 실행함", todo: "할 일 정리함", plan: "계획 제안함", question: "질문함", message: "메시지 보냄",
   skill: "스킬 사용함", other: "도구 사용함",
 };
@@ -56,6 +61,26 @@ const ENDED: Record<string, string> = { failed: "실패", stopped: "중단됨", 
 
 /** Whether the call still runs. */
 export const open = (tool: Tool): boolean => tool.state === "running" || tool.state === "waiting";
+
+// The text that Claude Code gives the model for a call that the person refused at its permission question, and the words that the person
+// added to the refusal. Such a call did not run, whatever state the reader gave it.
+export const REFUSED = /^\s*(<tool_use_error>)?The user doesn't want to (proceed with this tool use|take this action)/u;
+export const REASON = /the user said:\s*([\s\S]*?)(<\/tool_use_error>)?\s*$/u;
+
+/** The state of a call as the person saw it: a call whose result is the refusal of the person is denied. */
+export function stateOf(tool: Tool): Tool["state"] {
+  const text = typeof tool.result?.text === "string" ? tool.result.text : "";
+  return (tool.state === "failed" || tool.state === "denied") && REFUSED.test(text) ? "denied" : tool.state;
+}
+
+/** The verb of a call without its object: the verb of its kind and state, such as 명령 실행 중, 읽음 · 실패 or 실행 안 함 · 거절됨. */
+export function verbAlone(tool: Tool): string {
+  const state = stateOf(tool);
+  if (state === "waiting") return WAITING[tool.kind] ?? "허락 대기 중";
+  if (open(tool)) return RUNNING[tool.kind] ?? RUNNING.other;
+  if (state === "denied") return `실행 안 함 · ${ENDED.denied}`;
+  return ENDED[state] !== undefined ? `${DONE[tool.kind] ?? DONE.other} · ${ENDED[state]}` : DONE[tool.kind] ?? DONE.other;
+}
 
 /** The line of a call: its object, then the verb of its state. */
 export function verbOf(tool: Tool): string {
@@ -86,3 +111,19 @@ export function tokens(count: number | null | undefined): string | null {
   if (count < 1000000) return `${(count / 1000).toFixed(1)}k`;
   return `${(count / 1000000).toFixed(1)}M`;
 }
+
+// The name of the kind of a call, which the Badge of its line shows.
+const KINDS: Record<string, string> = {
+  bash: "셸 명령", read: "읽기", edit: "편집", search: "검색", web: "웹", mcp: "MCP", agent: "서브에이전트", todo: "할 일", plan: "플랜",
+  question: "질문", message: "메시지", skill: "스킬",
+};
+/** The name of the kind of a call; a tool of no known kind is named by its name. */
+export const kindName = (tool: Tool): string => KINDS[tool.kind] ?? tool.name;
+
+// The badge of the state of a call: its words and its tone.
+const STATES: Record<Tool["state"], { text: string; tone: "ok" | "warn" | "err" | "acc" | "neutral" }> = {
+  running: { text: "실행 중", tone: "acc" }, waiting: { text: "응답 대기", tone: "warn" }, done: { text: "완료", tone: "ok" },
+  failed: { text: "실패", tone: "err" }, denied: { text: "거절됨", tone: "neutral" }, stopped: { text: "중단됨", tone: "warn" },
+};
+/** The badge of the state of a call as the person saw it (stateOf). */
+export const stateMark = (tool: Tool) => STATES[stateOf(tool)] ?? { text: stateOf(tool), tone: "neutral" as const };

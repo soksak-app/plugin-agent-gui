@@ -48,7 +48,42 @@ declare module "@soksak/plugin-api" {
     report(text: string): Promise<unknown>;
   }, load: () => unknown): ExposeApi;
   export function createBinder(run: (name: string, params: Record<string, unknown>, element: Element) => unknown, options: { check(name: string): void }): {
+    bind(element: Element, name: string, params: unknown, options?: unknown): Element;
     delegate(root: Element): Element;
     audit(root: Element): Array<{ role: string | null; expose: string | null; command: string | null; text: string }>;
   };
+}
+
+// The view component kit of core (core docs/spec/plugins.md#view-component-kit): the components that core draws in its settings tab, which
+// the import map serves to a view. Only the components and the props that the page uses are declared.
+declare module "@soksak/plugin-api/ui" {
+  type Nodes = Node[];
+  interface Bound { command: string; params?: Record<string, unknown>; expose: string }
+  export type Tone = "ok" | "warn" | "err" | "acc" | "neutral";
+  export interface Kit {
+    Surface(props: { children: Nodes }): HTMLElement;
+    Section(props: {
+      label?: string | null; description?: string | null; rows?: Nodes | null; card?: Node | null; content?: Node | null; before?: Nodes; after?: Nodes;
+      fold?: ({ folded: boolean; end?: Nodes; summary?: Node | null } & Bound) | null;
+    }): HTMLElement;
+    setFolded(section: HTMLElement, folded: boolean): void;
+    Row(props: { label?: string; description?: string | Node | null; control?: Node | null; extras?: Nodes; badges?: Nodes; wide?: boolean; indent?: boolean }): HTMLElement;
+    Caption(props: { text: string; help?: boolean }): HTMLElement;
+    Value(props: { text: string; mono?: boolean }): HTMLElement;
+    Path(props: { text: string }): HTMLElement;
+    Button(props: { label: string; variant?: "primary" | "secondary" | "ghost" | "danger"; size?: "md" | "sm"; icon?: string | null; iconOnly?: boolean; disabled?: boolean; title?: string | null } & Bound): HTMLButtonElement;
+    IconButton(props: { icon: string; label: string; disabled?: boolean } & Bound): HTMLButtonElement;
+    Text(props: { now?: string; label: string; multiline?: boolean; rows?: number; placeholder?: string | null; maxLength?: number | null; mono?: boolean; disabled?: boolean; validate?: ((text: string) => string | null) | null; valueName?: string } & Bound): HTMLElement;
+    Badge(props: { text: string; tone?: Tone; icon?: string | null; title?: string | null }): HTMLElement;
+    Chip(props: { text: string; missing?: string | null; remove?: ({ label: string } & Bound) | null }): HTMLElement;
+    Toast(props: { text: string; actions?: Nodes }): HTMLElement;
+    Icon(name: string): HTMLElement;
+    DesignIcon(name: string): HTMLElement;
+  }
+  export function createUi(options: {
+    root: Document | ShadowRoot;
+    binder: { bind(element: Element, command: string, params: unknown, options?: unknown): unknown };
+    report: (error: unknown) => void;
+  }): Kit;
+  export const UI_STYLE: string;
 }

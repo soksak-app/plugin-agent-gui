@@ -2,9 +2,10 @@
 // The conversation of a GUI tab (docs/spec/gui.md#conversation), drawn from the answers of the agents exposure for the recorded session and,
 // for the item kinds that the recording does not hold, from items in the form of the session model of the agents plugin.
 import { describe, expect, it } from "vitest";
-import { createConversation, OUTPUT_LINES } from "../src/conversation";
+import { OUTPUT_LINES } from "../src/conversation";
 import type { SessionView } from "../src/follow";
-import { markdown } from "../src/markdown";
+import { Markdown as markdown } from "../src/components-markdown";
+import { drawView } from "./draw";
 import { buildRows } from "../src/rows";
 import type { Item, Tool } from "../src/session";
 import { REPLAY, after, toolNamed } from "./replay";
@@ -15,12 +16,9 @@ const viewOf = (items: Item[], tools: Record<string, Tool>, start = 0): SessionV
   tab: "t", paired: true, program: null, kind: "claude", session: "s", title: null, total: start + items.length, start, items, tools, meta: null, error: null,
 });
 
-function draw(view: SessionView) {
-  const container = document.createElement("main");
-  const conversation = createConversation(container);
-  conversation.draw(view);
-  return { container, conversation, rows: [...container.querySelectorAll<HTMLElement>('[data-expose="agent-gui.row"]')] };
-}
+const draw = (view: SessionView) => drawView(view);
+// The kind, the target and the state of the line of a call.
+const lineOf = (row: Element) => [".kind", ".target", ".state"].map((part) => row.querySelector(`.line ${part}`)?.textContent);
 
 const lookView = (text: string) => {
   const page = after(text).page!;
@@ -39,7 +37,7 @@ describe("conversation of the recorded session", () => {
       if (page == null) continue;
       const { rows } = draw(viewOf(page.items, page.tools));
       expect(rows).toHaveLength(buildRows(page.items, page.tools).length);
-      for (const row of rows) expect(row.dataset.kind).toMatch(/^(user|text|thinking|tool|group|turn|system|task|error|message)$/u);
+      for (const row of rows) expect(row.dataset.kind).toMatch(/^(user|text|thinking|tool|group|turn|system|task|error|message|notices|interrupt|warning)$/u);
     }
   });
 
@@ -47,52 +45,52 @@ describe("conversation of the recorded session", () => {
     const { container } = draw(lookView("Use the Bash tool"));
     expect(container.querySelector(".row.user .prompt")?.textContent).toMatch(/^Use the Bash tool to run `ls -la`/u);
     const bash = container.querySelector('.row[data-tool="bash"]')!;
-    expect(bash.querySelector(".verb")?.textContent).toBe("List files in the working directory 명령 실행함");
+    expect(lineOf(bash)).toEqual(["셸 명령", "List files in the working directory", "완료"]);
     expect(bash.querySelector(".command")?.textContent).toBe("$ ls -la");
     const edit = container.querySelector(`.row[data-id="${toolNamed("Edit").id}"]`)!;
-    expect(edit.querySelector(".verb")?.textContent).toBe("notes.txt 편집함");
-    expect(edit.querySelector(".meta")?.textContent).toMatch(/^\+1 −1 · \d+\.\d초$/u);
-    expect([...edit.querySelectorAll("table.diff tr")].map((row) => row.className)).toEqual(["del", "note", "add", "note"]);
-    expect(container.querySelector('.row[data-tool="read"] .meta')?.textContent).toMatch(/^1줄/u);
+    expect(lineOf(edit)).toEqual(["편집", toolNamed("Edit").input!.file_path, "완료"]);
+    expect(edit.querySelector(".result")?.textContent).toBe("+1 −1");
+    expect(edit.querySelector(".time")?.textContent).toMatch(/^\d+\.\d초$/u);
+    expect([...edit.querySelectorAll("[data-line]")].map((row) => (row as HTMLElement).dataset.line)).toEqual(["del", "note", "add", "note"]);
+    expect(container.querySelector('.row[data-tool="read"] .result')?.textContent).toMatch(/^1줄/u);
     expect(container.querySelector(".row.turn")?.textContent).toBe("턴 완료 · 11.2초");
   });
 
   it("folds a thinking block with its time", () => {
     const { container } = draw(lookView("Use the Bash tool"));
-    const thinking = container.querySelector(".row.thinking details")!;
-    expect(thinking.hasAttribute("open")).toBe(false);
-    expect(thinking.querySelector("summary")?.textContent).toBe("생각 · 1.0초");
+    const thinking = container.querySelector<HTMLElement>(".row.thinking [data-fold]")!;
+    expect(thinking.dataset.folded).toBe("true");
+    expect(thinking.querySelector(".set-fold__title")?.textContent).toBe("생각 · 1.0초");
   });
 
   it("draws the background subagent, the background shell call and the notices of their ends", () => {
     const { container } = draw(lookView("Run `sleep 8"));
     const agent = container.querySelector('.row[data-tool="agent"]')!;
-    expect(agent.querySelector(".verb")?.textContent).toBe("List files in working directory 서브에이전트 실행함");
+    expect(lineOf(agent)).toEqual(["서브에이전트", "List files in working directory", "완료"]);
     expect(agent.querySelector(".facts")?.textContent).toMatch(/^Explore · 백그라운드/u);
     const background = [...container.querySelectorAll('.row[data-tool="bash"]')].find((row) => row.querySelector(".command")?.textContent === "$ sleep 8; echo done")!;
-    expect(background.querySelector(".meta")?.textContent).toMatch(/^백그라운드/u);
+    expect(background.querySelector(".result")?.textContent).toMatch(/^백그라운드/u);
     expect([...container.querySelectorAll(".row.task .label")].map((label) => label.textContent)).toEqual(["백그라운드 작업 완료", "백그라운드 작업 완료"]);
   });
 
   it("draws the question with its options and the answer", () => {
     const { container } = draw(lookView("Use the AskUserQuestion"));
     const question = container.querySelector('.row[data-tool="question"]')!;
-    expect(question.querySelectorAll(".options li")).toHaveLength(2);
-    expect(question.querySelector(".answer")?.textContent).toMatch(/^Your questions have been answered/u);
+    expect(question.querySelectorAll(".option")).toHaveLength(2);
+    expect(question.querySelector(".answer .text")?.textContent).toMatch(/^Your questions have been answered/u);
   });
 
   it("draws a slash command as a chip, the compaction with its tokens, and a command output without terminal control sequences", () => {
     const { container } = draw(lookView("Say ok."));
     expect([...container.querySelectorAll('.row.user[data-command-kind="slash"] .chip')].map((chip) => chip.textContent)).toContain("/compact");
-    expect(container.querySelector('.row[data-subtype="compact"]')?.textContent).toBe("대화를 압축함 · 54.3k → 19.6k 토큰");
+    const compact = container.querySelector('.row[data-subtype="compact"]')!;
+    expect([compact.querySelector(".label")?.textContent, compact.querySelector(".text")?.textContent]).toEqual(["대화를 압축함", "54.3k → 19.6k 토큰"]);
     for (const output of container.querySelectorAll('.row[data-subtype="command-output"]')) expect(output.textContent).not.toMatch(/\u001b/u);
   });
 
   it("builds only the rows that changed at a redraw", () => {
     const first = lookView("Use the Bash tool");
-    const container = document.createElement("main");
-    const conversation = createConversation(container);
-    conversation.draw(first);
+    const { conversation } = drawView(first);
     conversation.draw(first);
     expect(conversation.built()).toBe(0);
     const next = lookView("Run `sleep 8");
@@ -111,7 +109,7 @@ describe("conversation of the other item kinds", () => {
     const { container } = draw(viewOf(items, tools));
     const group = container.querySelector(".row.group")!;
     expect(group.getAttribute("data-count")).toBe("3");
-    expect(group.querySelector("summary")?.textContent).toBe("파일 2개 읽음 · 검색 1회");
+    expect(group.querySelector(".set-fold__title")?.textContent).toBe("파일 2개 읽음 · 검색 1회");
     expect(container.querySelectorAll(".row")).toHaveLength(1);
   });
 
@@ -120,10 +118,10 @@ describe("conversation of the other item kinds", () => {
     const failed = call("edit", "Edit", { file_path: "/p/a.ts", old_string: "a", new_string: "b" }, { text: "String to replace not found" }, { state: "failed" });
     const { container } = draw(viewOf(...Object.values(toolItems(running, failed)) as [Item[], Record<string, Tool>]));
     const [first, second] = container.querySelectorAll(".row.tool");
-    expect(first.querySelector(".verb")?.textContent).toBe("Build 명령 실행 중");
-    expect(first.querySelector(".meta")).toBeNull();
-    expect(second.querySelector(".verb")?.textContent).toBe("a.ts 편집함 · 실패");
-    expect(second.querySelector(".output.error")?.textContent).toBe("String to replace not found");
+    expect(lineOf(first)).toEqual(["셸 명령", "Build", "실행 중"]);
+    expect(first.querySelector(".result")).toBeNull();
+    expect(lineOf(second)).toEqual(["편집", "/p/a.ts", "실패"]);
+    expect(second.querySelector(".error")?.textContent).toBe("String to replace not found");
   });
 
   it("shows the progress of a running subagent from its calls, which are not rows of their own", () => {
@@ -156,12 +154,11 @@ describe("conversation of the other item kinds", () => {
     const web = call("web", "WebFetch", { url: "https://example.org/x" }, { text: "page" });
     const skill = call("skill", "Skill", { skill: "review" });
     const { container } = draw(viewOf(...Object.values(toolItems(todo, plan, mcp, web, skill)) as [Item[], Record<string, Tool>]));
-    expect([...container.querySelectorAll(".todos li")].map((entry) => entry.textContent)).toEqual(["☑ one", "◐ two"]);
+    expect([...container.querySelectorAll(".todos .todo")].map((entry) => [entry.querySelector(".label")?.textContent, entry.querySelector(".text")?.textContent])).toEqual([["완료", "one"], ["진행 중", "two"]]);
     expect(container.querySelector(".plan h3")?.textContent).toBe("Plan");
-    expect(container.querySelector(".mcp .server")?.textContent).toBe("files · list");
-    expect(container.querySelector('.row[data-tool="mcp"] .verb')?.textContent).toBe("list 도구 사용함");
-    expect(container.querySelector('.row[data-tool="web"] .verb')?.textContent).toBe("https://example.org/x 웹 확인함");
-    expect(container.querySelector('.row[data-tool="skill"] .verb')?.textContent).toBe("review 스킬 사용함");
+    expect(lineOf(container.querySelector('.row[data-tool="mcp"]')!)).toEqual(["MCP", "files · list", "완료"]);
+    expect(lineOf(container.querySelector('.row[data-tool="web"]')!)).toEqual(["웹", "https://example.org/x", "완료"]);
+    expect(lineOf(container.querySelector('.row[data-tool="skill"]')!)).toEqual(["스킬", "review", "완료"]);
   });
 
   it("draws the system rows: errors, hook errors, goals, plan mode, requests and deliveries", () => {
@@ -170,8 +167,8 @@ describe("conversation of the other item kinds", () => {
       system("error", "overloaded", { status: 529 }), system("hook-error", "exit 1", { hook: "PreToolUse" }), system("goal", "tests pass", { met: true }),
       system("plan-mode", null), system("request", "open the file"), system("delivery", "", { to: "peer", delivered: false }),
     ], {}));
-    expect([...container.querySelectorAll(".row")].map((row) => row.textContent)).toEqual([
-      "오류overloaded", "훅 오류 (PreToolUse)exit 1", "목표: tests pass · 달성", "계획 모드 시작", "앱 요청: open the file", "메시지 보류됨 → peer",
+    expect([...container.querySelectorAll(".row")].map((row) => [row.querySelector(".label")?.textContent, row.querySelector(".text")?.textContent ?? null])).toEqual([
+      ["오류 · 529", "overloaded"], ["훅 오류 · PreToolUse", "exit 1"], ["목표 달성", "tests pass"], ["계획 모드 시작", null], ["앱 요청", "open the file"], ["메시지 보류됨", "→ peer"],
     ]);
   });
 
@@ -187,7 +184,7 @@ describe("conversation of the other item kinds", () => {
   it("folds a long output after its first lines", () => {
     const long = call("bash", "Bash", { command: "seq 30" }, { stdout: Array.from({ length: 30 }, (_, index) => String(index)).join("\n") });
     const { container } = draw(viewOf(...Object.values(toolItems(long)) as [Item[], Record<string, Tool>]));
-    expect(container.querySelector(".output details summary")?.textContent).toBe(`${30 - OUTPUT_LINES}줄 더`);
+    expect(container.querySelector(".output [data-fold] .set-fold__title")?.textContent).toBe(`${30 - OUTPUT_LINES}줄 더`);
   });
 });
 

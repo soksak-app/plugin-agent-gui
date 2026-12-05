@@ -1,0 +1,71 @@
+// @vitest-environment jsdom
+// The overlay state of the GUI (docs/spec/gui.md#overlay-state) on the recorded answers of the agents exposure: the view reads it at its
+// start with overlay.state.read and writes it with overlay.state.write after each change, so a reloaded view shows the draft, the queue, the
+// panel and the folds again. core keeps it for the overlay surface as long as the tab lives (core docs/spec/plugins.md#overlay-state).
+import { describe, expect, it } from "vitest";
+import { buildRows } from "../src/rows";
+import { gridWith, settle } from "./mock-port";
+import { openLook } from "./open-page";
+import { after } from "./replay";
+
+const look = () => after("Use the Bash tool");
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+describe("overlay state", () => {
+  it("shows the stored draft, queue, panel and folds again at the start", async () => {
+    const page0 = look().page!;
+    const key = `${buildRows(page0.items, page0.tools).find((row) => row.type === "thinking")!.key}:thinking`;
+    const state = { draft: "half a line", queue: [{ text: "queued line", state: "held", reason: null }], panel: false, folds: [[key, false], ["panel:environment", true]], terminal: [] };
+    const { root, port, page } = openLook(look(), { state });
+    port.emit("core.grid", gridWith());
+    await page.ready;
+    await settle();
+    expect(port.calls.find((call) => call.name === "overlay.state.read")).toEqual({ name: "overlay.state.read", params: null });
+    expect(root.querySelector<HTMLTextAreaElement>('[data-expose="agent-gui.input"]')!.value).toBe("half a line");
+    // A held line goes on to the agent, which waits for input.
+    expect(page.status().queue.map((line) => line.text)).toEqual(["queued line"]);
+    expect(port.calls.filter((call) => call.name === "agents.session.submit").map((call) => call.params)).toEqual([{ tab: "t", text: "queued line" }]);
+    expect(page.status().panel).toBe(false);
+    expect(root.querySelector<HTMLElement>(`[data-fold="${key}"]`)!.dataset.folded).toBe("false");
+  });
+
+  it("writes the fold, the panel and the draft as they change", async () => {
+    const { root, port, page } = openLook(look());
+    port.emit("core.grid", gridWith());
+    await page.ready;
+    await settle();
+    const fold = root.querySelector<HTMLElement>(".row.thinking [data-fold]")!;
+    expect(fold.dataset.folded).toBe("true");
+    fold.querySelector<HTMLButtonElement>(".set-fold")!.click();
+    await settle();
+    expect(fold.dataset.folded).toBe("false");
+    expect((port.stored() as any).folds).toEqual([[fold.dataset.fold, false]]);
+    // A redraw keeps the fold that the person opened.
+    port.emit("agents.session.list", [{ tab: "t", last: "again" }]);
+    await settle();
+    expect(root.querySelector<HTMLElement>(".row.thinking [data-fold]")!.dataset.folded).toBe("false");
+
+    await page.commands["agent-gui.panel"]({ open: false });
+    expect((port.stored() as any).panel).toBe(false);
+
+    const input = root.querySelector<HTMLTextAreaElement>('[data-expose="agent-gui.input"]')!;
+    input.value = "draft text";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    await wait(350);
+    expect((port.stored() as any).draft).toBe("draft text");
+    // A send of the text of the input empties the draft at once.
+    root.querySelector<HTMLButtonElement>('[data-expose="agent-gui.send"]')!.click();
+    await settle();
+    expect(input.value).toBe("");
+    expect((port.stored() as any).draft).toBe("");
+    expect((port.stored() as any).queue[0].text).toBe("draft text");
+  });
+
+  it("takes back a line that was typed when the view ended as stuck, for the person to judge", async () => {
+    const state = { draft: "", queue: [{ text: "typed", state: "injecting", reason: null }, { text: "waiting", state: "awaiting", reason: null }], panel: null, folds: [], terminal: [] };
+    const { port, page } = openLook(look(), { state });
+    port.emit("core.grid", gridWith());
+    await page.ready;
+    expect(page.status().queue.map((line) => [line.text, line.state])).toEqual([["typed", "stuck"], ["waiting", "awaiting"]]);
+  });
+});

@@ -1,93 +1,74 @@
-// The session panel of the GUI (docs/spec/gui.md#panel): folding cards of the values of agents.session.meta. A card without a value is
-// not drawn. The open state of each card is kept by the page across draws and switches.
-import { el } from "./dom";
+// The session panel of the GUI (docs/spec/gui.md#panel): the cards of the values of agents.session.meta, which PanelCard of src/components.ts
+// draws as folded Sections. A card without a value is not drawn, and a session without a card has no panel and no toggle.
+import type { PanelCardView } from "./components";
 import type { Meta } from "./session";
-import { modeName } from "./status-line";
+import { DEFAULT_WINDOW, modeName } from "./status-line";
 import { tokens } from "./verbs";
 
-export const PANEL_CSS = `
-.panel { width: 260px; overflow-y: auto; border-left: 1px solid color-mix(in srgb, currentColor 15%, transparent); padding: 6px 8px; font-size: 12px; }
-.panel details { margin: 0 0 6px; }
-.panel summary { cursor: pointer; font-weight: 600; }
-.panel summary .count { font-weight: 400; opacity: .6; margin-left: 4px; }
-.panel dl { display: grid; grid-template-columns: auto 1fr; gap: 1px 8px; margin: 4px 0; }
-.panel dt { opacity: .65; }
-.panel dd { margin: 0; overflow-wrap: anywhere; }
-.panel ul { margin: 4px 0; padding-left: 16px; }
-.panel .failed { color: #c0392b; }
-`;
+const TASK_STATES: Record<string, { text: string; tone: "ok" | "err" | "acc" | "warn" }> = {
+  running: { text: "실행 중", tone: "acc" }, completed: { text: "완료", tone: "ok" }, failed: { text: "실패", tone: "err" }, stopped: { text: "중지", tone: "warn" },
+};
+const FILE_OPS: Record<string, string> = { create: "생성", update: "편집", edit: "편집", write: "쓰기", delete: "삭제" };
 
-/** A card of the panel: its key, its title, the count beside the title and its body. */
-export interface Card {
-  key: string;
-  title: string;
-  count: number | null;
-  body: Node[];
+/** The home of an agent app with the home of the person as ~: the folder that the app names, such as ~/.claude. */
+export function shortHome(home: string): string {
+  const match = /^\/(Users|home)\/[^/]+(\/.*)?$/u.exec(home);
+  return match === null ? home : `~${match[2] ?? ""}`;
 }
 
-const pairs = (entries: Array<[string, string | null | undefined]>): Node[] => {
-  const shown = entries.filter((entry): entry is [string, string] => typeof entry[1] === "string" && entry[1] !== "");
-  return shown.length === 0 ? [] : [el("dl", {}, ...shown.flatMap(([name, value]) => [el("dt", {}, name), el("dd", {}, value)]))];
-};
-
-const TASK_STATES: Record<string, string> = { running: "실행 중", completed: "완료", failed: "실패", stopped: "중지" };
-const FILE_OPS: Record<string, string> = { create: "생성", edit: "수정", write: "쓰기", delete: "삭제" };
+/** The cards that are open while the person has not folded or unfolded them. */
+export const OPEN_CARDS = new Set(["environment", "usage"]);
 
 /** The cards of the meta values, without the cards that have nothing to show. */
-export function panelCards(meta: Meta | null): Card[] {
+export function panelCards(meta: Meta | null): PanelCardView[] {
   if (meta === null) return [];
-  const cards: Card[] = [];
+  const cards: PanelCardView[] = [];
+  const card = (key: string, title: string, rows: PanelCardView["rows"], rest: Partial<PanelCardView> = {}) => cards.push({ key, title, count: null, summary: null, rows, text: null, ...rest });
   const environment = meta.environment ?? null;
-  const place = pairs([
-    ["폴더", meta.cwd ?? environment?.cwd ?? null],
-    ["브랜치", environment?.isGitRepo === false ? null : meta.branch ?? null],
-    ["작업 트리", environment?.isWorktree ? "worktree" : null],
-    ["모델", meta.model],
-    ["권한 모드", meta.permissionMode ? modeName(meta.kind, meta.permissionMode) : null],
-    ["추가 폴더", environment?.directories?.length ? environment.directories.join(", ") : null],
-  ]);
-  if (place.length > 0) cards.push({ key: "environment", title: "환경", count: null, body: place });
-  const usage = pairs([
-    ["컨텍스트", meta.context ? `${tokens(meta.context.tokens)} 토큰` : null],
-    ["압축", meta.compactions ? `${meta.compactions}회` : null],
-    ["턴", meta.turns ? `${meta.turns}` : null],
-    ["비용", typeof meta.cost?.usd === "number" ? `$${meta.cost.usd.toFixed(4)}` : null],
-    ["줄 변경", meta.cost && (meta.cost.linesAdded || meta.cost.linesRemoved) ? `+${meta.cost.linesAdded ?? 0} −${meta.cost.linesRemoved ?? 0}` : null],
-  ]);
-  if (usage.length > 0) cards.push({ key: "usage", title: "사용량", count: null, body: usage });
+  const cwd = meta.cwd ?? environment?.cwd ?? null;
+  const env: PanelCardView["rows"] = [];
+  if (cwd) env.push({ label: "폴더", value: cwd, kind: "path" });
+  if (meta.branch && environment?.isGitRepo !== false) env.push({ label: "브랜치", value: meta.branch === "HEAD" ? "분리된 HEAD" : meta.branch, kind: "value" });
+  if (environment?.isWorktree) env.push({ label: "작업 트리", value: "worktree", kind: "value" });
+  const model = meta.model ?? meta.status?.model?.id ?? null;
+  if (model) env.push({ label: "모델", value: model, kind: "value" });
+  if (meta.permissionMode) env.push({ label: "권한 모드", value: modeName(meta.kind, meta.permissionMode), kind: "value" });
+  if (meta.home) env.push({ label: "홈", value: shortHome(meta.home), kind: "path" });
+  if (environment?.directories?.length) env.push({ label: "추가 폴더", value: environment.directories.join(", "), kind: "path" });
+  if (env.length > 0) card("environment", "환경", env);
+  const usage: PanelCardView["rows"] = [];
+  if (meta.context && typeof meta.context.tokens === "number") {
+    const size = meta.status?.contextWindow?.size;
+    const window = typeof meta.context.window === "number" && meta.context.window > 0 ? meta.context.window : typeof size === "number" && size > 0 ? size : DEFAULT_WINDOW;
+    usage.push({ label: "컨텍스트", value: `${tokens(meta.context.tokens)} 토큰 · ${Math.min(100, Math.round((meta.context.tokens / window) * 100))}%`, kind: "value" });
+  }
+  if (meta.compactions) usage.push({ label: "압축", value: `${meta.compactions}회`, kind: "value" });
+  if (meta.turns) usage.push({ label: "턴", value: String(meta.turns), kind: "value" });
+  if (typeof meta.cost?.usd === "number") usage.push({ label: "비용", value: `$${meta.cost.usd.toFixed(4)}`, kind: "value" });
+  if (meta.cost && (meta.cost.linesAdded || meta.cost.linesRemoved)) usage.push({ label: "줄 변경", value: `+${meta.cost.linesAdded ?? 0} −${meta.cost.linesRemoved ?? 0}`, kind: "value" });
+  if (usage.length > 0) card("usage", "사용량", usage);
   const connectors = meta.connectors ?? null;
-  const servers = [
-    ...(connectors?.failed ?? []).map((name) => el("li", { class: "failed" }, `${name} · 실패`)),
-    ...(connectors?.pending ?? []).map((name) => el("li", {}, `${name} · 연결 중`)),
-    ...(connectors?.connected ?? []).map((name) => el("li", {}, name)),
+  const servers: PanelCardView["rows"] = [
+    ...(connectors?.failed ?? []).map((name) => ({ label: name, value: "실패", kind: "value" as const, badge: { text: "실패", tone: "err" as const } })),
+    ...(connectors?.pending ?? []).map((name) => ({ label: name, value: "연결 중", kind: "value" as const, badge: { text: "연결 중", tone: "warn" as const } })),
+    ...(connectors?.connected ?? []).map((name) => ({ label: name, value: "연결됨", kind: "value" as const, badge: { text: "연결됨", tone: "ok" as const } })),
   ];
-  if (servers.length > 0) cards.push({ key: "connectors", title: "MCP 서버", count: servers.length, body: [el("ul", {}, ...servers)] });
+  const failed = connectors?.failed?.length ?? 0;
+  if (servers.length > 0) {
+    card("connectors", "MCP 서버", servers, { count: { text: String(servers.length), tone: failed > 0 ? "err" : "neutral" }, summary: failed > 0 ? `${failed} 실패` : (connectors?.pending?.length ?? 0) > 0 ? "연결 중" : "모두 연결됨" });
+  }
   const files = meta.files ?? [];
   if (files.length > 0) {
-    cards.push({ key: "files", title: "파일", count: files.length, body: [el("ul", {}, ...files.map((file) =>
-      el("li", { title: file.path }, `${file.path.split("/").pop()} · ${FILE_OPS[file.op] ?? file.op}${file.count && file.count > 1 ? ` ×${file.count}` : ""}`)))] });
+    card("files", "파일", files.map((file) => ({ label: file.path.split("/").pop() ?? file.path, value: `${FILE_OPS[file.op] ?? file.op}${file.count && file.count > 1 ? ` ×${file.count}` : ""}`, kind: "value" as const })),
+      { count: { text: String(files.length), tone: "neutral" } });
   }
   const prs = meta.prs ?? [];
-  if (prs.length > 0) {
-    cards.push({ key: "prs", title: "풀 리퀘스트", count: prs.length, body: [el("ul", {}, ...prs.map((pr) =>
-      el("li", { title: pr.url }, `${pr.repository} #${pr.number}`)))] });
-  }
+  if (prs.length > 0) card("prs", "풀 리퀘스트", prs.map((pr) => ({ label: `${pr.repository} #${pr.number}`, value: pr.url, kind: "mono" as const })), { count: { text: String(prs.length), tone: "neutral" } });
   if (meta.tasks.length > 0) {
-    cards.push({ key: "tasks", title: "백그라운드 작업", count: meta.tasks.length, body: [el("ul", {}, ...meta.tasks.map((task) =>
-      el("li", { class: task.state === "failed" ? "failed" : "" }, `${task.description ?? task.kind} · ${TASK_STATES[task.state] ?? task.state}`)))] });
+    card("tasks", "백그라운드 작업", meta.tasks.map((task) => ({ label: task.description ?? task.kind, value: task.state, kind: "value" as const, badge: TASK_STATES[task.state] ?? { text: task.state, tone: "neutral" as const } })),
+      { count: { text: String(meta.tasks.length), tone: "neutral" } });
   }
   const recap = typeof meta.recap === "string" ? meta.recap : meta.recap?.text ?? null;
-  if (recap) cards.push({ key: "recap", title: "요약", count: null, body: [el("p", {}, recap)] });
+  if (recap) card("recap", "요약", [], { text: recap });
   return cards;
-}
-
-/** Draws the cards into the panel; open names the cards that are open, and toggled reports a fold or an unfold. */
-export function drawPanel(panel: HTMLElement, meta: Meta | null, open: Set<string>, toggled: (key: string, isOpen: boolean) => void): void {
-  const cards = panelCards(meta);
-  panel.replaceChildren(...(cards.length === 0 ? [el("p", { class: "empty" }, "세션 정보가 아직 없다.")] : cards.map((card) => {
-    const details = el("details", { "data-card": card.key }, el("summary", {}, card.title, card.count === null ? null : el("span", { class: "count" }, `${card.count}`)), ...card.body);
-    details.open = open.has(card.key);
-    details.addEventListener("toggle", () => toggled(card.key, details.open));
-    return details;
-  })));
 }

@@ -9,9 +9,12 @@ export type Row =
   | { key: string; type: "text" | "thinking"; item: Extract<Item, { kind: "text" | "thinking" }> }
   | { key: string; type: "tool"; tool: Tool }
   | { key: string; type: "group"; tools: Tool[] }
-  /** The end of a turn: end for a turn that ended, interrupt for one that an interrupt stopped, the item before it. */
-  | { key: string; type: "turn"; item: Extract<Item, { kind: "turn" }>; end: "end" | "interrupt" }
+  /** The end of a turn: end for a turn that ended, interrupt for one that an interrupt stopped, refused for one whose request the service
+   * refused with a status such as 404, the item before it. */
+  | { key: string; type: "turn"; item: Extract<Item, { kind: "turn" }>; end: "end" | "interrupt" | "refused" }
   | { key: string; type: "system"; item: Extract<Item, { kind: "system" }> }
+  /** Consecutive notices, such as the output of the hooks of the person, folded into one row. */
+  | { key: string; type: "notices"; items: Array<Extract<Item, { kind: "system" }>> }
   | { key: string; type: "message"; item: Extract<Item, { kind: "message" }> }
   | { key: string; type: "missing"; id: string };
 
@@ -50,6 +53,13 @@ export function buildRows(items: Item[], tools: Record<string, Tool>, start = 0)
     // A thinking block without text between calls does not break a group.
     if (item.kind === "thinking" && item.text.trim() === "" && group.length > 0) return;
     flush();
+    // Consecutive notices form one row, keyed by the index of the first.
+    if (item.kind === "system" && item.subtype === "notice") {
+      const last = rows.at(-1);
+      if (last?.type === "notices" && items[offset - 1]?.kind === "system" && (items[offset - 1] as { subtype: string }).subtype === "notice") last.items.push(item);
+      else rows.push({ key: `n:${index}`, type: "notices", items: [item] });
+      return;
+    }
     switch (item.kind) {
       case "user": rows.push({ key: `u:${item.id}`, type: "user", item }); break;
       case "text":
@@ -60,7 +70,8 @@ export function buildRows(items: Item[], tools: Record<string, Tool>, start = 0)
       }
       case "turn": {
         const before = items[offset - 1];
-        rows.push({ key: `turn:${index}`, type: "turn", item, end: before?.kind === "system" && before.subtype === "interrupt" ? "interrupt" : "end" });
+        const refused = before?.kind === "system" && before.subtype === "error" && typeof before.data?.status === "number" && before.data.status >= 400;
+        rows.push({ key: `turn:${index}`, type: "turn", item, end: before?.kind === "system" && before.subtype === "interrupt" ? "interrupt" : refused ? "refused" : "end" });
         break;
       }
       case "system": rows.push({ key: `s:${index}`, type: "system", item }); break;

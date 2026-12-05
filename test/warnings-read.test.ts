@@ -53,4 +53,27 @@ describe("warnings of a warning count", () => {
     const { page } = await codex();
     await expect(page.commands["agent-gui.warnings"]({ index: 0 })).rejects.toThrow("item 0 is no warning count");
   });
+
+  it("draws the button of the count, the warnings that it reads, the fold and a refusal with 다시 시도", async () => {
+    const { root, port } = await codex();
+    const row = () => root.querySelector<HTMLElement>('[data-kind="warning"][data-phase]')!;
+    const button = () => row().querySelector<HTMLButtonElement>('[data-expose="agent-gui.warnings"]')!;
+    expect(button().textContent).toBe("경고 보기");
+    port.answer("agents.session.warnings", () => READ);
+    button().click();
+    await settle();
+    expect(row().dataset.phase).toBe("open");
+    expect([...row().querySelectorAll(".warnings .warning")].map((entry) => [entry.querySelector(".category")!.textContent, entry.querySelector(".text")!.textContent])).toEqual(READ.warnings.map(({ category, text }) => [category, text]));
+    expect(button().textContent).toBe("접기");
+    button().click();
+    await settle();
+    expect(row().dataset.phase).toBe("idle");
+    port.answer("agents.session.warnings", () => { throw new Error("the codex of tab tab-74sfpj works; read its warnings when it is idle"); });
+    button().click();
+    await settle();
+    expect(row().dataset.phase).toBe("failed");
+    expect(row().querySelector(".text")!.textContent).toBe("읽지 못했다: 에이전트가 작업 중이다. 끝나면 다시 시도한다.");
+    expect(button().textContent).toBe("다시 시도");
+    expect(root.textContent).not.toContain("tab-74sfpj");
+  });
 });

@@ -93,4 +93,23 @@ describe("respond", () => {
     await page.commands["agent-gui.answer"]({ index: 3, text: "4. No" });
     expect(port.calls.find((call) => call.name === "agents.session.answer")?.params).toEqual({ tab: "t", index: 3, text: "4. No" });
   });
+
+  it("draws the field of an amend and a button for each other action of the keys row, which answer through agent-gui.respond", async () => {
+    const { root, port } = await waiting(screenWait());
+    port.answer("agents.session.respond", (params) => ({ tab: "t", action: params.action, done: true, screen: { title: null, question: null } }));
+    const card = root.querySelector<HTMLElement>('[data-expose="agent-gui.wait"]')!;
+    expect(card.querySelector(".wait-title")!.textContent).toBe("권한 요청");
+    expect([...card.querySelectorAll<HTMLButtonElement>('[data-expose="agent-gui.wait.choice"]')].map((button) => [button.title, button.textContent])).toEqual(CHOICES.map((choice) => [choice.text, "선택"]));
+    expect([...card.querySelectorAll('[data-expose="agent-gui.wait.action"]')].map((button) => button.textContent)).toEqual(["취소 (Esc)", "ctrl+x r to report unwanted prompt"]);
+    const field = card.querySelector<HTMLInputElement>('[data-expose="agent-gui.wait.field"]')!;
+    field.value = "use a temp folder";
+    field.dispatchEvent(new Event("change", { bubbles: true }));
+    await settle();
+    card.querySelector<HTMLButtonElement>('[data-expose="agent-gui.wait.action"]')!.click();
+    await settle();
+    expect(port.calls.filter((call) => call.name === "agents.session.respond").map((call) => call.params)).toEqual([
+      { tab: "t", action: "amend", index: 0, text: "use a temp folder", expect: EXPECT },
+      { tab: "t", action: "cancel", expect: EXPECT },
+    ]);
+  });
 });

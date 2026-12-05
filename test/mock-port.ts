@@ -12,6 +12,8 @@ export interface MockPort extends Port {
   show(look: Look | null): void;
   /** Answers a command with the reply of answer instead. */
   answer(name: string, reply: (params: Record<string, any>) => unknown): void;
+  /** The overlay state that the page wrote last. */
+  stored(): unknown;
   watched(): string[];
 }
 
@@ -24,7 +26,9 @@ export function pageOf(full: Page, from = 0, count = 300): Page {
   return { ...full, total: full.items.length, from, next: from + items.length, items, tools };
 }
 
-export function createMockPort({ settings = {} as Record<string, unknown>, look = null as Look | null } = {}): MockPort {
+export function createMockPort({ settings = {} as Record<string, unknown>, look = null as Look | null, state = null as unknown } = {}): MockPort {
+  // The overlay state of the GUI, as core keeps it for the overlay surface (core docs/spec/plugins.md#overlay-state).
+  let stored = structuredClone(state);
   const listeners = new Map<string, Set<(value: unknown) => void>>();
   const replies = new Map<string, (params: Record<string, any>) => unknown>();
   const calls: MockPort["calls"] = [];
@@ -40,10 +44,15 @@ export function createMockPort({ settings = {} as Record<string, unknown>, look 
     },
     "agents.session.submit": () => null,
     "core.tab.overlay": ({ tab, overlay, shown }) => ({ tab, overlay, shown, surface: `overlay/${tab}/${overlay}` }),
+    "overlay.state.read": () => stored,
+    "overlay.state.write": (value) => {
+      stored = structuredClone(value);
+      return null;
+    },
   };
   return {
     calls,
-    async call(name, params) {
+    async call(name, params: any) {
       calls.push({ name, params });
       const reply = replies.get(name) ?? agents[name];
       if (reply === undefined) throw new Error(`the mock port serves no ${name}`);
@@ -64,6 +73,7 @@ export function createMockPort({ settings = {} as Record<string, unknown>, look 
     answer(name, reply) {
       replies.set(name, reply);
     },
+    stored: () => structuredClone(stored),
     watched: () => [...listeners.keys()].filter((name) => (listeners.get(name)?.size ?? 0) > 0),
   };
 }

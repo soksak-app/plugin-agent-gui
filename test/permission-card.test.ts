@@ -30,7 +30,7 @@ describe("permission card", () => {
     expect(element.querySelector(".description")!.textContent).toBe("Create empty probe-file.txt in current directory");
     expect(element.querySelector(".subject")!.textContent).toBe("touch probe-file.txt");
     expect(element.querySelector(".question")!.textContent).toBe("진행할까요?");
-    expect([...element.querySelectorAll('[data-expose="agent-gui.wait.choice"]')].map((button) => button.textContent)).toEqual(COMMAND);
+    expect([...element.querySelectorAll('[data-expose="agent-gui.wait.choice"]')].map((button) => (button as HTMLElement).title)).toEqual(COMMAND);
   });
 
   it("names the kind, the path and the question of a read", async () => {

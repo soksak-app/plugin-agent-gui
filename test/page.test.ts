@@ -57,7 +57,10 @@ describe("GUI page", () => {
     const { port, root } = open();
     port.emit("core.grid", gridWith({ state: "working", pid: 1, app: "claude-code" }));
     await settle();
-    const shown = (selector: string) => getComputedStyle(root.querySelector<HTMLElement>(selector)!).display !== "none";
+    const shown = (selector: string) => {
+      const element = root.querySelector<HTMLElement>(selector);
+      return element !== null && getComputedStyle(element).display !== "none";
+    };
     expect(shown('[data-expose="agent-gui.ended"]')).toBe(false);
     expect(shown(".read-error")).toBe(false);
     expect(shown('[data-expose="agent-gui.ended.resume"]')).toBe(false);

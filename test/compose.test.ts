@@ -3,23 +3,15 @@
 // time, the context meter, the queue chips and the input through the input queue, on the answers of the agents exposure for the recorded
 // session.
 import { describe, expect, it } from "vitest";
-import { createBinder } from "@soksak/plugin-api";
-import manifest from "../plugin.json";
-import { startPage } from "../src/page";
-import { createMockPort, gridWith, settle } from "./mock-port";
+import { gridWith, settle } from "./mock-port";
+import { openLook } from "./open-page";
 import { REPLAY, after, type Look } from "./replay";
 
-const declared = new Set(manifest.exposes.commands.map((command) => command.name));
 const working = { state: "working", pid: 1, app: "claude-code" };
 const blocked = { state: "blocked", pid: 1, app: "claude-code" };
 
 function open(look: Look, now = () => Date.parse("2026-12-04T07:53:19.457Z")) {
-  const root = document.createElement("div");
-  document.body.replaceChildren(root);
-  const port = createMockPort({ look });
-  const page = startPage({ port, root, tab: "t", now });
-  const binder = createBinder((name, params) => page.commands[name](params), { check: (name) => { if (!declared.has(name)) throw new Error(`${name} is not declared`); } });
-  binder.delegate(root);
+  const { root, port, page, binder } = openLook(look, { now });
   const input = root.querySelector<HTMLTextAreaElement>('[data-expose="agent-gui.input"]')!;
   const type = (text: string) => {
     input.value = text;
@@ -40,7 +32,7 @@ describe("status line", () => {
     await settle();
     const line = root.querySelector('[data-expose="agent-gui.status-line"]')!;
     expect(line.querySelector(".state")?.textContent).toBe("작업 중 · 12초");
-    expect(line.querySelector(".context")?.textContent).toBe(" 45.9k · 23%");
+    expect(line.querySelector(".context")?.textContent).toBe("45.9k · 23%");
     expect(line.querySelector(".context")?.getAttribute("title")).toBe("45,875 / 200,000 토큰 (창 크기를 알리지 않아 200k 기준)");
     expect(line.querySelector(".mode")?.textContent).toBe("자동 모드");
     expect(line.querySelector(".model")?.textContent).toBe("claude-haiku-5-5");
@@ -53,7 +45,7 @@ describe("status line", () => {
     const { root, port } = open(look);
     port.emit("core.grid", gridWith());
     await settle();
-    expect(root.querySelector(".status-line .context")?.textContent).toBe(" 50.0k · 5%");
+    expect(root.querySelector(".status-line .context")?.textContent).toBe("50.0k · 5%");
     expect(root.querySelector(".status-line .tasks")?.textContent).toBe("백그라운드 1");
     expect(root.querySelector(".status-line .state")?.textContent).toBe("대기");
   });
@@ -138,7 +130,7 @@ describe("input", () => {
     await settle();
     type("hello");
     await settle();
-    expect(chips()).toEqual([["stuck", "hello · 멈춤: tab t shows no owned session, so the plugin cannot write to it; write in the tab"]]);
+    expect(chips()).toEqual([["stuck", "hello · 멈춤: this tab shows no owned session, so the plugin cannot write to it; write in the tab"]]);
   });
 
   it("leaves no control without a command or an element name", async () => {

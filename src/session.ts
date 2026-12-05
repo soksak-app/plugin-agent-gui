@@ -83,7 +83,7 @@ export interface Meta {
   /** What the session waits for, from the relay of the agents plugin: the kind, the tool and the message; null without the relay. */
   wait?: RelayedWait | null;
   /** The status of the session that the agent app names apart from its records: the effort and the rate limits of the account. */
-  status?: { effort?: string | null; rateLimits?: RateLimits | null } | null;
+  status?: { effort?: string | null; rateLimits?: RateLimits | null; model?: { id: string | null; name: string | null } | null; contextWindow?: { size: number | null } | null } | null;
 }
 
 /** The rate limits of the account of a session: its plan and the use of each window of time. */

@@ -3,7 +3,7 @@
 
 export interface Port {
   /** Runs a command of core or of a plugin of dependencies and resolves with its result. */
-  call(name: string, params: Record<string, unknown>): Promise<any>;
+  call(name: string, params: unknown): Promise<any>;
   /** Watches a status of core or of a plugin of dependencies; the listener gets each value. Returns the function that ends the watch. */
   watch(name: string, listener: (value: unknown) => void): () => void;
   /** The settings of the plugin. */

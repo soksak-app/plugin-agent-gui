@@ -17,16 +17,16 @@ describe("plugin.json", () => {
     expect(() => validateManifest(manifest)).not.toThrow();
   });
 
-  it("is the plugin agent-gui of the package soksak-plugin-agent-gui for core 0.0.74 and the agents plugin that resumes in a tab", () => {
+  it("is the plugin agent-gui of the package soksak-plugin-agent-gui for core 0.0.76 and the agents plugin that resumes in a tab", () => {
     expect(manifest.id).toBe("agent-gui");
     expect(pkg.name).toBe("soksak-plugin-agent-gui");
-    expect(pkg.engines).toEqual({ soksak: "^0.0.74" });
+    expect(pkg.engines).toEqual({ soksak: "^0.0.76" });
     expect(manifest.requires).toEqual(["terminal"]);
     expect(manifest.dependencies).toEqual({ "@soksak/plugin-agents": ">=0.0.21" });
   });
 
   it("declares the tab overlay GUI over the terminal tabs of an agent app, drawn by the page ui/gui.html", () => {
-    expect(manifest.tabOverlays).toEqual([{ id: "gui", label: "GUI", on: { category: "terminal", apps: ["claude-code", "codex"] }, composition: { kind: "view", page: "ui/gui.html" } }]);
+    expect(manifest.tabOverlays).toEqual([{ id: "gui", label: "GUI", on: { category: "terminal", apps: ["claude-code", "codex"] }, state: { format: 1, maxBytes: 65536 }, composition: { kind: "view", page: "ui/gui.html" } }]);
     expect(manifest.tabOverlays[0].on.apps).toEqual(Object.keys(AGENT_APPS));
     expect(manifest.requires).toContain(manifest.tabOverlays[0].on.category);
   });

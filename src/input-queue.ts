@@ -46,6 +46,12 @@ export interface InputQueue {
   /** Runs the queue again, such as after the program stopped waiting for the person. */
   tick(): void;
   lines(): Line[];
+  /**
+   * Takes back the lines of a stored state, such as after a reload of the view: a line that waited for its take awaits it again, a line
+   * that was typed when the view ended may have reached the agent or not, so it stops as stuck for the person to judge, and a held line
+   * stays held.
+   */
+  restore(saved: Line[]): void;
   dispose(): void;
 }
 
@@ -197,6 +203,15 @@ export function createInputQueue(deps: QueueDeps): InputQueue {
       drain();
     },
     lines,
+    restore(saved) {
+      for (const line of saved) {
+        if (typeof line?.text !== "string" || line.text === "") continue;
+        const state: LineState = line.state === "awaiting" ? "awaiting" : line.state === "injecting" || line.state === "stuck" ? "stuck" : "held";
+        entries.push({ text: line.text, state, reason: state === "stuck" ? line.reason ?? "the view ended while the line was typed" : state === "held" ? line.reason ?? null : null, tries: 0 });
+      }
+      changed();
+      drain();
+    },
     dispose() {
       disposed = true;
       stopTimer();

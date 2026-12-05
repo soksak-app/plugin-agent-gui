@@ -19,6 +19,10 @@
       "composition": {
         "kind": "view",
         "page": "ui/gui.html"
+      },
+      "state": {
+        "format": 1,
+        "maxBytes": 65536
       }
     }
   ],
@@ -235,7 +239,7 @@
       },
       {
         "name": "agent-gui.input",
-        "description": "The input field of the GUI; Enter runs agent-gui.send with its text."
+        "description": "The input field of the GUI: Enter runs agent-gui.send with its text and Shift+Enter adds a line; a change keeps the draft with agent-gui.draft."
       },
       {
         "name": "agent-gui.stop",
@@ -244,6 +248,25 @@
       {
         "name": "agent-gui.send",
         "description": "The send button of the GUI, which runs agent-gui.send with the text of the input field."
+      },
+      {
+        "name": "agent-gui.fold",
+        "description": "The head of a fold of the conversation or of the session panel, which runs agent-gui.fold with its key and the other state.",
+        "many": true
+      },
+      {
+        "name": "agent-gui.warnings",
+        "description": "The button 경고 보기, 접기 or 다시 시도 of a warning count, which runs agent-gui.warnings with the index of its item.",
+        "many": true
+      },
+      {
+        "name": "agent-gui.wait.field",
+        "description": "The text field of the wait card: the amended answer of the choice at the cursor, or the field of the question; Enter runs agent-gui.respond with its text."
+      },
+      {
+        "name": "agent-gui.wait.action",
+        "description": "A button of an action of the keys row of the question, such as 취소 (Esc) or another key, which runs agent-gui.respond with its action.",
+        "many": true
       }
     ],
     "commands": [
@@ -260,7 +283,25 @@
       },
       {
         "name": "agent-gui.send",
-        "description": "Adds the text to the input queue of the GUI, which submits it to the session of the terminal tab with agents.session.submit when the program does not wait for the person. Line breaks become spaces. Returns the queue.",
+        "description": "Sends a line to the agent of the terminal tab through the input queue: text, or the text of the input field without it. A send of the text of the input empties the input. Returns the lines of the queue.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            }
+          }
+        },
+        "result": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      {
+        "name": "agent-gui.draft",
+        "description": "Keeps text as the draft of the input field in the overlay state, as the input field runs it when it changes. Returns null.",
         "params": {
           "type": "object",
           "properties": {
@@ -273,10 +314,7 @@
           ]
         },
         "result": {
-          "type": "array",
-          "items": {
-            "type": "object"
-          }
+          "type": "null"
         }
       },
       {
@@ -298,6 +336,40 @@
           "items": {
             "type": "object"
           }
+        }
+      },
+      {
+        "name": "agent-gui.fold",
+        "description": "Folds (folded true) or unfolds the fold key of the conversation or of the session panel, such as a thinking block, a group of calls, the result of a call or a card of the panel, and keeps its state in the overlay state. Returns {key, folded}.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string"
+            },
+            "folded": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "key",
+            "folded"
+          ]
+        },
+        "result": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string"
+            },
+            "folded": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "key",
+            "folded"
+          ]
         }
       },
       {

@@ -11,7 +11,8 @@ const ENDED = { state: "idle", pid: 2, app: null };
 
 function layout(conversation: HTMLElement) {
   const box = { client: 300, top: 0 };
-  const height = () => conversation.children.length * 100;
+  // The rows stand in the column of the conversation.
+  const height = () => (conversation.firstElementChild?.children.length ?? 0) * 100;
   const max = () => Math.max(0, height() - box.client);
   Object.defineProperty(conversation, "scrollHeight", { get: height, configurable: true });
   Object.defineProperty(conversation, "clientHeight", { get: () => box.client, configurable: true });

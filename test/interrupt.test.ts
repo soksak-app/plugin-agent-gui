@@ -3,16 +3,14 @@
 // Codex in which the person pressed Escape twice: an interrupt is a row of its own with its reason, the turn that it stopped ends as
 // stopped, and no prompt of the person stands for it.
 import { describe, expect, it } from "vitest";
-import { createConversation } from "../src/conversation";
+import { drawView } from "./draw";
 import type { SessionView } from "../src/follow";
 import { INTERRUPT, type Replay } from "./replay";
 
 function rowsOf(replay: Replay) {
   const page = replay.turns.at(-1)!.after!.page!;
   const view: SessionView = { tab: "t", paired: true, program: null, kind: page.kind, session: page.session, title: page.title, total: page.total, start: 0, items: page.items, tools: page.tools, meta: null, error: null };
-  const container = document.createElement("main");
-  createConversation(container).draw(view);
-  return { page, rows: [...container.querySelectorAll<HTMLElement>('[data-expose="agent-gui.row"]')] };
+  return { page, rows: drawView(view).rows };
 }
 
 describe("interrupt", () => {
@@ -26,7 +24,7 @@ describe("interrupt", () => {
       expect(interrupts).toHaveLength(2);
       for (const row of interrupts) {
         expect(row.dataset.reason).toBe("interrupted");
-        expect(row.textContent).toBe("중단됨 · 사람이 중단했다");
+        expect([row.querySelector(".label")?.textContent, row.querySelector(".text")?.textContent]).toEqual(["중단됨", "사람이 중단했다"]);
         // The turn that the interrupt stopped ends right after it, as stopped.
         const next = row.nextElementSibling as HTMLElement;
         expect(next.dataset.kind).toBe("turn");
@@ -48,19 +46,17 @@ describe("interrupt", () => {
     expect(stopped).toHaveLength(1);
     const row = rows.find((entry) => entry.dataset.id === stopped[0].id)!;
     expect(row.dataset.state).toBe("stopped");
-    expect(row.querySelector(".verb")!.textContent).toMatch(/중단됨$/u);
+    expect(row.querySelector(".line .state")!.textContent).toBe("중단됨");
     // The interrupt that stopped it comes after it.
     const at = rows.indexOf(row);
     expect(rows.slice(at + 1).find((entry) => entry.dataset.kind !== "thinking")?.dataset.kind).toBe("interrupt");
   });
 
   it("names another reason that the agent gives as it gives it", () => {
-    const container = document.createElement("main");
     const items = [{ kind: "system", subtype: "interrupt", time: "2026-01-01T00:00:00Z", text: null, data: { reason: "budget_exceeded", message: null } }, { kind: "turn", time: "2026-01-01T00:00:00Z", durationMs: 1500 }] as SessionView["items"];
-    createConversation(container).draw({ tab: "t", paired: true, program: null, kind: "codex", session: "s", title: null, total: 2, start: 0, items, tools: {}, meta: null, error: null });
-    const [interrupt, turn] = [...container.querySelectorAll<HTMLElement>('[data-expose="agent-gui.row"]')];
+    const [interrupt, turn] = drawView({ tab: "t", paired: true, program: null, kind: "codex", session: "s", title: null, total: 2, start: 0, items, tools: {}, meta: null, error: null }).rows;
     expect(interrupt.dataset.reason).toBe("budget_exceeded");
-    expect(interrupt.textContent).toBe("중단됨 · budget_exceeded");
+    expect([interrupt.querySelector(".label")?.textContent, interrupt.querySelector(".text")?.textContent]).toEqual(["중단됨", "budget_exceeded"]);
     expect(turn.textContent).toBe("턴 중단됨 · 1.5초");
   });
 });
