@@ -20,6 +20,14 @@ const ANSI = /\u001b\[[0-9;?]*[ -/]*[@-~]|\u001b\][^\u0007\u001b]*(\u0007|\u001b
 export const plain = (text: string): string => text.replace(ANSI, "");
 
 const string = (value: unknown): string => (typeof value === "string" ? value : "");
+
+// The wrapper that Claude Code puts around the error text of a call for the model.
+const WRAPPER = /^\s*<tool_use_error>([\s\S]*?)<\/tool_use_error>\s*$/u;
+/** The text of the result of a call, without the wrapper <tool_use_error> of an error. */
+export function resultText(tool: Tool): string {
+  const text = string(tool.result?.text);
+  return text.replace(WRAPPER, "$1");
+}
 const rowOf = (kind: string, attributes: Record<string, string | null> = {}, ...children: Array<Node | string | null>) =>
   el("div", { class: `row ${kind}`, "data-expose": "agent-gui.row", "data-kind": kind, ...attributes }, ...children);
 
@@ -56,7 +64,6 @@ function callBody(tool: Tool, tools: Record<string, Tool>): HTMLElement | null {
       const body = el("div", { class: "bash" }, el("pre", { class: "command" }, `$ ${string(input.command)}`));
       const out = [string(result.stdout), string(result.stderr)].filter((part) => part !== "").join("\n");
       if (out !== "") body.append(output(out));
-      else if (tool.state !== "done" && string(result.text) !== "") body.append(output(string(result.text), "output error"));
       return body;
     }
     case "edit": {
@@ -64,7 +71,6 @@ function callBody(tool: Tool, tools: Record<string, Tool>): HTMLElement | null {
       const path = string(result.path) || string(input.file_path);
       const body = el("div", { class: "file" }, el("div", { class: "path" }, path));
       if (hunks.length > 0) body.append(diff(hunks));
-      if (tool.state !== "done" && string(result.text) !== "") body.append(output(string(result.text), "output error"));
       return body;
     }
     case "read":
@@ -76,7 +82,7 @@ function callBody(tool: Tool, tools: Record<string, Tool>): HTMLElement | null {
       const body = el("div", { class: "agent" }, el("div", { class: "facts" }, facts.join(" · ")));
       if (open(tool) && progress.last !== null) body.append(el("div", { class: "last" }, `⎿ ${verbOf(progress.last)}`));
       if (string(input.prompt) !== "") body.append(fold("지시", el("div", { class: "prompt" }, string(input.prompt))));
-      if (!open(tool) && string(result.text) !== "" && !progress.background) body.append(fold("결과", markdown(string(result.text))));
+      if (tool.state === "done" && resultText(tool) !== "" && !progress.background) body.append(fold("결과", markdown(resultText(tool))));
       return body;
     }
     case "todo": {
@@ -101,7 +107,7 @@ function callBody(tool: Tool, tools: Record<string, Tool>): HTMLElement | null {
         body.append(el("div", { class: "ask" }, string(question.question)),
           el("ul", { class: "options" }, ...options.map((option) => el("li", {}, string(option.label), string(option.description) === "" ? null : el("span", { class: "hint" }, ` — ${string(option.description)}`)))));
       }
-      if (!open(tool) && string(result.text) !== "") body.append(el("div", { class: "answer" }, string(result.text)));
+      if (tool.state === "done" && resultText(tool) !== "") body.append(el("div", { class: "answer" }, resultText(tool)));
       return body;
     }
     case "message": {
@@ -112,7 +118,7 @@ function callBody(tool: Tool, tools: Record<string, Tool>): HTMLElement | null {
       const name = mcpName(tool.name);
       const body = el("div", { class: "mcp" }, el("div", { class: "server" }, name === null ? tool.name : `${name.server} · ${name.tool}`));
       if (Object.keys(input).length > 0) body.append(fold("입력", el("pre", {}, JSON.stringify(input, null, 2))));
-      if (string(result.text) !== "") body.append(fold("결과", output(string(result.text))));
+      if (tool.state === "done" && resultText(tool) !== "") body.append(fold("결과", output(resultText(tool))));
       return body;
     }
     case "search":
@@ -122,11 +128,23 @@ function callBody(tool: Tool, tools: Record<string, Tool>): HTMLElement | null {
       const body = el("div", { class: tool.kind });
       if (tool.kind === "other") body.append(el("div", { class: "name" }, tool.name));
       if (tool.kind === "other" && Object.keys(input).length > 0) body.append(fold("입력", el("pre", {}, JSON.stringify(input, null, 2))));
-      if (string(result.text) !== "") body.append(fold("결과", output(string(result.text))));
+      if (tool.state === "done" && resultText(tool) !== "") body.append(fold("결과", output(resultText(tool))));
       return body.childElementCount === 0 ? null : body;
     }
   }
   return null;
+}
+
+/**
+ * The error text of a call that ended without its result: a failed, stopped or denied call shows the text of its result, of every kind,
+ * after its body; a shell call that wrote an output shows that output instead.
+ */
+function callError(tool: Tool): HTMLElement | null {
+  if (tool.state !== "failed" && tool.state !== "stopped" && tool.state !== "denied") return null;
+  const result = tool.result ?? {};
+  if (tool.kind === "bash" && (string(result.stdout) !== "" || string(result.stderr) !== "")) return null;
+  const text = resultText(tool).trim();
+  return text === "" ? null : output(text, "output error");
 }
 
 /** The line of a call: its state mark, the verb and its short result and time. */
@@ -195,8 +213,7 @@ export function drawRow(row: Row, tools: Record<string, Tool>): HTMLElement {
     }
     case "tool": {
       const { tool } = row;
-      const body = callBody(tool, tools);
-      return rowOf("tool", { "data-tool": tool.kind, "data-state": tool.state, "data-id": tool.id }, callLine(tool), body);
+      return rowOf("tool", { "data-tool": tool.kind, "data-state": tool.state, "data-id": tool.id }, callLine(tool), callBody(tool, tools), callError(tool));
     }
     case "group": {
       const reads = row.tools.filter((tool) => tool.kind === "read").length;
