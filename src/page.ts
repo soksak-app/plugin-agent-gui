@@ -364,7 +364,9 @@ export function startPage({ port, ui, root, tab, now = () => Date.now(), wide = 
     takeLine(view);
     // The empty state states only what the GUI knows: a question of the screen before the session, or a session that the agents plugin read
     // and that holds no item.
-    const empty = view.items.length === 0 && view.start === 0 && runs && (wait !== null || (view.session !== null && view.pending !== true && view.error === null))
+    // A menu or a form of an MCP server is no start question: its card speaks for itself.
+    const startQuestion = wait !== null && wait.relayed?.kind !== "mcp" && wait.relayed?.kind !== "elicitation";
+    const empty = view.items.length === 0 && view.start === 0 && runs && (startQuestion || (wait === null && view.session !== null && view.pending !== true && view.error === null))
       ? once("empty", [agentName(view), wait !== null], () => [c.Empty(wait !== null ? `${agentName(view)}가 시작 질문에 답을 기다린다.` : `${agentName(view)}가 첫 입력을 기다린다.`)])[0] as HTMLElement
       : null;
     conversation.draw(view, [empty, waitNode(view)]);
@@ -412,6 +414,7 @@ export function startPage({ port, ui, root, tab, now = () => Date.now(), wide = 
       return;
     }
     seen_line = line.text;
+    if (line.text === "") queue.commandsTaken();
     if (composer.focused() || shareTimer !== null || sharing || !restored || flat(composer.input.value) === flat(line.text)) return;
     composer.input.value = line.text;
     composer.fit();

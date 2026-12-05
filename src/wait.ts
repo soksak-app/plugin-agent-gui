@@ -140,7 +140,7 @@ export function waitView(wait: Wait, choices: Choice[] | null, refused: string |
   const joined = links.join(" ");
   // A row of buttons, such as `❯ Accept    Decline`, is its choices.
   const buttons = (line: string) => { const words = line.replace(/^[›❯>]\s*/u, "").split(/\s{2,}/u); return words.length > 1 && words.every((word) => drawn.has(word.trim())); };
-  const rows = formView !== null ? [] : (screen?.lines ?? []).map((line) => line.trim()).filter((line) => line !== "" && line !== ">" && !drawn.has(line.replace(/^[›❯>✳]\s*/u, "")) && !buttons(line)
+  const rows = formView !== null ? [] : (screen?.lines ?? []).map((line) => line.trim()).filter((line) => line !== "" && line !== ">" && !drawn.has(line.replace(/^[›❯>✳✶✻✽✢·*]\s*/u, "")) && !buttons(line)
     && !labels.some((label) => line.includes(label)) && !(line.length > 8 && joined.includes(line)));
   return {
     ...base, title: text(screen?.title) ?? TITLES.other, question: text(screen?.question),

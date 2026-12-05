@@ -148,4 +148,27 @@ describe("waits of the screen", () => {
     const { card } = await waiting("claude-url");
     expect(card.querySelector(".description")).toBeNull();
   });
+
+  it("says nothing of a start question under a menu of /mcp, and draws no spinner row of its question as its description", async () => {
+    const look = structuredClone(after("Say ok."));
+    look.page!.items = [];
+    look.page!.total = 0;
+    look.meta!.wait = waits["claude-mcp-menu-signin"];
+    const menu = openLook(look);
+    menu.port.answer("agents.session.choices", () => []);
+    menu.port.emit("core.grid", gridWith({ state: "idle", pid: 1, app: "claude-code" }));
+    await settle();
+    await settle();
+    expect(menu.root.textContent).not.toContain("시작 질문");
+    const signin = structuredClone(waits["claude-mcp-signin"]);
+    signin.lines[1] = "· Waiting for you to sign in with your browser…";
+    const look2 = structuredClone(after("Say ok."));
+    look2.meta!.wait = signin;
+    const box = openLook(look2);
+    box.port.answer("agents.session.choices", () => []);
+    box.port.emit("core.grid", gridWith({ state: "idle", pid: 1, app: "claude-code" }));
+    await settle();
+    await settle();
+    expect(box.root.querySelector('[data-expose="agent-gui.wait"] .description')?.textContent ?? "").not.toContain("Waiting for you to sign in");
+  });
 });

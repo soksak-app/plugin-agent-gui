@@ -58,6 +58,11 @@ export interface InputQueue {
    * and stays for the next agent.
    */
   ended(): void;
+  /**
+   * Takes the command lines, such as /mcp, which the agent runs without a prompt of its conversation, once the input line is empty after their
+   * submit: the agent took them.
+   */
+  commandsTaken(): void;
   dispose(): void;
 }
 
@@ -212,6 +217,14 @@ export function createInputQueue(deps: QueueDeps): InputQueue {
       drain();
     },
     lines,
+    commandsTaken() {
+      const typed = entries.filter((entry) => entry.text.trimStart().startsWith("/") && (entry.state === "injecting" || entry.state === "awaiting" || (entry.state === "stuck" && entry.reason === TIMEOUT)));
+      if (typed.length === 0) return;
+      if (typed.some((entry) => entry.state === "injecting")) stopTimer();
+      for (const entry of typed) entries.splice(entries.indexOf(entry), 1);
+      changed();
+      drain();
+    },
     ended() {
       stopTimer();
       const typed = entries.filter((entry) => entry.state === "injecting" || entry.state === "awaiting" || (entry.state === "stuck" && entry.reason === TIMEOUT));

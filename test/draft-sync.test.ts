@@ -97,4 +97,20 @@ describe("draft of the input line", () => {
     const names = port.calls.map((call) => call.name).filter((name) => name === "agents.session.clear" || name === "agents.session.submit");
     expect(names).toEqual(["agents.session.clear", "agents.session.submit"]);
   });
+
+  it("takes a command line such as /mcp, which becomes no prompt, once the input line is empty after its submit", async () => {
+    const { port, type, root } = await opened("");
+    port.answer("agents.session.draft", ({ tab, text }) => ({ tab, text }));
+    type("/mcp");
+    root.querySelector<HTMLButtonElement>('[data-expose="agent-gui.send"]')!.click();
+    await settle();
+    expect(root.querySelectorAll('[data-expose="agent-gui.queue.chip"]').length).toBe(1);
+    port.show(withInput(null));
+    port.emit("agents.session.list", [{ tab: "t", input: null, last: "menu" }]);
+    await settle();
+    port.show(withInput(""));
+    port.emit("agents.session.list", [{ tab: "t", input: { text: "" }, last: "menu" }]);
+    await settle();
+    expect(root.querySelectorAll('[data-expose="agent-gui.queue.chip"]').length).toBe(0);
+  });
 });
