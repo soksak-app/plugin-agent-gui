@@ -8,12 +8,13 @@ import { after, type Look } from "./replay";
 
 const declared = new Set(manifest.exposes.commands.map((command) => command.name));
 
+// The view starts at the time 0 unless a test names its time, so the recorded prompts are after its start.
 export function open(text = "Use the Bash tool") {
   return openLook(after(text));
 }
 
 /** Opens the page with the agents commands answering from the look. */
-export function openLook(look: Look | null, { state = null as unknown, wide = true, now = () => Date.now() } = {}) {
+export function openLook(look: Look | null, { state = null as unknown, wide = true, now = (): number => 0 } = {}) {
   const root = document.body;
   root.replaceChildren();
   const port = createMockPort({ look, state });

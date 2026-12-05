@@ -68,4 +68,21 @@ describe("overlay state", () => {
     await page.ready;
     expect(page.status().queue.map((line) => [line.text, line.state])).toEqual([["typed", "stuck"], ["waiting", "awaiting"]]);
   });
+
+  it("marks no prompt of the history as typed in the terminal after a reload, also when the first read finds no item", async () => {
+    const full = look().page!;
+    const last = Date.parse([...full.items].reverse().find((item) => item.time !== "")!.time);
+    // The view starts again after the prompts of the session were written.
+    const { root, port, page } = openLook(look(), { now: () => last + 60000 });
+    port.answer("agents.session.read", () => ({ ...full, total: 0, from: 0, next: 0, items: [], tools: {} }));
+    port.emit("core.grid", gridWith());
+    await page.ready;
+    await settle();
+    port.answer("agents.session.read", ({ from = 0, count = 300 }) => ({ ...full, from, next: Math.min(full.total, from + count), items: full.items.slice(from, from + count) }));
+    port.emit("agents.session.list", [{ tab: "t", last: "read" }]);
+    await settle();
+    await settle();
+    expect(page.status().total).toBe(full.total);
+    expect(root.querySelectorAll('[data-source="terminal"]')).toHaveLength(0);
+  });
 });

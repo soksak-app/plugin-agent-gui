@@ -234,6 +234,8 @@ export function startPage({ port, ui, root, tab, now = () => Date.now(), wide = 
   // The user items that the GUI has drawn: a prompt that it drew before is no prompt typed now, also when the agents plugin reads its session
   // again after a resume, empty first and then with its history.
   const known = new Set<string>();
+  // The time at which the view started: a prompt written before it, such as the history that a reloaded view reads, was not typed now.
+  const started = now();
   // Whether the agent ran at the last draw, so its end is taken once.
   let ran = false;
   function observe(view: SessionView): void {
@@ -259,7 +261,7 @@ export function startPage({ port, ui, root, tab, now = () => Date.now(), wide = 
         const text = normalize(item.text);
         const at = own.indexOf(text) >= 0 ? own.indexOf(text) : own.findIndex((line) => joins(text, line));
         if (at >= 0) own.splice(at, 1);
-        else if (item.command === null && !known.has(item.id) && !terminal.has(item.id)) {
+        else if (item.command === null && !known.has(item.id) && !terminal.has(item.id) && !(Date.parse(item.time) < started)) {
           terminal.add(item.id);
           save(true);
         }
