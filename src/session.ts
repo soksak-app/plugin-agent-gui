@@ -36,6 +36,8 @@ export interface Page {
   kind: string;
   session: string | null;
   title: string | null;
+  /** The generation of the items, which changes when items before the end change; absent from an agents plugin that names none. */
+  generation?: number;
   total: number;
   from: number;
   next: number;

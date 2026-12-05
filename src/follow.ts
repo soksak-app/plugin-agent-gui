@@ -28,6 +28,8 @@ export interface SessionView {
   items: Item[];
   tools: Record<string, Tool>;
   meta: Meta | null;
+  /** The generation of the items that the agents plugin names, or null for an agents plugin that names none. */
+  generation?: number | null;
   error: string | null;
   /** Whether the error is a refused read of the session, or the failure of a command that fail() stated. */
   errorOf?: "read" | "command";
@@ -113,17 +115,21 @@ export function createFollower({ port, tab, changed, window = WINDOW }: { port: 
     if (!loaded) {
       const head = await read(0, 1);
       reset(head.session, head.total);
+      view.generation = typeof head.generation === "number" ? head.generation : null;
       loaded = true;
     }
     let from = resume();
-    // The read takes the last loaded item before from again, to see that the loaded items are still the history of the session.
-    let check = from > view.start ? from - 1 : null;
+    // The items of a session only grow while the generation that the agents plugin names stays, so the read goes on from the end. An
+    // agents plugin that names no generation is checked by the last loaded item before from, which the read takes again.
+    let check = (view.generation ?? null) === null && from > view.start ? from - 1 : null;
     for (;;) {
       const page = await read(check ?? from, READ_MAX);
       // A new session of the tab, such as after a clear, a session that is shorter than the loaded items, or a session whose item before
       // the read is not the loaded one, such as one whose reader placed a notice among its earlier records, starts over.
       const kept = check === null || (page.from === check && sameItem(page.items[0], view.items[check - view.start]));
-      if (page.session !== view.session || page.total < view.start + view.items.length || !kept) {
+      const generation = typeof page.generation === "number" ? page.generation : null;
+      if (page.session !== view.session || page.total < view.start + view.items.length || !kept || generation !== (view.generation ?? null)) {
+        view.generation = generation;
         reset(page.session, page.total);
         from = view.start;
         check = null;
@@ -176,7 +182,10 @@ export function createFollower({ port, tab, changed, window = WINDOW }: { port: 
       if (view.start === 0) return { from: 0, total: view.total };
       const from = Math.max(0, view.start - OLDER);
       const page = await read(from, view.start - from);
-      if (page.session !== view.session) throw new Error("the session of the tab changed; the GUI reads it again");
+      if (page.session !== view.session || (typeof page.generation === "number" && page.generation !== (view.generation ?? null))) {
+        void refresh();
+        throw new Error("the session of the tab changed; the GUI reads it again");
+      }
       view.items = [...page.items, ...view.items];
       view.start = from;
       Object.assign(view.tools, page.tools);

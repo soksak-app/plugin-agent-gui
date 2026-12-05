@@ -1,0 +1,953 @@
+{
+ "source": "agents test/mock/timelines/claude-interrupt-early.jsonl",
+ "looks": [
+  {
+   "program": {
+    "app": "claude-code",
+    "pid": 40939,
+    "state": "idle",
+    "kind": null
+   },
+   "row": {
+    "tab": "tab",
+    "kind": "claude",
+    "session": "e2200754-8ca6-4750-96aa-10dd914e2fd1",
+    "file": "{mock}/home/projects/{mock-slug}/e2200754-8ca6-4750-96aa-10dd914e2fd1.jsonl",
+    "home": "{mock}/home",
+    "title": "Numbers 1 to 3000 in words",
+    "subtitle": "Run the shell command `find / -name no-such-file-here` with the Bash tool in the foreground, wait f\u2026",
+    "state": "idle",
+    "wait": null,
+    "cwd": "{mock}/project",
+    "branch": "HEAD",
+    "prs": [],
+    "unread": false,
+    "last": "2026-12-05T09:45:45.417Z",
+    "error": null
+   },
+   "page": {
+    "tab": "tab",
+    "kind": "claude",
+    "session": "e2200754-8ca6-4750-96aa-10dd914e2fd1",
+    "title": "Numbers 1 to 3000 in words",
+    "generation": 0,
+    "total": 22,
+    "from": 0,
+    "next": 22,
+    "items": [
+     {
+      "kind": "system",
+      "subtype": "hook-error",
+      "time": "2026-12-05T02:45:57.735Z",
+      "text": "Xxxxxx xxxx xxx-xxxxxxxx xxxxxx xxxx: xxx: xxxxx xxx: xxxxx /xxxx: xxxx-xxxx xxxx xxxxxx\nxxx: /xxxx/xxxxxx/xxxxxxxx.xxxx xxxx xxx xxxxx; xxx xxxxxxxxxxx xx xxx xxxxxxx",
+      "data": {
+       "hook": "XxxxxxxXxxxx:xxxxxxx",
+       "blocking": false,
+       "tool": "6a05d908-5b16-43f7-9b5c-923e856ba16d"
+      }
+     },
+     {
+      "kind": "system",
+      "subtype": "notice",
+      "time": "2026-12-05T02:46:01.753Z",
+      "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxxxx xx xxx xxxxx-xx xxxxxxxxxx, xx xxx xxx; xxxxxxxxxxx xxx xxxxx xxxxxxx",
+      "data": null
+     },
+     {
+      "kind": "system",
+      "subtype": "notice",
+      "time": "2026-12-05T02:46:02.629Z",
+      "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxx: xxxxx x xxxxx x/x \u00b7 xxx xx 00: xxxx \u00b7 000xx",
+      "data": null
+     },
+     {
+      "kind": "system",
+      "subtype": "notice",
+      "time": "2026-12-05T02:46:02.631Z",
+      "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xx xxxxxxxxxx: xxxxxxx xxxxxx",
+      "data": null
+     },
+     {
+      "kind": "user",
+      "id": "c59b2202-ccb3-45ba-b6c0-d929e6c81edf",
+      "time": "2026-12-05T02:46:01.738Z",
+      "text": "Write the numbers from 1 to 2000 in words, one per line, with no other text.",
+      "command": null,
+      "images": 0
+     },
+     {
+      "kind": "system",
+      "subtype": "notice",
+      "time": "2026-12-05T02:46:02.872Z",
+      "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] 00 xxxxxx xxx xxxxx xxxxxx xxx xxx xxxxx (xxxxxxxx xxxx, xxx /xxxxxxx xxxxxx xxxx); xxx /xxx-xxxxx-xxxxxxxxxx:xxxxx xx xxxx xxxxx xxxxxxxxx xx xxx xxx xxx xxxx",
+      "data": null
+     },
+     {
+      "kind": "system",
+      "subtype": "notice",
+      "time": "2026-12-05T02:46:02.872Z",
+      "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxxxxxxx xxx xxxxx xxxxxxx (00 xxxxxx, 00000 xxxxxxxxxx); xxxx xxxxxx: xxxx",
+      "data": null
+     },
+     {
+      "kind": "system",
+      "subtype": "interrupt",
+      "time": "2026-12-05T09:45:40.317Z",
+      "text": null,
+      "data": {
+       "reason": "interrupted",
+       "message": null
+      }
+     },
+     {
+      "kind": "turn",
+      "time": "2026-12-05T09:45:40.317Z",
+      "durationMs": null
+     },
+     {
+      "kind": "system",
+      "subtype": "notice",
+      "time": "2026-12-05T02:46:12.936Z",
+      "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxx: xxxxx x xxxxx x/x \u00b7 xxx xx 00: xxxx \u00b7 000xx",
+      "data": null
+     },
+     {
+      "kind": "system",
+      "subtype": "notice",
+      "time": "2026-12-05T02:46:12.939Z",
+      "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xx xxxxxxxxxx: xxxxxxx xxxxxx",
+      "data": null
+     },
+     {
+      "kind": "user",
+      "id": "d91b8087-36ed-4775-9384-dce0a580b195",
+      "time": "2026-12-05T02:46:12.056Z",
+      "text": "Write the numbers from 1 to 3000 in words, one per line, with no other text.",
+      "command": null,
+      "images": 0
+     },
+     {
+      "kind": "system",
+      "subtype": "notice",
+      "time": "2026-12-05T02:46:13.178Z",
+      "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxxxxxxx xxx xxxxx xxxxxxx (00 xxxxxx, 00000 xxxxxxxxxx); xxxx xxxxxx: xxxx",
+      "data": null
+     },
+     {
+      "kind": "system",
+      "subtype": "interrupt",
+      "time": "2026-12-05T09:45:42.512Z",
+      "text": null,
+      "data": {
+       "reason": "interrupted",
+       "message": null
+      }
+     },
+     {
+      "kind": "turn",
+      "time": "2026-12-05T09:45:42.512Z",
+      "durationMs": null
+     },
+     {
+      "kind": "system",
+      "subtype": "notice",
+      "time": "2026-12-05T02:46:24.285Z",
+      "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxx: xxxxx x xxxxx x/x \u00b7 xxx xx 00: xxxx \u00b7 000xx",
+      "data": null
+     },
+     {
+      "kind": "system",
+      "subtype": "notice",
+      "time": "2026-12-05T02:46:24.287Z",
+      "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xx xxxxxxxxxx: xxxxxxx xxxxxx",
+      "data": null
+     },
+     {
+      "kind": "user",
+      "id": "394e3d64-6929-47ec-9ac7-1e4631807bc7",
+      "time": "2026-12-05T02:46:23.381Z",
+      "text": "Run the shell command `find / -name no-such-file-here` with the Bash tool in the foreground, wait for it to finish, and then reply with the single word done.",
+      "command": null,
+      "images": 0
+     },
+     {
+      "kind": "system",
+      "subtype": "notice",
+      "time": "2026-12-05T02:46:24.515Z",
+      "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxxxxxxx xxx xxxxx xxxxxxx (00 xxxxxx, 00000 xxxxxxxxxx); xxxx xxxxxx: xxxx",
+      "data": null
+     },
+     {
+      "kind": "tool",
+      "id": "toolu_018nvcshnWB4mk6CGyXVzzk1",
+      "time": "2026-12-05T02:46:25.677Z"
+     },
+     {
+      "kind": "system",
+      "subtype": "interrupt",
+      "time": "2026-12-05T09:45:45.417Z",
+      "text": null,
+      "data": {
+       "reason": "interrupted",
+       "message": null
+      }
+     },
+     {
+      "kind": "turn",
+      "time": "2026-12-05T09:45:45.417Z",
+      "durationMs": null
+     }
+    ],
+    "tools": {
+     "toolu_018nvcshnWB4mk6CGyXVzzk1": {
+      "id": "toolu_018nvcshnWB4mk6CGyXVzzk1",
+      "name": "Bash",
+      "kind": "bash",
+      "input": {
+       "command": "find / -name no-such-file-here",
+       "description": "Search whole filesystem for a nonexistent file name"
+      },
+      "parent": null,
+      "message": null,
+      "state": "running",
+      "start": "2026-12-05T02:46:25.677Z",
+      "end": null,
+      "result": null
+     }
+    }
+   },
+   "meta": {
+    "tab": "tab",
+    "kind": "claude",
+    "session": "e2200754-8ca6-4750-96aa-10dd914e2fd1",
+    "home": "{mock}/home",
+    "title": "Numbers 1 to 3000 in words",
+    "state": "idle",
+    "cwd": "{mock}/project",
+    "branch": "HEAD",
+    "environment": {
+     "cwd": "{mock}/project",
+     "isGitRepo": false,
+     "isWorktree": false,
+     "directories": []
+    },
+    "model": "claude-haiku-5-5",
+    "permissionMode": "auto",
+    "context": {
+     "tokens": 44870
+    },
+    "cost": null,
+    "compactions": 0,
+    "connectors": {
+     "pending": [],
+     "failed": [],
+     "connected": [
+      "xxx",
+      "xxxxxx-xxxxxxxxx",
+      "xxxxxx-xx-xxxxxx",
+      "xxxxxx.xx Xxxxxx Xxxx",
+      "xxxxxx.xx Xxxxxxxxxx",
+      "xxxxxx.xx xxxxxxx",
+      "xxxxx",
+      "xxxx_xxxx",
+      "xxxxxx"
+     ]
+    },
+    "files": [],
+    "prs": [],
+    "tasks": [],
+    "queue": [],
+    "turn": null,
+    "turns": 3,
+    "recap": null,
+    "status": {
+     "at": "2026-12-05T02:46:27.160Z",
+     "model": {
+      "id": "claude-haiku-5-5",
+      "name": "Haiku 5.5"
+     },
+     "effort": "medium",
+     "thinking": true,
+     "fastMode": false,
+     "outputStyle": "default",
+     "version": "2.1.337",
+     "name": "Numbers 1 to 3000 in words",
+     "contextWindow": {
+      "size": 1000000,
+      "usedPercentage": 11,
+      "remainingPercentage": 89,
+      "inputTokens": 44870,
+      "outputTokens": 94
+     },
+     "cost": {
+      "usd": 0.00689874,
+      "durationMs": 33818,
+      "apiDurationMs": 4947,
+      "linesAdded": 0,
+      "linesRemoved": 0
+     },
+     "rateLimits": {
+      "plan": null,
+      "windows": [
+       {
+        "name": "seven_day",
+        "minutes": 10080,
+        "usedPercent": 96,
+        "resetsAt": "2026-12-07T16:00:00.000Z"
+       }
+      ]
+     },
+     "workspace": {
+      "cwd": "{mock}/project",
+      "project": "{mock}/project",
+      "added": []
+     },
+     "worktree": null,
+     "pr": null
+    },
+    "wait": null,
+    "unknown": {
+     "api-request-route": 4
+    }
+   }
+  },
+  {
+   "program": {
+    "app": "claude-code",
+    "pid": 40939,
+    "state": "idle",
+    "kind": null
+   },
+   "row": {
+    "tab": "tab",
+    "kind": "claude",
+    "session": "e2200754-8ca6-4750-96aa-10dd914e2fd1",
+    "file": "{mock}/home/projects/{mock-slug}/e2200754-8ca6-4750-96aa-10dd914e2fd1.jsonl",
+    "home": "{mock}/home",
+    "title": "Numbers 1 to 3000 in words",
+    "subtitle": "Run the shell command `find / -name no-such-file-here` with the Bash tool in the foreground, wait f\u2026",
+    "state": "idle",
+    "wait": null,
+    "cwd": "{mock}/project",
+    "branch": "HEAD",
+    "prs": [],
+    "unread": false,
+    "last": "2026-12-05T09:45:45.417Z",
+    "error": null
+   },
+   "page": {
+    "tab": "tab",
+    "kind": "claude",
+    "session": "e2200754-8ca6-4750-96aa-10dd914e2fd1",
+    "title": "Numbers 1 to 3000 in words",
+    "generation": 1,
+    "total": 22,
+    "from": 0,
+    "next": 22,
+    "items": [
+     {
+      "kind": "system",
+      "subtype": "hook-error",
+      "time": "2026-12-05T02:45:57.735Z",
+      "text": "Xxxxxx xxxx xxx-xxxxxxxx xxxxxx xxxx: xxx: xxxxx xxx: xxxxx /xxxx: xxxx-xxxx xxxx xxxxxx\nxxx: /xxxx/xxxxxx/xxxxxxxx.xxxx xxxx xxx xxxxx; xxx xxxxxxxxxxx xx xxx xxxxxxx",
+      "data": {
+       "hook": "XxxxxxxXxxxx:xxxxxxx",
+       "blocking": false,
+       "tool": "6a05d908-5b16-43f7-9b5c-923e856ba16d"
+      }
+     },
+     {
+      "kind": "system",
+      "subtype": "notice",
+      "time": "2026-12-05T02:46:01.753Z",
+      "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxxxx xx xxx xxxxx-xx xxxxxxxxxx, xx xxx xxx; xxxxxxxxxxx xxx xxxxx xxxxxxx",
+      "data": null
+     },
+     {
+      "kind": "system",
+      "subtype": "notice",
+      "time": "2026-12-05T02:46:02.629Z",
+      "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxx: xxxxx x xxxxx x/x \u00b7 xxx xx 00: xxxx \u00b7 000xx",
+      "data": null
+     },
+     {
+      "kind": "system",
+      "subtype": "notice",
+      "time": "2026-12-05T02:46:02.631Z",
+      "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xx xxxxxxxxxx: xxxxxxx xxxxxx",
+      "data": null
+     },
+     {
+      "kind": "user",
+      "id": "c59b2202-ccb3-45ba-b6c0-d929e6c81edf",
+      "time": "2026-12-05T02:46:01.738Z",
+      "text": "Write the numbers from 1 to 2000 in words, one per line, with no other text.",
+      "command": null,
+      "images": 0
+     },
+     {
+      "kind": "system",
+      "subtype": "notice",
+      "time": "2026-12-05T02:46:02.872Z",
+      "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] 00 xxxxxx xxx xxxxx xxxxxx xxx xxx xxxxx (xxxxxxxx xxxx, xxx /xxxxxxx xxxxxx xxxx); xxx /xxx-xxxxx-xxxxxxxxxx:xxxxx xx xxxx xxxxx xxxxxxxxx xx xxx xxx xxx xxxx",
+      "data": null
+     },
+     {
+      "kind": "system",
+      "subtype": "notice",
+      "time": "2026-12-05T02:46:02.872Z",
+      "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxxxxxxx xxx xxxxx xxxxxxx (00 xxxxxx, 00000 xxxxxxxxxx); xxxx xxxxxx: xxxx",
+      "data": null
+     },
+     {
+      "kind": "system",
+      "subtype": "interrupt",
+      "time": "2026-12-05T09:45:40.317Z",
+      "text": null,
+      "data": {
+       "reason": "interrupted",
+       "message": null
+      }
+     },
+     {
+      "kind": "turn",
+      "time": "2026-12-05T09:45:40.317Z",
+      "durationMs": null
+     },
+     {
+      "kind": "system",
+      "subtype": "notice",
+      "time": "2026-12-05T02:46:12.936Z",
+      "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxx: xxxxx x xxxxx x/x \u00b7 xxx xx 00: xxxx \u00b7 000xx",
+      "data": null
+     },
+     {
+      "kind": "system",
+      "subtype": "notice",
+      "time": "2026-12-05T02:46:12.939Z",
+      "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xx xxxxxxxxxx: xxxxxxx xxxxxx",
+      "data": null
+     },
+     {
+      "kind": "user",
+      "id": "d91b8087-36ed-4775-9384-dce0a580b195",
+      "time": "2026-12-05T02:46:12.056Z",
+      "text": "Write the numbers from 1 to 3000 in words, one per line, with no other text.",
+      "command": null,
+      "images": 0
+     },
+     {
+      "kind": "system",
+      "subtype": "notice",
+      "time": "2026-12-05T02:46:13.178Z",
+      "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxxxxxxx xxx xxxxx xxxxxxx (00 xxxxxx, 00000 xxxxxxxxxx); xxxx xxxxxx: xxxx",
+      "data": null
+     },
+     {
+      "kind": "system",
+      "subtype": "interrupt",
+      "time": "2026-12-05T09:45:42.512Z",
+      "text": null,
+      "data": {
+       "reason": "interrupted",
+       "message": null
+      }
+     },
+     {
+      "kind": "turn",
+      "time": "2026-12-05T09:45:42.512Z",
+      "durationMs": null
+     },
+     {
+      "kind": "system",
+      "subtype": "notice",
+      "time": "2026-12-05T02:46:24.285Z",
+      "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxx: xxxxx x xxxxx x/x \u00b7 xxx xx 00: xxxx \u00b7 000xx",
+      "data": null
+     },
+     {
+      "kind": "system",
+      "subtype": "notice",
+      "time": "2026-12-05T02:46:24.287Z",
+      "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xx xxxxxxxxxx: xxxxxxx xxxxxx",
+      "data": null
+     },
+     {
+      "kind": "user",
+      "id": "394e3d64-6929-47ec-9ac7-1e4631807bc7",
+      "time": "2026-12-05T02:46:23.381Z",
+      "text": "Run the shell command `find / -name no-such-file-here` with the Bash tool in the foreground, wait for it to finish, and then reply with the single word done.",
+      "command": null,
+      "images": 0
+     },
+     {
+      "kind": "system",
+      "subtype": "notice",
+      "time": "2026-12-05T02:46:24.515Z",
+      "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxxxxxxx xxx xxxxx xxxxxxx (00 xxxxxx, 00000 xxxxxxxxxx); xxxx xxxxxx: xxxx",
+      "data": null
+     },
+     {
+      "kind": "tool",
+      "id": "toolu_018nvcshnWB4mk6CGyXVzzk1",
+      "time": "2026-12-05T02:46:25.677Z"
+     },
+     {
+      "kind": "system",
+      "subtype": "interrupt",
+      "time": "2026-12-05T02:46:31.497Z",
+      "text": null,
+      "data": {
+       "reason": "interrupted",
+       "message": "msg_011Chhp9ftVDFBF5qD9s2Qm1"
+      }
+     },
+     {
+      "kind": "turn",
+      "time": "2026-12-05T02:46:31.497Z",
+      "durationMs": null
+     }
+    ],
+    "tools": {
+     "toolu_018nvcshnWB4mk6CGyXVzzk1": {
+      "id": "toolu_018nvcshnWB4mk6CGyXVzzk1",
+      "name": "Bash",
+      "kind": "bash",
+      "input": {
+       "command": "find / -name no-such-file-here",
+       "description": "Search whole filesystem for a nonexistent file name"
+      },
+      "parent": null,
+      "message": null,
+      "state": "denied",
+      "start": "2026-12-05T02:46:25.677Z",
+      "end": "2026-12-05T02:46:31.495Z",
+      "result": {
+       "text": "The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written to the file). STOP what you are doing and wait for the user to tell you how to proceed.\n\nNote: The user's next message may contain a correction or preference. Pay close attention \u2014 if they explain what went wrong or how they'd prefer you to work, consider saving that to memory for future sessions."
+      }
+     }
+    }
+   },
+   "meta": {
+    "tab": "tab",
+    "kind": "claude",
+    "session": "e2200754-8ca6-4750-96aa-10dd914e2fd1",
+    "home": "{mock}/home",
+    "title": "Numbers 1 to 3000 in words",
+    "state": "idle",
+    "cwd": "{mock}/project",
+    "branch": "HEAD",
+    "environment": {
+     "cwd": "{mock}/project",
+     "isGitRepo": false,
+     "isWorktree": false,
+     "directories": []
+    },
+    "model": "claude-haiku-5-5",
+    "permissionMode": "auto",
+    "context": {
+     "tokens": 44870
+    },
+    "cost": null,
+    "compactions": 0,
+    "connectors": {
+     "pending": [],
+     "failed": [],
+     "connected": [
+      "xxx",
+      "xxxxxx-xxxxxxxxx",
+      "xxxxxx-xx-xxxxxx",
+      "xxxxxx.xx Xxxxxx Xxxx",
+      "xxxxxx.xx Xxxxxxxxxx",
+      "xxxxxx.xx xxxxxxx",
+      "xxxxx",
+      "xxxx_xxxx",
+      "xxxxxx"
+     ]
+    },
+    "files": [],
+    "prs": [],
+    "tasks": [],
+    "queue": [],
+    "turn": null,
+    "turns": 3,
+    "recap": null,
+    "status": {
+     "at": "2026-12-05T02:46:27.160Z",
+     "model": {
+      "id": "claude-haiku-5-5",
+      "name": "Haiku 5.5"
+     },
+     "effort": "medium",
+     "thinking": true,
+     "fastMode": false,
+     "outputStyle": "default",
+     "version": "2.1.337",
+     "name": "Numbers 1 to 3000 in words",
+     "contextWindow": {
+      "size": 1000000,
+      "usedPercentage": 11,
+      "remainingPercentage": 89,
+      "inputTokens": 44870,
+      "outputTokens": 94
+     },
+     "cost": {
+      "usd": 0.00689874,
+      "durationMs": 33818,
+      "apiDurationMs": 4947,
+      "linesAdded": 0,
+      "linesRemoved": 0
+     },
+     "rateLimits": {
+      "plan": null,
+      "windows": [
+       {
+        "name": "seven_day",
+        "minutes": 10080,
+        "usedPercent": 96,
+        "resetsAt": "2026-12-07T16:00:00.000Z"
+       }
+      ]
+     },
+     "workspace": {
+      "cwd": "{mock}/project",
+      "project": "{mock}/project",
+      "added": []
+     },
+     "worktree": null,
+     "pr": null
+    },
+    "wait": null,
+    "unknown": {
+     "api-request-route": 5
+    }
+   }
+  },
+  {
+   "program": {
+    "app": "claude-code",
+    "pid": 40939,
+    "state": "working",
+    "kind": null
+   },
+   "row": {
+    "tab": "tab",
+    "kind": "claude",
+    "session": "e2200754-8ca6-4750-96aa-10dd914e2fd1",
+    "file": "{mock}/home/projects/{mock-slug}/e2200754-8ca6-4750-96aa-10dd914e2fd1.jsonl",
+    "home": "{mock}/home",
+    "title": "Numbers 1 to 3000 in words",
+    "subtitle": "Run the shell command `find / -name no-such-file-here` with the Bash tool in the foreground, wait f\u2026",
+    "state": "working",
+    "wait": null,
+    "cwd": "{mock}/project",
+    "branch": "HEAD",
+    "prs": [],
+    "unread": false,
+    "last": "2026-12-05T09:45:45.417Z",
+    "error": null
+   },
+   "page": {
+    "tab": "tab",
+    "kind": "claude",
+    "session": "e2200754-8ca6-4750-96aa-10dd914e2fd1",
+    "title": "Numbers 1 to 3000 in words",
+    "generation": 1,
+    "total": 24,
+    "from": 0,
+    "next": 24,
+    "items": [
+     {
+      "kind": "system",
+      "subtype": "hook-error",
+      "time": "2026-12-05T02:45:57.735Z",
+      "text": "Xxxxxx xxxx xxx-xxxxxxxx xxxxxx xxxx: xxx: xxxxx xxx: xxxxx /xxxx: xxxx-xxxx xxxx xxxxxx\nxxx: /xxxx/xxxxxx/xxxxxxxx.xxxx xxxx xxx xxxxx; xxx xxxxxxxxxxx xx xxx xxxxxxx",
+      "data": {
+       "hook": "XxxxxxxXxxxx:xxxxxxx",
+       "blocking": false,
+       "tool": "6a05d908-5b16-43f7-9b5c-923e856ba16d"
+      }
+     },
+     {
+      "kind": "system",
+      "subtype": "notice",
+      "time": "2026-12-05T02:46:01.753Z",
+      "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxxxx xx xxx xxxxx-xx xxxxxxxxxx, xx xxx xxx; xxxxxxxxxxx xxx xxxxx xxxxxxx",
+      "data": null
+     },
+     {
+      "kind": "system",
+      "subtype": "notice",
+      "time": "2026-12-05T02:46:02.629Z",
+      "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxx: xxxxx x xxxxx x/x \u00b7 xxx xx 00: xxxx \u00b7 000xx",
+      "data": null
+     },
+     {
+      "kind": "system",
+      "subtype": "notice",
+      "time": "2026-12-05T02:46:02.631Z",
+      "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xx xxxxxxxxxx: xxxxxxx xxxxxx",
+      "data": null
+     },
+     {
+      "kind": "user",
+      "id": "c59b2202-ccb3-45ba-b6c0-d929e6c81edf",
+      "time": "2026-12-05T02:46:01.738Z",
+      "text": "Write the numbers from 1 to 2000 in words, one per line, with no other text.",
+      "command": null,
+      "images": 0
+     },
+     {
+      "kind": "system",
+      "subtype": "notice",
+      "time": "2026-12-05T02:46:02.872Z",
+      "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] 00 xxxxxx xxx xxxxx xxxxxx xxx xxx xxxxx (xxxxxxxx xxxx, xxx /xxxxxxx xxxxxx xxxx); xxx /xxx-xxxxx-xxxxxxxxxx:xxxxx xx xxxx xxxxx xxxxxxxxx xx xxx xxx xxx xxxx",
+      "data": null
+     },
+     {
+      "kind": "system",
+      "subtype": "notice",
+      "time": "2026-12-05T02:46:02.872Z",
+      "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxxxxxxx xxx xxxxx xxxxxxx (00 xxxxxx, 00000 xxxxxxxxxx); xxxx xxxxxx: xxxx",
+      "data": null
+     },
+     {
+      "kind": "system",
+      "subtype": "interrupt",
+      "time": "2026-12-05T09:45:40.317Z",
+      "text": null,
+      "data": {
+       "reason": "interrupted",
+       "message": null
+      }
+     },
+     {
+      "kind": "turn",
+      "time": "2026-12-05T09:45:40.317Z",
+      "durationMs": null
+     },
+     {
+      "kind": "system",
+      "subtype": "notice",
+      "time": "2026-12-05T02:46:12.936Z",
+      "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxx: xxxxx x xxxxx x/x \u00b7 xxx xx 00: xxxx \u00b7 000xx",
+      "data": null
+     },
+     {
+      "kind": "system",
+      "subtype": "notice",
+      "time": "2026-12-05T02:46:12.939Z",
+      "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xx xxxxxxxxxx: xxxxxxx xxxxxx",
+      "data": null
+     },
+     {
+      "kind": "user",
+      "id": "d91b8087-36ed-4775-9384-dce0a580b195",
+      "time": "2026-12-05T02:46:12.056Z",
+      "text": "Write the numbers from 1 to 3000 in words, one per line, with no other text.",
+      "command": null,
+      "images": 0
+     },
+     {
+      "kind": "system",
+      "subtype": "notice",
+      "time": "2026-12-05T02:46:13.178Z",
+      "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxxxxxxx xxx xxxxx xxxxxxx (00 xxxxxx, 00000 xxxxxxxxxx); xxxx xxxxxx: xxxx",
+      "data": null
+     },
+     {
+      "kind": "system",
+      "subtype": "interrupt",
+      "time": "2026-12-05T09:45:42.512Z",
+      "text": null,
+      "data": {
+       "reason": "interrupted",
+       "message": null
+      }
+     },
+     {
+      "kind": "turn",
+      "time": "2026-12-05T09:45:42.512Z",
+      "durationMs": null
+     },
+     {
+      "kind": "system",
+      "subtype": "notice",
+      "time": "2026-12-05T02:46:24.285Z",
+      "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxx: xxxxx x xxxxx x/x \u00b7 xxx xx 00: xxxx \u00b7 000xx",
+      "data": null
+     },
+     {
+      "kind": "system",
+      "subtype": "notice",
+      "time": "2026-12-05T02:46:24.287Z",
+      "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xx xxxxxxxxxx: xxxxxxx xxxxxx",
+      "data": null
+     },
+     {
+      "kind": "user",
+      "id": "394e3d64-6929-47ec-9ac7-1e4631807bc7",
+      "time": "2026-12-05T02:46:23.381Z",
+      "text": "Run the shell command `find / -name no-such-file-here` with the Bash tool in the foreground, wait for it to finish, and then reply with the single word done.",
+      "command": null,
+      "images": 0
+     },
+     {
+      "kind": "system",
+      "subtype": "notice",
+      "time": "2026-12-05T02:46:24.515Z",
+      "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxxxxxxx xxx xxxxx xxxxxxx (00 xxxxxx, 00000 xxxxxxxxxx); xxxx xxxxxx: xxxx",
+      "data": null
+     },
+     {
+      "kind": "tool",
+      "id": "toolu_018nvcshnWB4mk6CGyXVzzk1",
+      "time": "2026-12-05T02:46:25.677Z"
+     },
+     {
+      "kind": "system",
+      "subtype": "interrupt",
+      "time": "2026-12-05T02:46:31.497Z",
+      "text": null,
+      "data": {
+       "reason": "interrupted",
+       "message": "msg_011Chhp9ftVDFBF5qD9s2Qm1"
+      }
+     },
+     {
+      "kind": "turn",
+      "time": "2026-12-05T02:46:31.497Z",
+      "durationMs": null
+     },
+     {
+      "kind": "system",
+      "subtype": "notice",
+      "time": "2026-12-05T02:46:41.067Z",
+      "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxx: xxxxx x xxxxx x/x \u00b7 xxx xx 00: xxxx \u00b7 000xx",
+      "data": null
+     },
+     {
+      "kind": "system",
+      "subtype": "notice",
+      "time": "2026-12-05T02:46:41.068Z",
+      "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xx xxxxxxxxxx: xxxxxxx xxxxxx",
+      "data": null
+     }
+    ],
+    "tools": {
+     "toolu_018nvcshnWB4mk6CGyXVzzk1": {
+      "id": "toolu_018nvcshnWB4mk6CGyXVzzk1",
+      "name": "Bash",
+      "kind": "bash",
+      "input": {
+       "command": "find / -name no-such-file-here",
+       "description": "Search whole filesystem for a nonexistent file name"
+      },
+      "parent": null,
+      "message": null,
+      "state": "denied",
+      "start": "2026-12-05T02:46:25.677Z",
+      "end": "2026-12-05T02:46:31.495Z",
+      "result": {
+       "text": "The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written to the file). STOP what you are doing and wait for the user to tell you how to proceed.\n\nNote: The user's next message may contain a correction or preference. Pay close attention \u2014 if they explain what went wrong or how they'd prefer you to work, consider saving that to memory for future sessions."
+      }
+     }
+    }
+   },
+   "meta": {
+    "tab": "tab",
+    "kind": "claude",
+    "session": "e2200754-8ca6-4750-96aa-10dd914e2fd1",
+    "home": "{mock}/home",
+    "title": "Numbers 1 to 3000 in words",
+    "state": "working",
+    "cwd": "{mock}/project",
+    "branch": "HEAD",
+    "environment": {
+     "cwd": "{mock}/project",
+     "isGitRepo": false,
+     "isWorktree": false,
+     "directories": []
+    },
+    "model": "claude-haiku-5-5",
+    "permissionMode": "auto",
+    "context": {
+     "tokens": 44870
+    },
+    "cost": null,
+    "compactions": 0,
+    "connectors": {
+     "pending": [],
+     "failed": [],
+     "connected": [
+      "xxx",
+      "xxxxxx-xxxxxxxxx",
+      "xxxxxx-xx-xxxxxx",
+      "xxxxxx.xx Xxxxxx Xxxx",
+      "xxxxxx.xx Xxxxxxxxxx",
+      "xxxxxx.xx xxxxxxx",
+      "xxxxx",
+      "xxxx_xxxx",
+      "xxxxxx"
+     ]
+    },
+    "files": [],
+    "prs": [],
+    "tasks": [],
+    "queue": [],
+    "turn": null,
+    "turns": 3,
+    "recap": null,
+    "status": {
+     "at": "2026-12-05T02:46:27.160Z",
+     "model": {
+      "id": "claude-haiku-5-5",
+      "name": "Haiku 5.5"
+     },
+     "effort": "medium",
+     "thinking": true,
+     "fastMode": false,
+     "outputStyle": "default",
+     "version": "2.1.337",
+     "name": "Numbers 1 to 3000 in words",
+     "contextWindow": {
+      "size": 1000000,
+      "usedPercentage": 11,
+      "remainingPercentage": 89,
+      "inputTokens": 44870,
+      "outputTokens": 94
+     },
+     "cost": {
+      "usd": 0.00689874,
+      "durationMs": 33818,
+      "apiDurationMs": 4947,
+      "linesAdded": 0,
+      "linesRemoved": 0
+     },
+     "rateLimits": {
+      "plan": null,
+      "windows": [
+       {
+        "name": "seven_day",
+        "minutes": 10080,
+        "usedPercent": 96,
+        "resetsAt": "2026-12-07T16:00:00.000Z"
+       }
+      ]
+     },
+     "workspace": {
+      "cwd": "{mock}/project",
+      "project": "{mock}/project",
+      "added": []
+     },
+     "worktree": null,
+     "pr": null
+    },
+    "wait": null,
+    "unknown": {
+     "api-request-route": 5
+    }
+   }
+  }
+ ]
+}
