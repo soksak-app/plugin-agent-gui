@@ -64,6 +64,10 @@ body { background: var(--card); }
 .g-empty { text-align: center; padding: 8px; }
 .g-wait { border: var(--bw) solid color-mix(in srgb, var(--focus) 55%, transparent); border-radius: var(--r); padding: 10px; }
 .g-wait > .set-group { margin: 0; }
+.g-choice { display: flex; align-items: center; gap: 12px; padding: 10px 14px; }
+.g-choice + .g-choice { border-top: var(--bw) solid var(--edge); }
+.g-choice__text { flex: 1 1 auto; min-width: 0; margin: 0; white-space: normal; overflow-wrap: break-word; font-weight: 600; color: var(--fg); }
+.g-choice > .set-btn { flex: none; }
 .g-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .g-foot { border-top: var(--bw) solid var(--rule); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; flex: none; }
 .g-status { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }

@@ -112,4 +112,16 @@ describe("respond", () => {
       { tab: "t", action: "cancel", expect: EXPECT },
     ]);
   });
+
+  it("wraps the text of each choice and never cuts it, whatever the width of the card", async () => {
+    const { root } = await waiting(screenWait());
+    const rows = [...root.querySelectorAll<HTMLElement>('[data-expose="agent-gui.wait"] [data-choice]')];
+    expect(rows.map((row) => row.querySelector(".g-choice__text")?.textContent)).toEqual(CHOICES.map((choice) => choice.text));
+    for (const row of rows) {
+      const style = getComputedStyle(row.querySelector(".g-choice__text")!);
+      expect(style.whiteSpace).not.toBe("nowrap");
+      expect(style.textOverflow).not.toBe("ellipsis");
+      expect(row.querySelector('[data-expose="agent-gui.wait.choice"]')!.textContent).toBe("선택");
+    }
+  });
 });

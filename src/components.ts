@@ -338,10 +338,11 @@ export function createComponents(ui: Kit) {
         view.subject === null ? null : CodeBlock(view.subject.split("\n"), "subject"),
         view.plan === null ? null : el("div", { class: "g-sub plan" }, Markdown(view.plan)),
       ].filter((node): node is HTMLElement => node !== null);
-      // A choice is a Row with its text and the Button 선택; a text that its place cuts keeps the whole text as its title.
-      const named = (row: HTMLElement, title: string) => { row.querySelector<HTMLElement>(".set-row__name")?.setAttribute("title", title); return row; };
-      const rows = view.choices.map((choice) => named(ui.Row({ label: choice.text,
-        control: ui.Button({ label: "선택", title: choice.text, variant: choice.current ? "primary" : "secondary", size: "sm", command: "agent-gui.answer", params: { index: choice.index, text: choice.text }, expose: "agent-gui.wait.choice" }) }), choice.text));
+      // A choice is a row of the box with its text, which wraps and is never cut, because the person reads it to answer, and the Button 선택;
+      // the kit has no row whose label wraps, so the row is a shape of agent-gui in the box of the Section.
+      const rows = view.choices.map((choice) => el("div", { class: "g-choice", "data-choice": String(choice.index) },
+        el("p", { class: "g-choice__text" }, choice.text),
+        ui.Button({ label: "선택", title: choice.text, variant: choice.current ? "primary" : "secondary", size: "sm", command: "agent-gui.answer", params: { index: choice.index, text: choice.text }, expose: "agent-gui.wait.choice" })));
       const after: HTMLElement[] = [];
       if (view.field !== null) {
         const params: Record<string, unknown> = { action: view.field.action };
