@@ -65,7 +65,7 @@ describe("resume", () => {
     port.answer("agents.session.resume", () => { throw new Error("the terminal session of tab t has ended; resume in a new tab"); });
     await expect(page.commands["agent-gui.resume"]({})).rejects.toThrow("the terminal session of tab t has ended; resume in a new tab");
     expect(page.status()).toMatchObject({ tab: "t", error: "재개하지 못했다: the terminal session of tab t has ended; resume in a new tab" });
-    expect(root.querySelector<HTMLElement>(".error")!.hidden).toBe(false);
+    expect(root.querySelector<HTMLElement>(".read-error")!.hidden).toBe(false);
   });
 
   it("refuses a reply that names another tab than its own", async () => {

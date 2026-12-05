@@ -67,8 +67,8 @@ body { font: 13px/1.5 -apple-system, BlinkMacSystemFont, sans-serif; color: var(
 .head .title { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .head .state { opacity: .7; font-size: 12px; }
 .head button { font: inherit; font-size: 12px; padding: 1px 8px; }
-.error { padding: 4px 10px; color: #c0392b; font-size: 12px; display: flex; gap: 8px; align-items: center; }
-.error button, .ended button { font: inherit; font-size: 12px; padding: 0 8px; }
+.read-error { padding: 4px 10px; color: #c0392b; font-size: 12px; display: flex; gap: 8px; align-items: center; }
+.read-error button, .ended button { font: inherit; font-size: 12px; padding: 0 8px; }
 .ended { padding: 4px 10px; font-size: 12px; background: color-mix(in srgb, currentColor 8%, transparent); display: flex; gap: 8px; align-items: center; }
 .row.user[data-source="terminal"] .source { font-size: 11px; opacity: .65; }
 .body { flex: 1; display: flex; min-height: 0; }
@@ -117,7 +117,8 @@ export function startPage({ port, root, tab, now = () => Date.now() }: {
   const panelToggle = control(el("button", { type: "button", title: "세션 패널" }, "패널"), "agent-gui.panel", "agent-gui.panel.toggle", { open: false });
   const errorText = el("span", { class: "text" });
   const reread = control(el("button", { type: "button" }, "다시 읽기"), "agent-gui.reconnect", "agent-gui.reconnect");
-  const error = el("div", { class: "error", hidden: true }, errorText, reread);
+  // The line of a refused read; its class is its own, so no row of the conversation takes its style.
+  const error = el("div", { class: "read-error", hidden: true }, errorText, reread);
   // The line of an ended agent; the GUI follows the tab again when an agent runs there again.
   const endedText = el("span", {});
   // 재개 resumes the session of the last meta values in the terminal tab, at the prompt of its shell.

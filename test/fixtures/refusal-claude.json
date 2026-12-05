@@ -1,0 +1,1912 @@
+{
+ "source": "a recorded Claude Code session",
+ "turns": [
+  {
+   "text": "Read the file /nonexistent-dir/x.txt with the Read tool and tell me what happened.",
+   "before": {
+    "row": {
+     "tab": "tab",
+     "kind": "claude",
+     "session": "dcc835df-f4f2-419d-9aec-819c6dd7eefe",
+     "file": null,
+     "home": "{mock}/home",
+     "title": "xxxx-xxxxxxx-x000xx-x0",
+     "subtitle": null,
+     "state": "idle",
+     "wait": null,
+     "cwd": "{mock}/project",
+     "branch": null,
+     "prs": [],
+     "unread": false,
+     "last": null,
+     "error": null
+    },
+    "page": {
+     "tab": "tab",
+     "kind": "claude",
+     "session": "dcc835df-f4f2-419d-9aec-819c6dd7eefe",
+     "title": "xxxx-xxxxxxx-x000xx-x0",
+     "total": 0,
+     "from": 0,
+     "next": 0,
+     "items": [],
+     "tools": {}
+    },
+    "meta": {
+     "tab": "tab",
+     "kind": "claude",
+     "session": "dcc835df-f4f2-419d-9aec-819c6dd7eefe",
+     "home": "{mock}/home",
+     "title": "xxxx-xxxxxxx-x000xx-x0",
+     "state": "idle",
+     "cwd": null,
+     "branch": null,
+     "environment": null,
+     "model": null,
+     "permissionMode": null,
+     "context": null,
+     "cost": null,
+     "compactions": 0,
+     "connectors": {
+      "pending": [],
+      "failed": [],
+      "connected": []
+     },
+     "files": [],
+     "prs": [],
+     "tasks": [],
+     "queue": [],
+     "turn": null,
+     "turns": 0,
+     "recap": null,
+     "status": {
+      "at": "2026-12-05T09:04:36.356Z",
+      "model": {
+       "id": "claude-haiku-5-5",
+       "name": "Haiku 5.5"
+      },
+      "effort": "medium",
+      "thinking": true,
+      "fastMode": false,
+      "outputStyle": "default",
+      "version": "2.1.337",
+      "name": null,
+      "contextWindow": {
+       "size": 1000000,
+       "usedPercentage": null,
+       "remainingPercentage": null,
+       "inputTokens": 0,
+       "outputTokens": 0
+      },
+      "cost": {
+       "usd": 0,
+       "durationMs": 5566,
+       "apiDurationMs": 0,
+       "linesAdded": 0,
+       "linesRemoved": 0
+      },
+      "rateLimits": {
+       "seven_day": {
+        "used_percentage": 12,
+        "resets_at": 1796684400
+       }
+      },
+      "workspace": {
+       "cwd": "{mock}/project",
+       "project": "{mock}/project",
+       "added": []
+      },
+      "worktree": null,
+      "pr": null
+     },
+     "wait": null,
+     "unknown": {}
+    }
+   },
+   "blocked": [
+    {
+     "program": {
+      "app": "claude-code",
+      "pid": 21694,
+      "state": "blocked",
+      "kind": "permission"
+     },
+     "look": {
+      "row": {
+       "tab": "tab",
+       "kind": "claude",
+       "session": "dcc835df-f4f2-419d-9aec-819c6dd7eefe",
+       "file": "{mock}/home/projects/{mock-slug}/dcc835df-f4f2-419d-9aec-819c6dd7eefe.jsonl",
+       "home": "{mock}/home",
+       "title": "Read nonexistent file error",
+       "subtitle": "Read: /nonexistent-dir/x.txt",
+       "state": "waiting",
+       "wait": "permission",
+       "cwd": "{mock}/project",
+       "branch": "HEAD",
+       "prs": [],
+       "unread": false,
+       "last": "2026-12-05T09:04:42.266Z",
+       "error": null
+      },
+      "page": {
+       "tab": "tab",
+       "kind": "claude",
+       "session": "dcc835df-f4f2-419d-9aec-819c6dd7eefe",
+       "title": "Read nonexistent file error",
+       "total": 9,
+       "from": 0,
+       "next": 9,
+       "items": [
+        {
+         "kind": "system",
+         "subtype": "hook-error",
+         "time": "2026-12-05T09:04:35.944Z",
+         "text": "Xxxxxx xxxx xxx-xxxxxxxx xxxxxx xxxx: xxx: xxxxx xxx: xxxxx /xxxx: xxxx-xxxx xxxx xxxxxx\nxxx: /xxxx/xxxxxx/xxxxxxxx.xxxx xxxx xxx xxxxx; xxx xxxxxxxxxxx xx xxx xxxxxxx",
+         "data": {
+          "hook": "XxxxxxxXxxxx:xxxxxxx",
+          "blocking": false,
+          "tool": "0c4b5b0d-7fe1-443c-af68-57435b5af050"
+         }
+        },
+        {
+         "kind": "system",
+         "subtype": "notice",
+         "time": "2026-12-05T09:04:39.191Z",
+         "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxxxx xx xxx xxxxx-xx xxxxxxxxxx, xx xxx xxx; xxxxxxxxxxx xxx xxxxx xxxxxxx",
+         "data": null
+        },
+        {
+         "kind": "system",
+         "subtype": "notice",
+         "time": "2026-12-05T09:04:40.004Z",
+         "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxx: xxxxx x xxxxx x/x · xxx xx 00: xxxx · 000xx",
+         "data": null
+        },
+        {
+         "kind": "system",
+         "subtype": "notice",
+         "time": "2026-12-05T09:04:40.007Z",
+         "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xx xxxxxxxxxx: xxxxxxx xxxxxx",
+         "data": null
+        },
+        {
+         "kind": "user",
+         "id": "e2678a00-7b30-4a9a-ac5d-14a1434aab0a",
+         "time": "2026-12-05T09:04:39.177Z",
+         "text": "Read the file /nonexistent-dir/x.txt with the Read tool and tell me what happened.",
+         "command": null,
+         "images": 0
+        },
+        {
+         "kind": "system",
+         "subtype": "notice",
+         "time": "2026-12-05T09:04:40.243Z",
+         "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] 00 xxxxxx xxx xxxxx xxxxxx xxx xxx xxxxx (xxxxxxxx xxxx, xxx /xxxxxxx xxxxxx xxxx); xxx /xxx-xxxxx-xxxxxxxxxx:xxxxx xx xxxx xxxxx xxxxxxxxx xx xxx xxx xxx xxxx",
+         "data": null
+        },
+        {
+         "kind": "system",
+         "subtype": "notice",
+         "time": "2026-12-05T09:04:40.243Z",
+         "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxxxxxxx xxx xxxxx xxxxxxx (00 xxxxxx, 00000 xxxxxxxxxx); xxxx xxxxxx: xxxx",
+         "data": null
+        },
+        {
+         "kind": "thinking",
+         "id": "93deb11f-dbd1-44d8-8a14-4853e738358c:0",
+         "time": "2026-12-05T09:04:41.675Z",
+         "text": "",
+         "durationMs": 393,
+         "model": null
+        },
+        {
+         "kind": "tool",
+         "id": "toolu_01QYy8b1CPwNGBm4m2oAt1ht",
+         "time": "2026-12-05T09:04:41.785Z"
+        }
+       ],
+       "tools": {
+        "toolu_01QYy8b1CPwNGBm4m2oAt1ht": {
+         "id": "toolu_01QYy8b1CPwNGBm4m2oAt1ht",
+         "name": "Read",
+         "kind": "read",
+         "input": {
+          "file_path": "/nonexistent-dir/x.txt"
+         },
+         "parent": null,
+         "message": null,
+         "state": "running",
+         "start": "2026-12-05T09:04:41.785Z",
+         "end": null,
+         "result": null
+        }
+       }
+      },
+      "meta": {
+       "tab": "tab",
+       "kind": "claude",
+       "session": "dcc835df-f4f2-419d-9aec-819c6dd7eefe",
+       "home": "{mock}/home",
+       "title": "Read nonexistent file error",
+       "state": "waiting",
+       "cwd": "{mock}/project",
+       "branch": "HEAD",
+       "environment": {
+        "cwd": "{mock}/project",
+        "isGitRepo": false,
+        "isWorktree": false,
+        "directories": []
+       },
+       "model": "claude-haiku-5-5",
+       "permissionMode": "default",
+       "context": {
+        "tokens": 43272
+       },
+       "cost": null,
+       "compactions": 0,
+       "connectors": {
+        "pending": [],
+        "failed": [],
+        "connected": [
+         "xxx",
+         "xxxxxx-xxxxxxxxx",
+         "xxxxxx-xx-xxxxxx",
+         "xxxxxx.xx Xxxxxx Xxxx",
+         "xxxxxx.xx Xxxxxxxxxx",
+         "xxxxx",
+         "xxxx_xxxx",
+         "xxxxxx"
+        ]
+       },
+       "files": [],
+       "prs": [],
+       "tasks": [],
+       "queue": [],
+       "turn": {
+        "start": "2026-12-05T09:04:39.177Z",
+        "prompt": "e2678a00-7b30-4a9a-ac5d-14a1434aab0a"
+       },
+       "turns": 0,
+       "recap": null,
+       "status": {
+        "at": "2026-12-05T09:04:41.709Z",
+        "model": {
+         "id": "claude-haiku-5-5",
+         "name": "Haiku 5.5"
+        },
+        "effort": "medium",
+        "thinking": true,
+        "fastMode": false,
+        "outputStyle": "default",
+        "version": "2.1.337",
+        "name": "Read nonexistent file error",
+        "contextWindow": {
+         "size": 1000000,
+         "usedPercentage": null,
+         "remainingPercentage": null,
+         "inputTokens": 0,
+         "outputTokens": 0
+        },
+        "cost": {
+         "usd": 0.0008676000000000001,
+         "durationMs": 10937,
+         "apiDurationMs": 1036,
+         "linesAdded": 0,
+         "linesRemoved": 0
+        },
+        "rateLimits": {
+         "seven_day": {
+          "used_percentage": 12,
+          "resets_at": 1796684400
+         }
+        },
+        "workspace": {
+         "cwd": "{mock}/project",
+         "project": "{mock}/project",
+         "added": []
+        },
+        "worktree": null,
+        "pr": null
+       },
+       "wait": {
+        "kind": "permission",
+        "tool": "Read",
+        "message": "Read: /nonexistent-dir/x.txt",
+        "time": "2026-12-05T09:04:42.266Z"
+       },
+       "unknown": {
+        "api-request-route": 2
+       }
+      }
+     }
+    }
+   ],
+   "after": {
+    "row": {
+     "tab": "tab",
+     "kind": "claude",
+     "session": "dcc835df-f4f2-419d-9aec-819c6dd7eefe",
+     "file": "{mock}/home/projects/{mock-slug}/dcc835df-f4f2-419d-9aec-819c6dd7eefe.jsonl",
+     "home": "{mock}/home",
+     "title": "Read nonexistent file error",
+     "subtitle": "Xxxx 가가가 `/xxxxxxxxxxx-xxx/x.xxx`가 가가 가가가, \"Xxxx xxxx xxx xxxxx\"가가 가가가 가가가가가. 가가가 가가가 가가가 가가 가가 가가가…",
+     "state": "idle",
+     "wait": null,
+     "cwd": "{mock}/project",
+     "branch": "HEAD",
+     "prs": [],
+     "unread": false,
+     "last": "2026-12-05T09:04:47.696Z",
+     "error": null
+    },
+    "page": {
+     "tab": "tab",
+     "kind": "claude",
+     "session": "dcc835df-f4f2-419d-9aec-819c6dd7eefe",
+     "title": "Read nonexistent file error",
+     "total": 11,
+     "from": 0,
+     "next": 11,
+     "items": [
+      {
+       "kind": "system",
+       "subtype": "hook-error",
+       "time": "2026-12-05T09:04:35.944Z",
+       "text": "Xxxxxx xxxx xxx-xxxxxxxx xxxxxx xxxx: xxx: xxxxx xxx: xxxxx /xxxx: xxxx-xxxx xxxx xxxxxx\nxxx: /xxxx/xxxxxx/xxxxxxxx.xxxx xxxx xxx xxxxx; xxx xxxxxxxxxxx xx xxx xxxxxxx",
+       "data": {
+        "hook": "XxxxxxxXxxxx:xxxxxxx",
+        "blocking": false,
+        "tool": "0c4b5b0d-7fe1-443c-af68-57435b5af050"
+       }
+      },
+      {
+       "kind": "system",
+       "subtype": "notice",
+       "time": "2026-12-05T09:04:39.191Z",
+       "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxxxx xx xxx xxxxx-xx xxxxxxxxxx, xx xxx xxx; xxxxxxxxxxx xxx xxxxx xxxxxxx",
+       "data": null
+      },
+      {
+       "kind": "system",
+       "subtype": "notice",
+       "time": "2026-12-05T09:04:40.004Z",
+       "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxx: xxxxx x xxxxx x/x · xxx xx 00: xxxx · 000xx",
+       "data": null
+      },
+      {
+       "kind": "system",
+       "subtype": "notice",
+       "time": "2026-12-05T09:04:40.007Z",
+       "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xx xxxxxxxxxx: xxxxxxx xxxxxx",
+       "data": null
+      },
+      {
+       "kind": "user",
+       "id": "e2678a00-7b30-4a9a-ac5d-14a1434aab0a",
+       "time": "2026-12-05T09:04:39.177Z",
+       "text": "Read the file /nonexistent-dir/x.txt with the Read tool and tell me what happened.",
+       "command": null,
+       "images": 0
+      },
+      {
+       "kind": "system",
+       "subtype": "notice",
+       "time": "2026-12-05T09:04:40.243Z",
+       "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] 00 xxxxxx xxx xxxxx xxxxxx xxx xxx xxxxx (xxxxxxxx xxxx, xxx /xxxxxxx xxxxxx xxxx); xxx /xxx-xxxxx-xxxxxxxxxx:xxxxx xx xxxx xxxxx xxxxxxxxx xx xxx xxx xxx xxxx",
+       "data": null
+      },
+      {
+       "kind": "system",
+       "subtype": "notice",
+       "time": "2026-12-05T09:04:40.243Z",
+       "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxxxxxxx xxx xxxxx xxxxxxx (00 xxxxxx, 00000 xxxxxxxxxx); xxxx xxxxxx: xxxx",
+       "data": null
+      },
+      {
+       "kind": "thinking",
+       "id": "93deb11f-dbd1-44d8-8a14-4853e738358c:0",
+       "time": "2026-12-05T09:04:41.675Z",
+       "text": "",
+       "durationMs": 393,
+       "model": null
+      },
+      {
+       "kind": "tool",
+       "id": "toolu_01QYy8b1CPwNGBm4m2oAt1ht",
+       "time": "2026-12-05T09:04:41.785Z"
+      },
+      {
+       "kind": "text",
+       "id": "e0f25aef-b2f3-44e9-b100-f45ac0f21dc2:0",
+       "time": "2026-12-05T09:04:47.393Z",
+       "text": "Xxxx 가가가 `/xxxxxxxxxxx-xxx/x.xxx`가 가가 가가가, \"Xxxx xxxx xxx xxxxx\"가가 가가가 가가가가가. 가가가 가가가 가가가 가가 가가 가가가가가.\n\n가 가가가 가가가가 `/xxxxxxxxxxx-xxx`가 가가가가 가가 가가가 가가가. 가가 가가 가가가가가 `{mock}/project`가가.\n\n가가가 가가가가가 가가가 가가가 가가가 가가 가가가. 가가 가가가가 가가 가가가가 가가가 가 가가 가가가.",
+       "durationMs": null,
+       "model": null
+      },
+      {
+       "kind": "turn",
+       "time": "2026-12-05T09:04:47.696Z",
+       "durationMs": 5720
+      }
+     ],
+     "tools": {
+      "toolu_01QYy8b1CPwNGBm4m2oAt1ht": {
+       "id": "toolu_01QYy8b1CPwNGBm4m2oAt1ht",
+       "name": "Read",
+       "kind": "read",
+       "input": {
+        "file_path": "/nonexistent-dir/x.txt"
+       },
+       "parent": null,
+       "message": null,
+       "state": "failed",
+       "start": "2026-12-05T09:04:41.785Z",
+       "end": "2026-12-05T09:04:45.034Z",
+       "result": {
+        "text": "File does not exist. Note: your current working directory is {mock}/project."
+       }
+      }
+     }
+    },
+    "meta": {
+     "tab": "tab",
+     "kind": "claude",
+     "session": "dcc835df-f4f2-419d-9aec-819c6dd7eefe",
+     "home": "{mock}/home",
+     "title": "Read nonexistent file error",
+     "state": "idle",
+     "cwd": "{mock}/project",
+     "branch": "HEAD",
+     "environment": {
+      "cwd": "{mock}/project",
+      "isGitRepo": false,
+      "isWorktree": false,
+      "directories": []
+     },
+     "model": "claude-haiku-5-5",
+     "permissionMode": "default",
+     "context": {
+      "tokens": 43515
+     },
+     "cost": null,
+     "compactions": 0,
+     "connectors": {
+      "pending": [],
+      "failed": [],
+      "connected": [
+       "xxx",
+       "xxxxxx-xxxxxxxxx",
+       "xxxxxx-xx-xxxxxx",
+       "xxxxxx.xx Xxxxxx Xxxx",
+       "xxxxxx.xx Xxxxxxxxxx",
+       "xxxxx",
+       "xxxx_xxxx",
+       "xxxxxx"
+      ]
+     },
+     "files": [],
+     "prs": [],
+     "tasks": [],
+     "queue": [],
+     "turn": null,
+     "turns": 1,
+     "recap": null,
+     "status": {
+      "at": "2026-12-05T09:04:47.865Z",
+      "model": {
+       "id": "claude-haiku-5-5",
+       "name": "Haiku 5.5"
+      },
+      "effort": "medium",
+      "thinking": true,
+      "fastMode": false,
+      "outputStyle": "default",
+      "version": "2.1.337",
+      "name": "Read nonexistent file error",
+      "contextWindow": {
+       "size": 1000000,
+       "usedPercentage": 11,
+       "remainingPercentage": 89,
+       "inputTokens": 43515,
+       "outputTokens": 256
+      },
+      "cost": {
+       "usd": 0.005835910000000001,
+       "durationMs": 17093,
+       "apiDurationMs": 4853,
+       "linesAdded": 0,
+       "linesRemoved": 0
+      },
+      "rateLimits": {
+       "seven_day": {
+        "used_percentage": 12,
+        "resets_at": 1796684400
+       }
+      },
+      "workspace": {
+       "cwd": "{mock}/project",
+       "project": "{mock}/project",
+       "added": []
+      },
+      "worktree": null,
+      "pr": null
+     },
+     "wait": null,
+     "unknown": {
+      "api-request-route": 3
+     }
+    }
+   }
+  },
+  {
+   "text": "Run the shell command: touch probe-file.txt",
+   "before": {
+    "row": {
+     "tab": "tab",
+     "kind": "claude",
+     "session": "dcc835df-f4f2-419d-9aec-819c6dd7eefe",
+     "file": "{mock}/home/projects/{mock-slug}/dcc835df-f4f2-419d-9aec-819c6dd7eefe.jsonl",
+     "home": "{mock}/home",
+     "title": "Read nonexistent file error",
+     "subtitle": "Xxxx 가가가 `/xxxxxxxxxxx-xxx/x.xxx`가 가가 가가가, \"Xxxx xxxx xxx xxxxx\"가가 가가가 가가가가가. 가가가 가가가 가가가 가가 가가 가가가…",
+     "state": "idle",
+     "wait": null,
+     "cwd": "{mock}/project",
+     "branch": "HEAD",
+     "prs": [],
+     "unread": false,
+     "last": "2026-12-05T09:04:47.696Z",
+     "error": null
+    },
+    "page": {
+     "tab": "tab",
+     "kind": "claude",
+     "session": "dcc835df-f4f2-419d-9aec-819c6dd7eefe",
+     "title": "Read nonexistent file error",
+     "total": 11,
+     "from": 0,
+     "next": 11,
+     "items": [
+      {
+       "kind": "system",
+       "subtype": "hook-error",
+       "time": "2026-12-05T09:04:35.944Z",
+       "text": "Xxxxxx xxxx xxx-xxxxxxxx xxxxxx xxxx: xxx: xxxxx xxx: xxxxx /xxxx: xxxx-xxxx xxxx xxxxxx\nxxx: /xxxx/xxxxxx/xxxxxxxx.xxxx xxxx xxx xxxxx; xxx xxxxxxxxxxx xx xxx xxxxxxx",
+       "data": {
+        "hook": "XxxxxxxXxxxx:xxxxxxx",
+        "blocking": false,
+        "tool": "0c4b5b0d-7fe1-443c-af68-57435b5af050"
+       }
+      },
+      {
+       "kind": "system",
+       "subtype": "notice",
+       "time": "2026-12-05T09:04:39.191Z",
+       "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxxxx xx xxx xxxxx-xx xxxxxxxxxx, xx xxx xxx; xxxxxxxxxxx xxx xxxxx xxxxxxx",
+       "data": null
+      },
+      {
+       "kind": "system",
+       "subtype": "notice",
+       "time": "2026-12-05T09:04:40.004Z",
+       "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxx: xxxxx x xxxxx x/x · xxx xx 00: xxxx · 000xx",
+       "data": null
+      },
+      {
+       "kind": "system",
+       "subtype": "notice",
+       "time": "2026-12-05T09:04:40.007Z",
+       "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xx xxxxxxxxxx: xxxxxxx xxxxxx",
+       "data": null
+      },
+      {
+       "kind": "user",
+       "id": "e2678a00-7b30-4a9a-ac5d-14a1434aab0a",
+       "time": "2026-12-05T09:04:39.177Z",
+       "text": "Read the file /nonexistent-dir/x.txt with the Read tool and tell me what happened.",
+       "command": null,
+       "images": 0
+      },
+      {
+       "kind": "system",
+       "subtype": "notice",
+       "time": "2026-12-05T09:04:40.243Z",
+       "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] 00 xxxxxx xxx xxxxx xxxxxx xxx xxx xxxxx (xxxxxxxx xxxx, xxx /xxxxxxx xxxxxx xxxx); xxx /xxx-xxxxx-xxxxxxxxxx:xxxxx xx xxxx xxxxx xxxxxxxxx xx xxx xxx xxx xxxx",
+       "data": null
+      },
+      {
+       "kind": "system",
+       "subtype": "notice",
+       "time": "2026-12-05T09:04:40.243Z",
+       "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxxxxxxx xxx xxxxx xxxxxxx (00 xxxxxx, 00000 xxxxxxxxxx); xxxx xxxxxx: xxxx",
+       "data": null
+      },
+      {
+       "kind": "thinking",
+       "id": "93deb11f-dbd1-44d8-8a14-4853e738358c:0",
+       "time": "2026-12-05T09:04:41.675Z",
+       "text": "",
+       "durationMs": 393,
+       "model": null
+      },
+      {
+       "kind": "tool",
+       "id": "toolu_01QYy8b1CPwNGBm4m2oAt1ht",
+       "time": "2026-12-05T09:04:41.785Z"
+      },
+      {
+       "kind": "text",
+       "id": "e0f25aef-b2f3-44e9-b100-f45ac0f21dc2:0",
+       "time": "2026-12-05T09:04:47.393Z",
+       "text": "Xxxx 가가가 `/xxxxxxxxxxx-xxx/x.xxx`가 가가 가가가, \"Xxxx xxxx xxx xxxxx\"가가 가가가 가가가가가. 가가가 가가가 가가가 가가 가가 가가가가가.\n\n가 가가가 가가가가 `/xxxxxxxxxxx-xxx`가 가가가가 가가 가가가 가가가. 가가 가가 가가가가가 `{mock}/project`가가.\n\n가가가 가가가가가 가가가 가가가 가가가 가가 가가가. 가가 가가가가 가가 가가가가 가가가 가 가가 가가가.",
+       "durationMs": null,
+       "model": null
+      },
+      {
+       "kind": "turn",
+       "time": "2026-12-05T09:04:47.696Z",
+       "durationMs": 5720
+      }
+     ],
+     "tools": {
+      "toolu_01QYy8b1CPwNGBm4m2oAt1ht": {
+       "id": "toolu_01QYy8b1CPwNGBm4m2oAt1ht",
+       "name": "Read",
+       "kind": "read",
+       "input": {
+        "file_path": "/nonexistent-dir/x.txt"
+       },
+       "parent": null,
+       "message": null,
+       "state": "failed",
+       "start": "2026-12-05T09:04:41.785Z",
+       "end": "2026-12-05T09:04:45.034Z",
+       "result": {
+        "text": "File does not exist. Note: your current working directory is {mock}/project."
+       }
+      }
+     }
+    },
+    "meta": {
+     "tab": "tab",
+     "kind": "claude",
+     "session": "dcc835df-f4f2-419d-9aec-819c6dd7eefe",
+     "home": "{mock}/home",
+     "title": "Read nonexistent file error",
+     "state": "idle",
+     "cwd": "{mock}/project",
+     "branch": "HEAD",
+     "environment": {
+      "cwd": "{mock}/project",
+      "isGitRepo": false,
+      "isWorktree": false,
+      "directories": []
+     },
+     "model": "claude-haiku-5-5",
+     "permissionMode": "default",
+     "context": {
+      "tokens": 43515
+     },
+     "cost": null,
+     "compactions": 0,
+     "connectors": {
+      "pending": [],
+      "failed": [],
+      "connected": [
+       "xxx",
+       "xxxxxx-xxxxxxxxx",
+       "xxxxxx-xx-xxxxxx",
+       "xxxxxx.xx Xxxxxx Xxxx",
+       "xxxxxx.xx Xxxxxxxxxx",
+       "xxxxx",
+       "xxxx_xxxx",
+       "xxxxxx"
+      ]
+     },
+     "files": [],
+     "prs": [],
+     "tasks": [],
+     "queue": [],
+     "turn": null,
+     "turns": 1,
+     "recap": null,
+     "status": {
+      "at": "2026-12-05T09:04:47.865Z",
+      "model": {
+       "id": "claude-haiku-5-5",
+       "name": "Haiku 5.5"
+      },
+      "effort": "medium",
+      "thinking": true,
+      "fastMode": false,
+      "outputStyle": "default",
+      "version": "2.1.337",
+      "name": "Read nonexistent file error",
+      "contextWindow": {
+       "size": 1000000,
+       "usedPercentage": 11,
+       "remainingPercentage": 89,
+       "inputTokens": 43515,
+       "outputTokens": 256
+      },
+      "cost": {
+       "usd": 0.005835910000000001,
+       "durationMs": 17093,
+       "apiDurationMs": 4853,
+       "linesAdded": 0,
+       "linesRemoved": 0
+      },
+      "rateLimits": {
+       "seven_day": {
+        "used_percentage": 12,
+        "resets_at": 1796684400
+       }
+      },
+      "workspace": {
+       "cwd": "{mock}/project",
+       "project": "{mock}/project",
+       "added": []
+      },
+      "worktree": null,
+      "pr": null
+     },
+     "wait": null,
+     "unknown": {
+      "api-request-route": 3
+     }
+    }
+   },
+   "blocked": [
+    {
+     "program": {
+      "app": "claude-code",
+      "pid": 21694,
+      "state": "blocked",
+      "kind": "permission"
+     },
+     "look": {
+      "row": {
+       "tab": "tab",
+       "kind": "claude",
+       "session": "dcc835df-f4f2-419d-9aec-819c6dd7eefe",
+       "file": "{mock}/home/projects/{mock-slug}/dcc835df-f4f2-419d-9aec-819c6dd7eefe.jsonl",
+       "home": "{mock}/home",
+       "title": "Read nonexistent file error",
+       "subtitle": "Bash: touch probe-file.txt",
+       "state": "waiting",
+       "wait": "permission",
+       "cwd": "{mock}/project",
+       "branch": "HEAD",
+       "prs": [],
+       "unread": false,
+       "last": "2026-12-05T09:04:52.228Z",
+       "error": null
+      },
+      "page": {
+       "tab": "tab",
+       "kind": "claude",
+       "session": "dcc835df-f4f2-419d-9aec-819c6dd7eefe",
+       "title": "Read nonexistent file error",
+       "total": 15,
+       "from": 0,
+       "next": 15,
+       "items": [
+        {
+         "kind": "system",
+         "subtype": "hook-error",
+         "time": "2026-12-05T09:04:35.944Z",
+         "text": "Xxxxxx xxxx xxx-xxxxxxxx xxxxxx xxxx: xxx: xxxxx xxx: xxxxx /xxxx: xxxx-xxxx xxxx xxxxxx\nxxx: /xxxx/xxxxxx/xxxxxxxx.xxxx xxxx xxx xxxxx; xxx xxxxxxxxxxx xx xxx xxxxxxx",
+         "data": {
+          "hook": "XxxxxxxXxxxx:xxxxxxx",
+          "blocking": false,
+          "tool": "0c4b5b0d-7fe1-443c-af68-57435b5af050"
+         }
+        },
+        {
+         "kind": "system",
+         "subtype": "notice",
+         "time": "2026-12-05T09:04:39.191Z",
+         "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxxxx xx xxx xxxxx-xx xxxxxxxxxx, xx xxx xxx; xxxxxxxxxxx xxx xxxxx xxxxxxx",
+         "data": null
+        },
+        {
+         "kind": "system",
+         "subtype": "notice",
+         "time": "2026-12-05T09:04:40.004Z",
+         "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxx: xxxxx x xxxxx x/x · xxx xx 00: xxxx · 000xx",
+         "data": null
+        },
+        {
+         "kind": "system",
+         "subtype": "notice",
+         "time": "2026-12-05T09:04:40.007Z",
+         "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xx xxxxxxxxxx: xxxxxxx xxxxxx",
+         "data": null
+        },
+        {
+         "kind": "user",
+         "id": "e2678a00-7b30-4a9a-ac5d-14a1434aab0a",
+         "time": "2026-12-05T09:04:39.177Z",
+         "text": "Read the file /nonexistent-dir/x.txt with the Read tool and tell me what happened.",
+         "command": null,
+         "images": 0
+        },
+        {
+         "kind": "system",
+         "subtype": "notice",
+         "time": "2026-12-05T09:04:40.243Z",
+         "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] 00 xxxxxx xxx xxxxx xxxxxx xxx xxx xxxxx (xxxxxxxx xxxx, xxx /xxxxxxx xxxxxx xxxx); xxx /xxx-xxxxx-xxxxxxxxxx:xxxxx xx xxxx xxxxx xxxxxxxxx xx xxx xxx xxx xxxx",
+         "data": null
+        },
+        {
+         "kind": "system",
+         "subtype": "notice",
+         "time": "2026-12-05T09:04:40.243Z",
+         "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxxxxxxx xxx xxxxx xxxxxxx (00 xxxxxx, 00000 xxxxxxxxxx); xxxx xxxxxx: xxxx",
+         "data": null
+        },
+        {
+         "kind": "thinking",
+         "id": "93deb11f-dbd1-44d8-8a14-4853e738358c:0",
+         "time": "2026-12-05T09:04:41.675Z",
+         "text": "",
+         "durationMs": 393,
+         "model": null
+        },
+        {
+         "kind": "tool",
+         "id": "toolu_01QYy8b1CPwNGBm4m2oAt1ht",
+         "time": "2026-12-05T09:04:41.785Z"
+        },
+        {
+         "kind": "text",
+         "id": "e0f25aef-b2f3-44e9-b100-f45ac0f21dc2:0",
+         "time": "2026-12-05T09:04:47.393Z",
+         "text": "Xxxx 가가가 `/xxxxxxxxxxx-xxx/x.xxx`가 가가 가가가, \"Xxxx xxxx xxx xxxxx\"가가 가가가 가가가가가. 가가가 가가가 가가가 가가 가가 가가가가가.\n\n가 가가가 가가가가 `/xxxxxxxxxxx-xxx`가 가가가가 가가 가가가 가가가. 가가 가가 가가가가가 `{mock}/project`가가.\n\n가가가 가가가가가 가가가 가가가 가가가 가가 가가가. 가가 가가가가 가가 가가가가 가가가 가 가가 가가가.",
+         "durationMs": null,
+         "model": null
+        },
+        {
+         "kind": "turn",
+         "time": "2026-12-05T09:04:47.696Z",
+         "durationMs": 5720
+        },
+        {
+         "kind": "system",
+         "subtype": "notice",
+         "time": "2026-12-05T09:04:50.589Z",
+         "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxx: xxxxx x xxxxx x/x · xxx xx 00: xxxx · 000xx",
+         "data": null
+        },
+        {
+         "kind": "system",
+         "subtype": "notice",
+         "time": "2026-12-05T09:04:50.591Z",
+         "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xx xxxxxxxxxx: xxxxxxx xxxxxx",
+         "data": null
+        },
+        {
+         "kind": "user",
+         "id": "97ac9778-d183-4753-9053-d8452a51593e",
+         "time": "2026-12-05T09:04:49.773Z",
+         "text": "Run the shell command: touch probe-file.txt",
+         "command": null,
+         "images": 0
+        },
+        {
+         "kind": "tool",
+         "id": "toolu_014giLW6Tbt7RAcyTkMvJSPZ",
+         "time": "2026-12-05T09:04:51.756Z"
+        }
+       ],
+       "tools": {
+        "toolu_01QYy8b1CPwNGBm4m2oAt1ht": {
+         "id": "toolu_01QYy8b1CPwNGBm4m2oAt1ht",
+         "name": "Read",
+         "kind": "read",
+         "input": {
+          "file_path": "/nonexistent-dir/x.txt"
+         },
+         "parent": null,
+         "message": null,
+         "state": "failed",
+         "start": "2026-12-05T09:04:41.785Z",
+         "end": "2026-12-05T09:04:45.034Z",
+         "result": {
+          "text": "File does not exist. Note: your current working directory is {mock}/project."
+         }
+        },
+        "toolu_014giLW6Tbt7RAcyTkMvJSPZ": {
+         "id": "toolu_014giLW6Tbt7RAcyTkMvJSPZ",
+         "name": "Bash",
+         "kind": "bash",
+         "input": {
+          "command": "touch probe-file.txt",
+          "description": "Create empty probe-file.txt in current directory"
+         },
+         "parent": null,
+         "message": null,
+         "state": "running",
+         "start": "2026-12-05T09:04:51.756Z",
+         "end": null,
+         "result": null
+        }
+       }
+      },
+      "meta": {
+       "tab": "tab",
+       "kind": "claude",
+       "session": "dcc835df-f4f2-419d-9aec-819c6dd7eefe",
+       "home": "{mock}/home",
+       "title": "Read nonexistent file error",
+       "state": "waiting",
+       "cwd": "{mock}/project",
+       "branch": "HEAD",
+       "environment": {
+        "cwd": "{mock}/project",
+        "isGitRepo": false,
+        "isWorktree": false,
+        "directories": []
+       },
+       "model": "claude-haiku-5-5",
+       "permissionMode": "default",
+       "context": {
+        "tokens": 43814
+       },
+       "cost": null,
+       "compactions": 0,
+       "connectors": {
+        "pending": [],
+        "failed": [],
+        "connected": [
+         "xxx",
+         "xxxxxx-xxxxxxxxx",
+         "xxxxxx-xx-xxxxxx",
+         "xxxxxx.xx Xxxxxx Xxxx",
+         "xxxxxx.xx Xxxxxxxxxx",
+         "xxxxx",
+         "xxxx_xxxx",
+         "xxxxxx"
+        ]
+       },
+       "files": [],
+       "prs": [],
+       "tasks": [],
+       "queue": [],
+       "turn": {
+        "start": "2026-12-05T09:04:49.773Z",
+        "prompt": "97ac9778-d183-4753-9053-d8452a51593e"
+       },
+       "turns": 1,
+       "recap": null,
+       "status": {
+        "at": "2026-12-05T09:04:47.865Z",
+        "model": {
+         "id": "claude-haiku-5-5",
+         "name": "Haiku 5.5"
+        },
+        "effort": "medium",
+        "thinking": true,
+        "fastMode": false,
+        "outputStyle": "default",
+        "version": "2.1.337",
+        "name": "Read nonexistent file error",
+        "contextWindow": {
+         "size": 1000000,
+         "usedPercentage": 11,
+         "remainingPercentage": 89,
+         "inputTokens": 43515,
+         "outputTokens": 256
+        },
+        "cost": {
+         "usd": 0.005835910000000001,
+         "durationMs": 17093,
+         "apiDurationMs": 4853,
+         "linesAdded": 0,
+         "linesRemoved": 0
+        },
+        "rateLimits": {
+         "seven_day": {
+          "used_percentage": 12,
+          "resets_at": 1796684400
+         }
+        },
+        "workspace": {
+         "cwd": "{mock}/project",
+         "project": "{mock}/project",
+         "added": []
+        },
+        "worktree": null,
+        "pr": null
+       },
+       "wait": {
+        "kind": "permission",
+        "tool": "Bash",
+        "message": "Bash: touch probe-file.txt",
+        "time": "2026-12-05T09:04:52.228Z"
+       },
+       "unknown": {
+        "api-request-route": 3
+       }
+      }
+     }
+    }
+   ],
+   "after": {
+    "row": {
+     "tab": "tab",
+     "kind": "claude",
+     "session": "dcc835df-f4f2-419d-9aec-819c6dd7eefe",
+     "file": "{mock}/home/projects/{mock-slug}/dcc835df-f4f2-419d-9aec-819c6dd7eefe.jsonl",
+     "home": "{mock}/home",
+     "title": "Read nonexistent file error",
+     "subtitle": "Xxxx 가가가 `/xxxxxxxxxxx-xxx/x.xxx`가 가가 가가가, \"Xxxx xxxx xxx xxxxx\"가가 가가가 가가가가가. 가가가 가가가 가가가 가가 가가 가가가…",
+     "state": "idle",
+     "wait": null,
+     "cwd": "{mock}/project",
+     "branch": "HEAD",
+     "prs": [],
+     "unread": false,
+     "last": "2026-12-05T09:07:41.134Z",
+     "error": null
+    },
+    "page": {
+     "tab": "tab",
+     "kind": "claude",
+     "session": "dcc835df-f4f2-419d-9aec-819c6dd7eefe",
+     "title": "Read nonexistent file error",
+     "total": 17,
+     "from": 0,
+     "next": 17,
+     "items": [
+      {
+       "kind": "system",
+       "subtype": "hook-error",
+       "time": "2026-12-05T09:04:35.944Z",
+       "text": "Xxxxxx xxxx xxx-xxxxxxxx xxxxxx xxxx: xxx: xxxxx xxx: xxxxx /xxxx: xxxx-xxxx xxxx xxxxxx\nxxx: /xxxx/xxxxxx/xxxxxxxx.xxxx xxxx xxx xxxxx; xxx xxxxxxxxxxx xx xxx xxxxxxx",
+       "data": {
+        "hook": "XxxxxxxXxxxx:xxxxxxx",
+        "blocking": false,
+        "tool": "0c4b5b0d-7fe1-443c-af68-57435b5af050"
+       }
+      },
+      {
+       "kind": "system",
+       "subtype": "notice",
+       "time": "2026-12-05T09:04:39.191Z",
+       "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxxxx xx xxx xxxxx-xx xxxxxxxxxx, xx xxx xxx; xxxxxxxxxxx xxx xxxxx xxxxxxx",
+       "data": null
+      },
+      {
+       "kind": "system",
+       "subtype": "notice",
+       "time": "2026-12-05T09:04:40.004Z",
+       "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxx: xxxxx x xxxxx x/x · xxx xx 00: xxxx · 000xx",
+       "data": null
+      },
+      {
+       "kind": "system",
+       "subtype": "notice",
+       "time": "2026-12-05T09:04:40.007Z",
+       "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xx xxxxxxxxxx: xxxxxxx xxxxxx",
+       "data": null
+      },
+      {
+       "kind": "user",
+       "id": "e2678a00-7b30-4a9a-ac5d-14a1434aab0a",
+       "time": "2026-12-05T09:04:39.177Z",
+       "text": "Read the file /nonexistent-dir/x.txt with the Read tool and tell me what happened.",
+       "command": null,
+       "images": 0
+      },
+      {
+       "kind": "system",
+       "subtype": "notice",
+       "time": "2026-12-05T09:04:40.243Z",
+       "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] 00 xxxxxx xxx xxxxx xxxxxx xxx xxx xxxxx (xxxxxxxx xxxx, xxx /xxxxxxx xxxxxx xxxx); xxx /xxx-xxxxx-xxxxxxxxxx:xxxxx xx xxxx xxxxx xxxxxxxxx xx xxx xxx xxx xxxx",
+       "data": null
+      },
+      {
+       "kind": "system",
+       "subtype": "notice",
+       "time": "2026-12-05T09:04:40.243Z",
+       "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxxxxxxx xxx xxxxx xxxxxxx (00 xxxxxx, 00000 xxxxxxxxxx); xxxx xxxxxx: xxxx",
+       "data": null
+      },
+      {
+       "kind": "thinking",
+       "id": "93deb11f-dbd1-44d8-8a14-4853e738358c:0",
+       "time": "2026-12-05T09:04:41.675Z",
+       "text": "",
+       "durationMs": 393,
+       "model": null
+      },
+      {
+       "kind": "tool",
+       "id": "toolu_01QYy8b1CPwNGBm4m2oAt1ht",
+       "time": "2026-12-05T09:04:41.785Z"
+      },
+      {
+       "kind": "text",
+       "id": "e0f25aef-b2f3-44e9-b100-f45ac0f21dc2:0",
+       "time": "2026-12-05T09:04:47.393Z",
+       "text": "Xxxx 가가가 `/xxxxxxxxxxx-xxx/x.xxx`가 가가 가가가, \"Xxxx xxxx xxx xxxxx\"가가 가가가 가가가가가. 가가가 가가가 가가가 가가 가가 가가가가가.\n\n가 가가가 가가가가 `/xxxxxxxxxxx-xxx`가 가가가가 가가 가가가 가가가. 가가 가가 가가가가가 `{mock}/project`가가.\n\n가가가 가가가가가 가가가 가가가 가가가 가가 가가가. 가가 가가가가 가가 가가가가 가가가 가 가가 가가가.",
+       "durationMs": null,
+       "model": null
+      },
+      {
+       "kind": "turn",
+       "time": "2026-12-05T09:04:47.696Z",
+       "durationMs": 5720
+      },
+      {
+       "kind": "system",
+       "subtype": "notice",
+       "time": "2026-12-05T09:04:50.589Z",
+       "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxx: xxxxx x xxxxx x/x · xxx xx 00: xxxx · 000xx",
+       "data": null
+      },
+      {
+       "kind": "system",
+       "subtype": "notice",
+       "time": "2026-12-05T09:04:50.591Z",
+       "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xx xxxxxxxxxx: xxxxxxx xxxxxx",
+       "data": null
+      },
+      {
+       "kind": "user",
+       "id": "97ac9778-d183-4753-9053-d8452a51593e",
+       "time": "2026-12-05T09:04:49.773Z",
+       "text": "Run the shell command: touch probe-file.txt",
+       "command": null,
+       "images": 0
+      },
+      {
+       "kind": "tool",
+       "id": "toolu_014giLW6Tbt7RAcyTkMvJSPZ",
+       "time": "2026-12-05T09:04:51.756Z"
+      },
+      {
+       "kind": "system",
+       "subtype": "interrupt",
+       "time": "2026-12-05T09:04:59.180Z",
+       "text": null,
+       "data": {
+        "reason": "interrupted",
+        "message": null
+       }
+      },
+      {
+       "kind": "turn",
+       "time": "2026-12-05T09:04:59.180Z",
+       "durationMs": null
+      }
+     ],
+     "tools": {
+      "toolu_01QYy8b1CPwNGBm4m2oAt1ht": {
+       "id": "toolu_01QYy8b1CPwNGBm4m2oAt1ht",
+       "name": "Read",
+       "kind": "read",
+       "input": {
+        "file_path": "/nonexistent-dir/x.txt"
+       },
+       "parent": null,
+       "message": null,
+       "state": "failed",
+       "start": "2026-12-05T09:04:41.785Z",
+       "end": "2026-12-05T09:04:45.034Z",
+       "result": {
+        "text": "File does not exist. Note: your current working directory is {mock}/project."
+       }
+      },
+      "toolu_014giLW6Tbt7RAcyTkMvJSPZ": {
+       "id": "toolu_014giLW6Tbt7RAcyTkMvJSPZ",
+       "name": "Bash",
+       "kind": "bash",
+       "input": {
+        "command": "touch probe-file.txt",
+        "description": "Create empty probe-file.txt in current directory"
+       },
+       "parent": null,
+       "message": null,
+       "state": "denied",
+       "start": "2026-12-05T09:04:51.756Z",
+       "end": "2026-12-05T09:04:59.179Z",
+       "result": {
+        "text": "The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written to the file). STOP what you are doing and wait for the user to tell you how to proceed.\n\nNote: The user's next message may contain a correction or preference. Pay close attention — if they explain what went wrong or how they'd prefer you to work, consider saving that to memory for future sessions."
+       }
+      }
+     }
+    },
+    "meta": {
+     "tab": "tab",
+     "kind": "claude",
+     "session": "dcc835df-f4f2-419d-9aec-819c6dd7eefe",
+     "home": "{mock}/home",
+     "title": "Read nonexistent file error",
+     "state": "idle",
+     "cwd": "{mock}/project",
+     "branch": "HEAD",
+     "environment": {
+      "cwd": "{mock}/project",
+      "isGitRepo": false,
+      "isWorktree": false,
+      "directories": []
+     },
+     "model": "claude-haiku-5-5",
+     "permissionMode": "default",
+     "context": {
+      "tokens": 43814
+     },
+     "cost": null,
+     "compactions": 0,
+     "connectors": {
+      "pending": [],
+      "failed": [],
+      "connected": [
+       "xxx",
+       "xxxxxx-xxxxxxxxx",
+       "xxxxxx-xx-xxxxxx",
+       "xxxxxx.xx Xxxxxx Xxxx",
+       "xxxxxx.xx Xxxxxxxxxx",
+       "xxxxx",
+       "xxxx_xxxx",
+       "xxxxxx"
+      ]
+     },
+     "files": [],
+     "prs": [],
+     "tasks": [],
+     "queue": [],
+     "turn": null,
+     "turns": 2,
+     "recap": null,
+     "status": {
+      "at": "2026-12-05T09:04:59.306Z",
+      "model": {
+       "id": "claude-haiku-5-5",
+       "name": "Haiku 5.5"
+      },
+      "effort": "medium",
+      "thinking": true,
+      "fastMode": false,
+      "outputStyle": "default",
+      "version": "2.1.337",
+      "name": "Read nonexistent file error",
+      "contextWindow": {
+       "size": 1000000,
+       "usedPercentage": 11,
+       "remainingPercentage": 89,
+       "inputTokens": 43814,
+       "outputTokens": 90
+      },
+      "cost": {
+       "usd": 0.007637130000000001,
+       "durationMs": 28531,
+       "apiDurationMs": 6955,
+       "linesAdded": 0,
+       "linesRemoved": 0
+      },
+      "rateLimits": {
+       "seven_day": {
+        "used_percentage": 12,
+        "resets_at": 1796684400
+       }
+      },
+      "workspace": {
+       "cwd": "{mock}/project",
+       "project": "{mock}/project",
+       "added": []
+      },
+      "worktree": null,
+      "pr": null
+     },
+     "wait": {
+      "kind": "permission",
+      "tool": "Bash",
+      "message": "Bash: touch probe-file.txt",
+      "time": "2026-12-05T09:04:52.228Z"
+     },
+     "unknown": {
+      "api-request-route": 3
+     }
+    }
+   }
+  },
+  {
+   "text": "Say ok in one word.",
+   "before": {
+    "row": {
+     "tab": "tab",
+     "kind": "claude",
+     "session": "dcc835df-f4f2-419d-9aec-819c6dd7eefe",
+     "file": "{mock}/home/projects/{mock-slug}/dcc835df-f4f2-419d-9aec-819c6dd7eefe.jsonl",
+     "home": "{mock}/home",
+     "title": "Read nonexistent file error",
+     "subtitle": "Xxxx 가가가 `/xxxxxxxxxxx-xxx/x.xxx`가 가가 가가가, \"Xxxx xxxx xxx xxxxx\"가가 가가가 가가가가가. 가가가 가가가 가가가 가가 가가 가가가…",
+     "state": "idle",
+     "wait": null,
+     "cwd": "{mock}/project",
+     "branch": "HEAD",
+     "prs": [],
+     "unread": false,
+     "last": "2026-12-05T09:07:41.134Z",
+     "error": null
+    },
+    "page": {
+     "tab": "tab",
+     "kind": "claude",
+     "session": "dcc835df-f4f2-419d-9aec-819c6dd7eefe",
+     "title": "Read nonexistent file error",
+     "total": 17,
+     "from": 0,
+     "next": 17,
+     "items": [
+      {
+       "kind": "system",
+       "subtype": "hook-error",
+       "time": "2026-12-05T09:04:35.944Z",
+       "text": "Xxxxxx xxxx xxx-xxxxxxxx xxxxxx xxxx: xxx: xxxxx xxx: xxxxx /xxxx: xxxx-xxxx xxxx xxxxxx\nxxx: /xxxx/xxxxxx/xxxxxxxx.xxxx xxxx xxx xxxxx; xxx xxxxxxxxxxx xx xxx xxxxxxx",
+       "data": {
+        "hook": "XxxxxxxXxxxx:xxxxxxx",
+        "blocking": false,
+        "tool": "0c4b5b0d-7fe1-443c-af68-57435b5af050"
+       }
+      },
+      {
+       "kind": "system",
+       "subtype": "notice",
+       "time": "2026-12-05T09:04:39.191Z",
+       "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxxxx xx xxx xxxxx-xx xxxxxxxxxx, xx xxx xxx; xxxxxxxxxxx xxx xxxxx xxxxxxx",
+       "data": null
+      },
+      {
+       "kind": "system",
+       "subtype": "notice",
+       "time": "2026-12-05T09:04:40.004Z",
+       "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxx: xxxxx x xxxxx x/x · xxx xx 00: xxxx · 000xx",
+       "data": null
+      },
+      {
+       "kind": "system",
+       "subtype": "notice",
+       "time": "2026-12-05T09:04:40.007Z",
+       "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xx xxxxxxxxxx: xxxxxxx xxxxxx",
+       "data": null
+      },
+      {
+       "kind": "user",
+       "id": "e2678a00-7b30-4a9a-ac5d-14a1434aab0a",
+       "time": "2026-12-05T09:04:39.177Z",
+       "text": "Read the file /nonexistent-dir/x.txt with the Read tool and tell me what happened.",
+       "command": null,
+       "images": 0
+      },
+      {
+       "kind": "system",
+       "subtype": "notice",
+       "time": "2026-12-05T09:04:40.243Z",
+       "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] 00 xxxxxx xxx xxxxx xxxxxx xxx xxx xxxxx (xxxxxxxx xxxx, xxx /xxxxxxx xxxxxx xxxx); xxx /xxx-xxxxx-xxxxxxxxxx:xxxxx xx xxxx xxxxx xxxxxxxxx xx xxx xxx xxx xxxx",
+       "data": null
+      },
+      {
+       "kind": "system",
+       "subtype": "notice",
+       "time": "2026-12-05T09:04:40.243Z",
+       "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxxxxxxx xxx xxxxx xxxxxxx (00 xxxxxx, 00000 xxxxxxxxxx); xxxx xxxxxx: xxxx",
+       "data": null
+      },
+      {
+       "kind": "thinking",
+       "id": "93deb11f-dbd1-44d8-8a14-4853e738358c:0",
+       "time": "2026-12-05T09:04:41.675Z",
+       "text": "",
+       "durationMs": 393,
+       "model": null
+      },
+      {
+       "kind": "tool",
+       "id": "toolu_01QYy8b1CPwNGBm4m2oAt1ht",
+       "time": "2026-12-05T09:04:41.785Z"
+      },
+      {
+       "kind": "text",
+       "id": "e0f25aef-b2f3-44e9-b100-f45ac0f21dc2:0",
+       "time": "2026-12-05T09:04:47.393Z",
+       "text": "Xxxx 가가가 `/xxxxxxxxxxx-xxx/x.xxx`가 가가 가가가, \"Xxxx xxxx xxx xxxxx\"가가 가가가 가가가가가. 가가가 가가가 가가가 가가 가가 가가가가가.\n\n가 가가가 가가가가 `/xxxxxxxxxxx-xxx`가 가가가가 가가 가가가 가가가. 가가 가가 가가가가가 `{mock}/project`가가.\n\n가가가 가가가가가 가가가 가가가 가가가 가가 가가가. 가가 가가가가 가가 가가가가 가가가 가 가가 가가가.",
+       "durationMs": null,
+       "model": null
+      },
+      {
+       "kind": "turn",
+       "time": "2026-12-05T09:04:47.696Z",
+       "durationMs": 5720
+      },
+      {
+       "kind": "system",
+       "subtype": "notice",
+       "time": "2026-12-05T09:04:50.589Z",
+       "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxx: xxxxx x xxxxx x/x · xxx xx 00: xxxx · 000xx",
+       "data": null
+      },
+      {
+       "kind": "system",
+       "subtype": "notice",
+       "time": "2026-12-05T09:04:50.591Z",
+       "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xx xxxxxxxxxx: xxxxxxx xxxxxx",
+       "data": null
+      },
+      {
+       "kind": "user",
+       "id": "97ac9778-d183-4753-9053-d8452a51593e",
+       "time": "2026-12-05T09:04:49.773Z",
+       "text": "Run the shell command: touch probe-file.txt",
+       "command": null,
+       "images": 0
+      },
+      {
+       "kind": "tool",
+       "id": "toolu_014giLW6Tbt7RAcyTkMvJSPZ",
+       "time": "2026-12-05T09:04:51.756Z"
+      },
+      {
+       "kind": "system",
+       "subtype": "interrupt",
+       "time": "2026-12-05T09:04:59.180Z",
+       "text": null,
+       "data": {
+        "reason": "interrupted",
+        "message": null
+       }
+      },
+      {
+       "kind": "turn",
+       "time": "2026-12-05T09:04:59.180Z",
+       "durationMs": null
+      }
+     ],
+     "tools": {
+      "toolu_01QYy8b1CPwNGBm4m2oAt1ht": {
+       "id": "toolu_01QYy8b1CPwNGBm4m2oAt1ht",
+       "name": "Read",
+       "kind": "read",
+       "input": {
+        "file_path": "/nonexistent-dir/x.txt"
+       },
+       "parent": null,
+       "message": null,
+       "state": "failed",
+       "start": "2026-12-05T09:04:41.785Z",
+       "end": "2026-12-05T09:04:45.034Z",
+       "result": {
+        "text": "File does not exist. Note: your current working directory is {mock}/project."
+       }
+      },
+      "toolu_014giLW6Tbt7RAcyTkMvJSPZ": {
+       "id": "toolu_014giLW6Tbt7RAcyTkMvJSPZ",
+       "name": "Bash",
+       "kind": "bash",
+       "input": {
+        "command": "touch probe-file.txt",
+        "description": "Create empty probe-file.txt in current directory"
+       },
+       "parent": null,
+       "message": null,
+       "state": "denied",
+       "start": "2026-12-05T09:04:51.756Z",
+       "end": "2026-12-05T09:04:59.179Z",
+       "result": {
+        "text": "The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written to the file). STOP what you are doing and wait for the user to tell you how to proceed.\n\nNote: The user's next message may contain a correction or preference. Pay close attention — if they explain what went wrong or how they'd prefer you to work, consider saving that to memory for future sessions."
+       }
+      }
+     }
+    },
+    "meta": {
+     "tab": "tab",
+     "kind": "claude",
+     "session": "dcc835df-f4f2-419d-9aec-819c6dd7eefe",
+     "home": "{mock}/home",
+     "title": "Read nonexistent file error",
+     "state": "idle",
+     "cwd": "{mock}/project",
+     "branch": "HEAD",
+     "environment": {
+      "cwd": "{mock}/project",
+      "isGitRepo": false,
+      "isWorktree": false,
+      "directories": []
+     },
+     "model": "claude-haiku-5-5",
+     "permissionMode": "default",
+     "context": {
+      "tokens": 43814
+     },
+     "cost": null,
+     "compactions": 0,
+     "connectors": {
+      "pending": [],
+      "failed": [],
+      "connected": [
+       "xxx",
+       "xxxxxx-xxxxxxxxx",
+       "xxxxxx-xx-xxxxxx",
+       "xxxxxx.xx Xxxxxx Xxxx",
+       "xxxxxx.xx Xxxxxxxxxx",
+       "xxxxx",
+       "xxxx_xxxx",
+       "xxxxxx"
+      ]
+     },
+     "files": [],
+     "prs": [],
+     "tasks": [],
+     "queue": [],
+     "turn": null,
+     "turns": 2,
+     "recap": null,
+     "status": {
+      "at": "2026-12-05T09:04:59.306Z",
+      "model": {
+       "id": "claude-haiku-5-5",
+       "name": "Haiku 5.5"
+      },
+      "effort": "medium",
+      "thinking": true,
+      "fastMode": false,
+      "outputStyle": "default",
+      "version": "2.1.337",
+      "name": "Read nonexistent file error",
+      "contextWindow": {
+       "size": 1000000,
+       "usedPercentage": 11,
+       "remainingPercentage": 89,
+       "inputTokens": 43814,
+       "outputTokens": 90
+      },
+      "cost": {
+       "usd": 0.007637130000000001,
+       "durationMs": 28531,
+       "apiDurationMs": 6955,
+       "linesAdded": 0,
+       "linesRemoved": 0
+      },
+      "rateLimits": {
+       "seven_day": {
+        "used_percentage": 12,
+        "resets_at": 1796684400
+       }
+      },
+      "workspace": {
+       "cwd": "{mock}/project",
+       "project": "{mock}/project",
+       "added": []
+      },
+      "worktree": null,
+      "pr": null
+     },
+     "wait": {
+      "kind": "permission",
+      "tool": "Bash",
+      "message": "Bash: touch probe-file.txt",
+      "time": "2026-12-05T09:04:52.228Z"
+     },
+     "unknown": {
+      "api-request-route": 3
+     }
+    }
+   },
+   "blocked": [],
+   "after": {
+    "row": {
+     "tab": "tab",
+     "kind": "claude",
+     "session": "dcc835df-f4f2-419d-9aec-819c6dd7eefe",
+     "file": "{mock}/home/projects/{mock-slug}/dcc835df-f4f2-419d-9aec-819c6dd7eefe.jsonl",
+     "home": "{mock}/home",
+     "title": "Read nonexistent file error",
+     "subtitle": "xx",
+     "state": "idle",
+     "wait": null,
+     "cwd": "{mock}/project",
+     "branch": "HEAD",
+     "prs": [],
+     "unread": false,
+     "last": "2026-12-05T09:07:41.134Z",
+     "error": null
+    },
+    "page": {
+     "tab": "tab",
+     "kind": "claude",
+     "session": "dcc835df-f4f2-419d-9aec-819c6dd7eefe",
+     "title": "Read nonexistent file error",
+     "total": 22,
+     "from": 0,
+     "next": 22,
+     "items": [
+      {
+       "kind": "system",
+       "subtype": "hook-error",
+       "time": "2026-12-05T09:04:35.944Z",
+       "text": "Xxxxxx xxxx xxx-xxxxxxxx xxxxxx xxxx: xxx: xxxxx xxx: xxxxx /xxxx: xxxx-xxxx xxxx xxxxxx\nxxx: /xxxx/xxxxxx/xxxxxxxx.xxxx xxxx xxx xxxxx; xxx xxxxxxxxxxx xx xxx xxxxxxx",
+       "data": {
+        "hook": "XxxxxxxXxxxx:xxxxxxx",
+        "blocking": false,
+        "tool": "0c4b5b0d-7fe1-443c-af68-57435b5af050"
+       }
+      },
+      {
+       "kind": "system",
+       "subtype": "notice",
+       "time": "2026-12-05T09:04:39.191Z",
+       "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxxxx xx xxx xxxxx-xx xxxxxxxxxx, xx xxx xxx; xxxxxxxxxxx xxx xxxxx xxxxxxx",
+       "data": null
+      },
+      {
+       "kind": "system",
+       "subtype": "notice",
+       "time": "2026-12-05T09:04:40.004Z",
+       "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxx: xxxxx x xxxxx x/x · xxx xx 00: xxxx · 000xx",
+       "data": null
+      },
+      {
+       "kind": "system",
+       "subtype": "notice",
+       "time": "2026-12-05T09:04:40.007Z",
+       "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xx xxxxxxxxxx: xxxxxxx xxxxxx",
+       "data": null
+      },
+      {
+       "kind": "user",
+       "id": "e2678a00-7b30-4a9a-ac5d-14a1434aab0a",
+       "time": "2026-12-05T09:04:39.177Z",
+       "text": "Read the file /nonexistent-dir/x.txt with the Read tool and tell me what happened.",
+       "command": null,
+       "images": 0
+      },
+      {
+       "kind": "system",
+       "subtype": "notice",
+       "time": "2026-12-05T09:04:40.243Z",
+       "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] 00 xxxxxx xxx xxxxx xxxxxx xxx xxx xxxxx (xxxxxxxx xxxx, xxx /xxxxxxx xxxxxx xxxx); xxx /xxx-xxxxx-xxxxxxxxxx:xxxxx xx xxxx xxxxx xxxxxxxxx xx xxx xxx xxx xxxx",
+       "data": null
+      },
+      {
+       "kind": "system",
+       "subtype": "notice",
+       "time": "2026-12-05T09:04:40.243Z",
+       "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxxxxxxx xxx xxxxx xxxxxxx (00 xxxxxx, 00000 xxxxxxxxxx); xxxx xxxxxx: xxxx",
+       "data": null
+      },
+      {
+       "kind": "thinking",
+       "id": "93deb11f-dbd1-44d8-8a14-4853e738358c:0",
+       "time": "2026-12-05T09:04:41.675Z",
+       "text": "",
+       "durationMs": 393,
+       "model": null
+      },
+      {
+       "kind": "tool",
+       "id": "toolu_01QYy8b1CPwNGBm4m2oAt1ht",
+       "time": "2026-12-05T09:04:41.785Z"
+      },
+      {
+       "kind": "text",
+       "id": "e0f25aef-b2f3-44e9-b100-f45ac0f21dc2:0",
+       "time": "2026-12-05T09:04:47.393Z",
+       "text": "Xxxx 가가가 `/xxxxxxxxxxx-xxx/x.xxx`가 가가 가가가, \"Xxxx xxxx xxx xxxxx\"가가 가가가 가가가가가. 가가가 가가가 가가가 가가 가가 가가가가가.\n\n가 가가가 가가가가 `/xxxxxxxxxxx-xxx`가 가가가가 가가 가가가 가가가. 가가 가가 가가가가가 `{mock}/project`가가.\n\n가가가 가가가가가 가가가 가가가 가가가 가가 가가가. 가가 가가가가 가가 가가가가 가가가 가 가가 가가가.",
+       "durationMs": null,
+       "model": null
+      },
+      {
+       "kind": "turn",
+       "time": "2026-12-05T09:04:47.696Z",
+       "durationMs": 5720
+      },
+      {
+       "kind": "system",
+       "subtype": "notice",
+       "time": "2026-12-05T09:04:50.589Z",
+       "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxx: xxxxx x xxxxx x/x · xxx xx 00: xxxx · 000xx",
+       "data": null
+      },
+      {
+       "kind": "system",
+       "subtype": "notice",
+       "time": "2026-12-05T09:04:50.591Z",
+       "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xx xxxxxxxxxx: xxxxxxx xxxxxx",
+       "data": null
+      },
+      {
+       "kind": "user",
+       "id": "97ac9778-d183-4753-9053-d8452a51593e",
+       "time": "2026-12-05T09:04:49.773Z",
+       "text": "Run the shell command: touch probe-file.txt",
+       "command": null,
+       "images": 0
+      },
+      {
+       "kind": "tool",
+       "id": "toolu_014giLW6Tbt7RAcyTkMvJSPZ",
+       "time": "2026-12-05T09:04:51.756Z"
+      },
+      {
+       "kind": "system",
+       "subtype": "interrupt",
+       "time": "2026-12-05T09:04:59.180Z",
+       "text": null,
+       "data": {
+        "reason": "interrupted",
+        "message": null
+       }
+      },
+      {
+       "kind": "turn",
+       "time": "2026-12-05T09:04:59.180Z",
+       "durationMs": null
+      },
+      {
+       "kind": "system",
+       "subtype": "notice",
+       "time": "2026-12-05T09:05:06.428Z",
+       "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxx: xxxxx x xxxxx x/x · xxx xx 00: xxxx · 000xx",
+       "data": null
+      },
+      {
+       "kind": "system",
+       "subtype": "notice",
+       "time": "2026-12-05T09:05:06.432Z",
+       "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xx xxxxxxxxxx: xxxxxxx xxxxxx",
+       "data": null
+      },
+      {
+       "kind": "user",
+       "id": "23309421-b4e3-4c7e-b45e-65908f57ce71",
+       "time": "2026-12-05T09:05:05.489Z",
+       "text": "Say ok in one word.",
+       "command": null,
+       "images": 0
+      },
+      {
+       "kind": "text",
+       "id": "878ddd8d-3c9d-42d8-9a6d-d8812c158153:0",
+       "time": "2026-12-05T09:05:07.473Z",
+       "text": "xx",
+       "durationMs": null,
+       "model": null
+      },
+      {
+       "kind": "turn",
+       "time": "2026-12-05T09:05:07.898Z",
+       "durationMs": 2418
+      }
+     ],
+     "tools": {
+      "toolu_01QYy8b1CPwNGBm4m2oAt1ht": {
+       "id": "toolu_01QYy8b1CPwNGBm4m2oAt1ht",
+       "name": "Read",
+       "kind": "read",
+       "input": {
+        "file_path": "/nonexistent-dir/x.txt"
+       },
+       "parent": null,
+       "message": null,
+       "state": "failed",
+       "start": "2026-12-05T09:04:41.785Z",
+       "end": "2026-12-05T09:04:45.034Z",
+       "result": {
+        "text": "File does not exist. Note: your current working directory is {mock}/project."
+       }
+      },
+      "toolu_014giLW6Tbt7RAcyTkMvJSPZ": {
+       "id": "toolu_014giLW6Tbt7RAcyTkMvJSPZ",
+       "name": "Bash",
+       "kind": "bash",
+       "input": {
+        "command": "touch probe-file.txt",
+        "description": "Create empty probe-file.txt in current directory"
+       },
+       "parent": null,
+       "message": null,
+       "state": "denied",
+       "start": "2026-12-05T09:04:51.756Z",
+       "end": "2026-12-05T09:04:59.179Z",
+       "result": {
+        "text": "The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written to the file). STOP what you are doing and wait for the user to tell you how to proceed.\n\nNote: The user's next message may contain a correction or preference. Pay close attention — if they explain what went wrong or how they'd prefer you to work, consider saving that to memory for future sessions."
+       }
+      }
+     }
+    },
+    "meta": {
+     "tab": "tab",
+     "kind": "claude",
+     "session": "dcc835df-f4f2-419d-9aec-819c6dd7eefe",
+     "home": "{mock}/home",
+     "title": "Read nonexistent file error",
+     "state": "idle",
+     "cwd": "{mock}/project",
+     "branch": "HEAD",
+     "environment": {
+      "cwd": "{mock}/project",
+      "isGitRepo": false,
+      "isWorktree": false,
+      "directories": []
+     },
+     "model": "claude-haiku-5-5",
+     "permissionMode": "default",
+     "context": {
+      "tokens": 44100
+     },
+     "cost": null,
+     "compactions": 0,
+     "connectors": {
+      "pending": [],
+      "failed": [],
+      "connected": [
+       "xxx",
+       "xxxxxx-xxxxxxxxx",
+       "xxxxxx-xx-xxxxxx",
+       "xxxxxx.xx Xxxxxx Xxxx",
+       "xxxxxx.xx Xxxxxxxxxx",
+       "xxxxx",
+       "xxxx_xxxx",
+       "xxxxxx"
+      ]
+     },
+     "files": [],
+     "prs": [],
+     "tasks": [],
+     "queue": [],
+     "turn": null,
+     "turns": 3,
+     "recap": null,
+     "status": {
+      "at": "2026-12-05T09:05:07.951Z",
+      "model": {
+       "id": "claude-haiku-5-5",
+       "name": "Haiku 5.5"
+      },
+      "effort": "medium",
+      "thinking": true,
+      "fastMode": false,
+      "outputStyle": "default",
+      "version": "2.1.337",
+      "name": "Read nonexistent file error",
+      "contextWindow": {
+       "size": 1000000,
+       "usedPercentage": 11,
+       "remainingPercentage": 89,
+       "inputTokens": 44100,
+       "outputTokens": 4
+      },
+      "cost": {
+       "usd": 0.00887165,
+       "durationMs": 37131,
+       "apiDurationMs": 7633,
+       "linesAdded": 0,
+       "linesRemoved": 0
+      },
+      "rateLimits": {
+       "seven_day": {
+        "used_percentage": 12,
+        "resets_at": 1796684400
+       }
+      },
+      "workspace": {
+       "cwd": "{mock}/project",
+       "project": "{mock}/project",
+       "added": []
+      },
+      "worktree": null,
+      "pr": null
+     },
+     "wait": null,
+     "unknown": {
+      "api-request-route": 4
+     }
+    }
+   }
+  }
+ ]
+}

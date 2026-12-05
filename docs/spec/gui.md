@@ -80,6 +80,8 @@ The conversation draws one row for each item, with the element name `agent-gui.r
 - **Turn**: `턴 완료` with the time of the turn, and `턴 중단됨` for the turn that the interrupt before it stopped; `data-end` holds `end` or `interrupt`.
 - **System**: a background task notice `백그라운드 작업 완료`, `실패` or `중단됨` with its summary; a compaction with its tokens before and after; a recap; a command output without the control sequences of a terminal; an error and a hook error; a scheduled run; a goal; the start and end of the plan mode; a request of the application; the delivery of a sent message.
 
+A label and a time stay on one line: an error row (`data-kind` `error`) shows `오류` or `훅 오류` beside its text, which takes the room that is left, and in the line of a call the mark and the short result with the time stay on one line while the verb takes the room that is left and breaks its words. The error line under the header has a class of its own, so no row takes its style.
+
 A row has a key that stays while its item stays: the identifier of its prompt, answer, call or message, the identifier of the first call of a group, or the index of its item. A redraw builds again only the rows whose content changed and keeps the element of every other row, so a folded block that the person opened stays open. The view follows the end of the conversation while the person keeps it there: a scroll of the person that ends within 24 points of the end follows it, a scroll above that stops following, and the GUI decides it from nothing else. While it follows, each draw of the page, after the rows and the lines under the conversation, and each change of the size of the conversation, such as the card of a wait that takes room, scroll to the end; a [resume](#resume) follows the end again. While the first loaded item is not the first item of the session, the button `이전 항목 N개 더 보기` (element `agent-gui.older`) stands above the rows and runs `agent-gui.older` ([following](#following)).
 
 ## Calls
@@ -150,7 +152,7 @@ A refused `agents.session.resume`, such as for a tab whose terminal session ende
 
 ## Fixture
 
-The tests read the conversation from `test/fixtures/session-replay.json`, and the interrupts from `test/fixtures/interrupt-claude.json` and `test/fixtures/interrupt-codex.json`, made in the same way from the timelines `claude-interrupt.jsonl` and `codex-interrupt.jsonl` of the agents plugin 0.0.19, in which the person interrupts two turns with Escape and then types a line whose turn ends. `session-replay.json` holds the answers that the agents exposure gave for a recorded Claude Code session, in which claude exits after `Say hello in one word.` and starts again in the same tab with `--continue` before `Say bye in one word.`, the same session. It is made once in a checkout of the agents plugin: its mock window replays the masked timeline `test/mock/timelines/claude.jsonl`, the test types each line of the recording, and before each line and after the answer the script stores `window.read({count: 1000})`, `window.meta()` and the row. The folders of the mock home and of the machine become `{mock}`, `{mock-slug}` and `{tasks}`; the meta values hold the home `{mock}/home`. The script:
+The tests read the conversation from `test/fixtures/session-replay.json`, the failed call, the refusal, the wait of a permission and the relayed status from `test/fixtures/refusal-claude.json`, the error of a Codex turn from `test/fixtures/error-codex.json`, and the interrupts from `test/fixtures/interrupt-claude.json` and `test/fixtures/interrupt-codex.json`, made in the same way from the timelines `claude-interrupt.jsonl` and `codex-interrupt.jsonl` of the agents plugin 0.0.19, in which the person interrupts two turns with Escape and then types a line whose turn ends. `session-replay.json` holds the answers that the agents exposure gave for a recorded Claude Code session, in which claude exits after `Say hello in one word.` and starts again in the same tab with `--continue` before `Say bye in one word.`, the same session. It is made once in a checkout of the agents plugin: its mock window replays the masked timeline `test/mock/timelines/claude.jsonl`, the test types each line of the recording, and before each line and after the answer the script stores `window.read({count: 1000})`, `window.meta()` and the row. The folders of the mock home and of the machine become `{mock}`, `{mock-slug}` and `{tasks}`; the meta values hold the home `{mock}/home`. The script:
 
 ```js
 // node make-fixture.mjs > session-replay.json, run in the agents checkout
@@ -162,6 +164,25 @@ for (let text; (text = await window.toPrompt()) !== null;) {
   const before = await look();
   await window.submit(text);
   turns.push({ text, before, after: await look() });
+}
+```
+
+`refusal-claude.json` and `error-codex.json` are made in the same way in a checkout of the agents plugin 0.0.22, and each turn also holds `blocked`: the look of each wait of the program, the last one while its call runs, with the program state of the tab. `refusal-claude.json` replays a timeline recorded with the recorder of the agents plugin from Claude Code 2.1.337 with the relay, started with `--model haiku --permission-mode default`: the line `Read the file /nonexistent-dir/x.txt with the Read tool and tell me what happened.`, whose permission question the recorder answers with `1. Yes` and whose read fails with `File does not exist.`; the line `Run the shell command: touch probe-file.txt`, whose permission question the recorder answers with `4. No`, the answer of the scenario for that question; and the line `Say ok in one word.`. The cleaner of the agents plugin masked it before the fixture was made. `error-codex.json` replays the timeline `codex-error.jsonl` of the agents plugin 0.0.22, in which Codex 0.174.0 answers `Say ok in one word.` with the refusal of its model `gpt-4.1`. A look is copied when it is taken, because the tracker changes its calls in place:
+
+```js
+// node make-gui-fixture.mjs <timeline> <app>, run in the agents checkout whose mock window returns its step() as step, which applies the next entry
+const look = async () => window.row() && structuredClone({ row: window.row(), page: await window.read({ count: 1000 }), meta: await window.meta() });
+for (let text; (text = await window.toPrompt()) !== null;) {
+  const before = await look(), blocked = [];
+  let entry = await window.submitUntil(text, () => true), waiting = null;
+  while (entry !== null && entry.op !== "idled" && !(entry.op === "step" && !["text", "idle", "sleep", "keys"].includes(entry.step.type))) {
+    const program = window.grid().cards[0].tabs[0].program;
+    const now = program?.state === "blocked" ? await look() : null;
+    if (now !== null && Object.values(now.page.tools).some((tool) => tool.state === "running")) waiting = { program, look: now };
+    else if (waiting !== null) { blocked.push(waiting); waiting = null; }
+    entry = await window.step();
+  }
+  turns.push({ text, before, blocked, after: await look() });
 }
 ```
 

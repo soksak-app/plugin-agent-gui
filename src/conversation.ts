@@ -238,10 +238,15 @@ export const CONVERSATION_CSS = `
 .row .images { font-size: 11px; opacity: .7; }
 .row.thinking, .row.turn, .row.system, .row.task { font-size: 12px; opacity: .75; }
 .row.turn { text-align: center; border-top: 1px dashed color-mix(in srgb, currentColor 20%, transparent); padding-top: 2px; }
-.row.error { color: #c0392b; }
+.row.error { color: #c0392b; display: flex; gap: 8px; align-items: baseline; }
+.row.error .label { white-space: nowrap; flex: none; }
+.row.error > pre, .row.error > .output { flex: 1 1 auto; min-width: 0; }
 .row.interrupt { font-size: 12px; color: #c0392b; border-left: 2px solid currentColor; padding-left: 8px; }
 .row.interrupt .label { font-weight: 600; }
 .row.tool .line, .row.group .line { display: flex; gap: 6px; align-items: baseline; }
+/* The verb takes the room that is left and breaks its words; the mark and the short result with the time stay on one line. */
+.row .line .verb { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.row .line .dot, .row .line .meta { flex: none; white-space: nowrap; }
 .row .dot.running, .row .dot.waiting { color: #d68910; }
 .row .dot.done { color: #27ae60; }
 .row .dot.failed, .row .dot.denied, .row .dot.stopped { color: #c0392b; }

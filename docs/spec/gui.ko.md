@@ -80,6 +80,8 @@ agents 플러그인은 터미널 탭이 카드의 보이는 탭이 아닐 때 �
 - **턴**: 턴의 시간과 함께 `턴 완료`, 바로 앞의 중단이 멈춘 턴은 `턴 중단됨`. `data-end` 가 `end` 나 `interrupt` 를 담는다.
 - **시스템**: 요약과 함께 백그라운드 작업 알림 `백그라운드 작업 완료`·`실패`·`중단됨`, 앞뒤 토큰과 함께 압축, 요약(recap), 터미널 제어 문자를 뺀 명령 출력, 오류와 훅 오류, 예약 실행, 목표, 계획 모드의 시작과 끝, 앱의 요청, 보낸 메시지의 전달.
 
+라벨과 시간은 한 줄에 머문다. 오류 행(`data-kind` `error`)은 `오류` 나 `훅 오류` 를 글 옆에 보이고 글이 남은 자리를 차지하며, 호출 줄에서 표시와 시간이 붙은 짧은 결과는 한 줄에 머물고 동사가 남은 자리를 차지하며 단어를 끊는다. 머리 아래 오류 줄은 제 클래스를 가지므로 어떤 행도 그 스타일을 받지 않는다.
+
 행은 항목이 그대로인 동안 같은 키를 가진다. 프롬프트·답·호출·메시지의 식별자, 묶음의 첫 호출 식별자, 또는 항목의 인덱스. 다시 그리기는 내용이 바뀐 행만 새로 만들고 다른 행의 요소는 그대로 두므로, 사람이 연 접힌 블록은 열린 채로 남는다. 사람이 끝에 두는 동안 보기는 대화의 끝을 따라간다. 끝에서 24 포인트 안에서 끝나는 사람의 스크롤은 따라가기를 켜고, 그보다 위의 스크롤은 끈다. GUI 는 다른 무엇으로도 이를 정하지 않는다. 따라가는 동안 페이지의 그리기마다(행과 대화 아래 줄들을 그린 뒤) 그리고 자리를 차지하는 대기 카드처럼 대화의 크기가 바뀔 때마다 끝으로 스크롤한다. [재개](#재개)는 다시 끝을 따라간다. 첫 실린 항목이 세션의 첫 항목이 아니면 행 위에 `이전 항목 N개 더 보기` 버튼(element `agent-gui.older`)이 서고 `agent-gui.older` 를 실행한다([따라가기](#따라가기)).
 
 ## 호출
@@ -150,6 +152,8 @@ GUI 의 줄이 나타내지 않는 세션의 새 프롬프트는 터미널 탭�
 
 ## 픽스처
 
-테스트는 `test/fixtures/session-replay.json` 에서 대화를, `test/fixtures/interrupt-claude.json` 과 `test/fixtures/interrupt-codex.json` 에서 중단을 읽는다. 뒤의 둘은 agents 플러그인 0.0.19 의 타임라인 `claude-interrupt.jsonl` 과 `codex-interrupt.jsonl` 에서 같은 방법으로 만들었고, 그 녹화에서 사람은 두 턴을 Escape 로 중단한 뒤 턴이 끝나는 줄을 입력한다. `session-replay.json` 은 녹화된 Claude Code 세션에 대해 agents 노출이 준 답이다. 그 녹화에서 claude 는 `Say hello in one word.` 뒤에 끝나고, `Say bye in one word.` 전에 같은 탭에서 `--continue` 로 같은 세션을 다시 시작한다. agents 플러그인 체크아웃에서 한 번 만든다. 그 mock window 가 마스킹된 타임라인 `test/mock/timelines/claude.jsonl` 을 재생하고, 녹화의 각 줄을 입력하며, 스크립트는 각 줄 전과 답 뒤에 `window.read({count: 1000})`, `window.meta()`, 행을 저장한다. mock 홈과 머신의 폴더는 `{mock}`, `{mock-slug}`, `{tasks}` 가 되고, 메타 값은 홈 `{mock}/home` 을 지닌다. 스크립트는 [영문 명세](gui.md#fixture)에 있다.
+테스트는 `test/fixtures/session-replay.json` 에서 대화를, `test/fixtures/refusal-claude.json` 에서 실패한 호출·거절·권한 대기·relay 상태를, `test/fixtures/error-codex.json` 에서 Codex 턴의 오류를, `test/fixtures/interrupt-claude.json` 과 `test/fixtures/interrupt-codex.json` 에서 중단을 읽는다. 뒤의 둘은 agents 플러그인 0.0.19 의 타임라인 `claude-interrupt.jsonl` 과 `codex-interrupt.jsonl` 에서 같은 방법으로 만들었고, 그 녹화에서 사람은 두 턴을 Escape 로 중단한 뒤 턴이 끝나는 줄을 입력한다. `session-replay.json` 은 녹화된 Claude Code 세션에 대해 agents 노출이 준 답이다. 그 녹화에서 claude 는 `Say hello in one word.` 뒤에 끝나고, `Say bye in one word.` 전에 같은 탭에서 `--continue` 로 같은 세션을 다시 시작한다. agents 플러그인 체크아웃에서 한 번 만든다. 그 mock window 가 마스킹된 타임라인 `test/mock/timelines/claude.jsonl` 을 재생하고, 녹화의 각 줄을 입력하며, 스크립트는 각 줄 전과 답 뒤에 `window.read({count: 1000})`, `window.meta()`, 행을 저장한다. mock 홈과 머신의 폴더는 `{mock}`, `{mock-slug}`, `{tasks}` 가 되고, 메타 값은 홈 `{mock}/home` 을 지닌다. 스크립트는 [영문 명세](gui.md#fixture)에 있다.
+
+`refusal-claude.json` 과 `error-codex.json` 은 agents 플러그인 0.0.22 체크아웃에서 같은 방법으로 만들었고, 각 턴은 `blocked` 도 담는다. 프로그램의 대기마다 그 호출이 도는 동안의 마지막 모습과 탭의 프로그램 상태다. `refusal-claude.json` 은 agents 플러그인의 녹화기로 relay 와 함께 `--model haiku --permission-mode default` 로 시작한 Claude Code 2.1.337 에서 녹화한 타임라인을 재생한다. 줄 `Read the file /nonexistent-dir/x.txt with the Read tool and tell me what happened.` 의 권한 질문에는 녹화기가 `1. Yes` 로 답하고 읽기는 `File does not exist.` 로 실패한다. 줄 `Run the shell command: touch probe-file.txt` 의 권한 질문에는 녹화기가 그 질문에 대한 시나리오의 답 `4. No` 로 답한다. 마지막 줄은 `Say ok in one word.` 다. 픽스처를 만들기 전에 agents 플러그인의 cleaner 가 마스킹했다. `error-codex.json` 은 agents 플러그인 0.0.22 의 타임라인 `codex-error.jsonl` 을 재생하며, 그 녹화에서 Codex 0.174.0 은 `Say ok in one word.` 에 모델 `gpt-4.1` 의 거절로 답한다. tracker 가 호출을 제자리에서 바꾸므로 모습은 잡을 때 복사한다. 스크립트는 [영문 명세](gui.md#fixture)에 있다.
 
 이 저장소의 테스트는 agents 플러그인의 어떤 것도 import 하지 않는다. 픽스처를 그 노출의 답으로 읽는다.

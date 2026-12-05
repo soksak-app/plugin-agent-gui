@@ -1,0 +1,154 @@
+{
+ "source": "agents test/mock/timelines/codex-error.jsonl",
+ "turns": [
+  {
+   "text": "Say ok in one word.",
+   "before": {
+    "row": {
+     "tab": "tab",
+     "kind": "codex",
+     "session": "01a244c6-be64-7862-bfbd-0429b902d150",
+     "file": null,
+     "home": "{mock}/home",
+     "title": null,
+     "subtitle": null,
+     "state": "idle",
+     "wait": null,
+     "cwd": null,
+     "branch": null,
+     "prs": [],
+     "unread": false,
+     "last": null,
+     "error": null
+    },
+    "page": {
+     "tab": "tab",
+     "kind": "codex",
+     "session": "01a244c6-be64-7862-bfbd-0429b902d150",
+     "title": null,
+     "total": 0,
+     "from": 0,
+     "next": 0,
+     "items": [],
+     "tools": {}
+    },
+    "meta": {
+     "tab": "tab",
+     "kind": "codex",
+     "session": "01a244c6-be64-7862-bfbd-0429b902d150",
+     "home": "{mock}/home",
+     "title": null,
+     "state": "idle",
+     "cwd": null,
+     "branch": null,
+     "environment": null,
+     "model": null,
+     "permissionMode": null,
+     "context": null,
+     "cost": null,
+     "compactions": 0,
+     "connectors": {
+      "pending": [],
+      "failed": [],
+      "connected": []
+     },
+     "files": [],
+     "prs": [],
+     "tasks": [],
+     "queue": [],
+     "turn": null,
+     "turns": 0,
+     "recap": null,
+     "status": null,
+     "wait": null,
+     "unknown": {}
+    }
+   },
+   "blocked": [],
+   "after": {
+    "row": {
+     "tab": "tab",
+     "kind": "codex",
+     "session": "01a244c6-be64-7862-bfbd-0429b902d150",
+     "file": "{mock}/home/sessions/2026/12/05/rollout-2026-12-05T14-56-45-01a244c6-be64-7862-bfbd-0429b902d150.jsonl",
+     "home": "{mock}/home",
+     "title": "Say ok in one word.",
+     "subtitle": "Say ok in one word.",
+     "state": "failed",
+     "wait": null,
+     "cwd": "{mock}/project",
+     "branch": null,
+     "prs": [],
+     "unread": false,
+     "last": "2026-12-05T05:56:51.784Z",
+     "error": null
+    },
+    "page": {
+     "tab": "tab",
+     "kind": "codex",
+     "session": "01a244c6-be64-7862-bfbd-0429b902d150",
+     "title": "Say ok in one word.",
+     "total": 3,
+     "from": 0,
+     "next": 3,
+     "items": [
+      {
+       "kind": "user",
+       "id": "01a244c6-d47e-79b0-8545-5373f006f28d",
+       "time": "2026-12-05T05:56:50.943Z",
+       "text": "Say ok in one word.",
+       "command": null,
+       "images": 0
+      },
+      {
+       "kind": "system",
+       "subtype": "error",
+       "time": "2026-12-05T05:56:51.784Z",
+       "text": "The 'gpt-4.1' model is not supported when using Codex with a ChatGPT account.",
+       "data": {
+        "status": null
+       }
+      },
+      {
+       "kind": "turn",
+       "time": "2026-12-05T05:56:51.784Z",
+       "durationMs": 1408
+      }
+     ],
+     "tools": {}
+    },
+    "meta": {
+     "tab": "tab",
+     "kind": "codex",
+     "session": "01a244c6-be64-7862-bfbd-0429b902d150",
+     "home": "{mock}/home",
+     "title": "Say ok in one word.",
+     "state": "failed",
+     "cwd": "{mock}/project",
+     "branch": null,
+     "environment": null,
+     "model": "gpt-4.1",
+     "permissionMode": "workspace-write",
+     "context": null,
+     "cost": null,
+     "compactions": 0,
+     "connectors": {
+      "pending": [],
+      "failed": [],
+      "connected": []
+     },
+     "files": [],
+     "prs": [],
+     "tasks": [],
+     "queue": [],
+     "turn": null,
+     "turns": 1,
+     "recap": null,
+     "status": null,
+     "wait": null,
+     "unknown": {}
+    }
+   }
+  }
+ ]
+}

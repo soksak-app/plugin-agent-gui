@@ -15,6 +15,8 @@ export interface Look {
 export interface Turn {
   text: string;
   before: Look | null;
+  /** The last look of each wait of the program while its call ran, with the program state of the tab, in the fixtures that hold it. */
+  blocked?: Array<{ program: { state: string; app?: string; pid?: number; kind?: string }; look: Look }>;
   after: Look | null;
 }
 
@@ -36,6 +38,14 @@ export const REPLAY: Replay = loadReplay("session-replay.json");
  * plugin 0.0.19.
  */
 export const INTERRUPT = { claude: loadReplay("interrupt-claude.json"), codex: loadReplay("interrupt-codex.json") };
+
+/**
+ * The recorded answers of a Claude Code session in the permission mode default (test/fixtures/refusal-claude.json): a read of a missing file
+ * that the person allows and that fails, a command that the person refuses with 4. No, and a line after it; and of a Codex session whose
+ * model the account does not serve (test/fixtures/error-codex.json).
+ */
+export const REFUSAL = loadReplay("refusal-claude.json");
+export const CODEX_ERROR = loadReplay("error-codex.json");
 
 /** The look after the line that starts with the text. */
 export function after(text: string): Look {

@@ -59,7 +59,7 @@ describe("GUI page", () => {
     await settle();
     const shown = (selector: string) => getComputedStyle(root.querySelector<HTMLElement>(selector)!).display !== "none";
     expect(shown('[data-expose="agent-gui.ended"]')).toBe(false);
-    expect(shown(".error")).toBe(false);
+    expect(shown(".read-error")).toBe(false);
     expect(shown('[data-expose="agent-gui.ended.resume"]')).toBe(false);
     expect(shown('[data-expose="agent-gui.wait"]')).toBe(false);
     for (const element of root.querySelectorAll<HTMLElement>("[hidden]")) expect(getComputedStyle(element).display).toBe("none");
