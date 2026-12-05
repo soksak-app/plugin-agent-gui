@@ -36,9 +36,14 @@ export interface WaitCardView {
   subject: string | null;
   plan: string | null;
   question: string | null;
-  choices: Array<{ index: number; text: string; current: boolean }>;
-  /** The text field: amend changes the choice index with a text, text fills the field of the question. */
-  field: { action: "amend" | "text"; index: number | null; label: string; placeholder: string; text: string } | null;
+  /** The choices, each with the field of its text when it takes one (amend). */
+  choices: Array<{ index: number; text: string; current: boolean; amend: { placeholder: string; text: string } | null }>;
+  /** The text field of the question, outside the choices, such as the field of a sign-in box. */
+  field: { action: "text"; index: number | null; label: string; placeholder: string; text: string } | null;
+  /** The addresses that the box shows, each whole. */
+  links: string[];
+  /** The form of an MCP server: its fields with the value of each, as the person set it or as the screen shows it, and the place of the field. */
+  form: { fields: Array<{ label: string; required: boolean; kind: "text" | "choice" | "toggle" | null; value: string | boolean | null; options: string[] | null; description: string | null }>; place: string | null } | null;
   actions: Array<{ action: string; key: string; label: string }>;
   /** The button that shows the terminal of the tab, for a wait that the GUI cannot answer. */
   terminal: boolean;
@@ -344,21 +349,50 @@ export function createComponents(ui: Kit) {
       ].filter((node): node is HTMLElement => node !== null);
       // A choice is a row of the box with its text, which wraps and is never cut, because the person reads it to answer, and the Button 선택;
       // the kit has no row whose label wraps, so the row is a shape of agent-gui in the box of the Section.
-      const rows = view.choices.map((choice) => el("div", { class: "g-choice", "data-choice": String(choice.index) },
-        el("p", { class: "g-choice__text" }, choice.text),
+      // A choice that takes a text (amend) has its own field under its text, which answers the choice with that text.
+      const rows: HTMLElement[] = view.choices.map((choice) => el("div", { class: "g-choice", "data-choice": String(choice.index) },
+        el("div", { class: "g-choice__body" }, el("p", { class: "g-choice__text" }, choice.text),
+          choice.amend === null ? null : ui.Text({ now: choice.amend.text, label: `${choice.text} · 덧붙여 답하기`, placeholder: choice.amend.placeholder, command: "agent-gui.respond", params: { action: "amend", index: choice.index }, valueName: "text", expose: "agent-gui.wait.field" })),
         ui.Button({ label: "선택", title: choice.text, variant: choice.current ? "primary" : "secondary", size: "sm", command: "agent-gui.answer", params: { index: choice.index, text: choice.text }, expose: "agent-gui.wait.choice" })));
+      // The fields of a form: a Toggle for a toggle, a Select for a choice whose options the screen shows, else a Text.
+      if (view.form !== null) {
+        for (const field of view.form.fields) {
+          const params = { label: field.label };
+          const control = field.kind === "toggle"
+            ? ui.Toggle({ now: field.value === true, label: field.label, command: "agent-gui.form.value", params, expose: "agent-gui.wait.form.field" })
+            : field.options !== null && field.options.length > 0
+              ? ui.Select({ options: [["", "선택 안 함"], ...field.options.map((option) => [option, option] as [string, string])], now: typeof field.value === "string" && field.options.includes(field.value) ? field.value : "", label: field.label, command: "agent-gui.form.value", params, expose: "agent-gui.wait.form.field" })
+              : ui.Text({ now: typeof field.value === "string" ? field.value : "", label: field.label, placeholder: "글 입력", command: "agent-gui.form.value", params, expose: "agent-gui.wait.form.field" });
+          const row = ui.Row({ label: `${field.label}${field.required ? " *" : ""}`, description: field.description, control });
+          row.dataset.field = field.label;
+          rows.push(row);
+        }
+      }
       const after: HTMLElement[] = [];
+      if (view.form?.place) after.push(el("div", { class: "g-sub" }, ui.Caption({ text: view.form.place })));
       if (view.field !== null) {
         const params: Record<string, unknown> = { action: view.field.action };
         if (view.field.index !== null) params.index = view.field.index;
         after.push(ui.Text({ now: view.field.text, label: view.field.label, placeholder: view.field.placeholder, command: "agent-gui.respond", params, valueName: "text", expose: "agent-gui.wait.field" }));
       }
-      const actions = view.actions.map((action) => ui.Button({ label: action.label, variant: "ghost", size: "sm", command: "agent-gui.respond",
-        params: action.action === "key" ? { action: "key", key: action.key } : { action: action.action }, expose: "agent-gui.wait.action" }));
+      const formButtons = view.form === null ? [] : [["accept", "보내기", "primary"], ["decline", "거절", "ghost"]].map(([submit, label, variant]) => {
+        const button = ui.Button({ label, variant: variant as "primary" | "ghost", size: "sm", command: "agent-gui.respond", params: { action: "form", submit }, expose: "agent-gui.wait.form" });
+        button.dataset.submit = submit;
+        return button;
+      });
+      const actions = [...formButtons, ...view.actions.map((action) => ui.Button({ label: action.label, variant: "ghost", size: "sm", command: "agent-gui.respond",
+        params: action.action === "key" ? { action: "key", key: action.key } : { action: action.action }, expose: "agent-gui.wait.action" }))];
       if (view.terminal) actions.push(ui.Button({ label: "터미널에서 답하기", variant: "ghost", size: "sm", command: "agent-gui.tui", expose: "agent-gui.wait.terminal" }));
       if (actions.length > 0) after.push(el("div", { class: "g-actions" }, ...actions));
       if (view.note !== null) after.push(el("div", { class: "g-sub g-sub--err note" }, text(view.note)));
       if (view.question !== null) before.push(el("p", { class: "g-text question" }, view.question));
+      // Each address of the box, whole as its title, with the Button that copies it.
+      for (const link of view.links) {
+        const value = ui.Value({ text: link, mono: true });
+        value.dataset.part = "link";
+        value.title = link;
+        before.push(el("div", { class: "g-link" }, value, ui.Button({ label: "주소 복사", variant: "secondary", size: "sm", command: "agent-gui.copy", params: { text: link }, expose: "agent-gui.wait.link" })));
+      }
       const section = ui.Section({ label: view.title, description: view.description, before, rows, after });
       section.querySelector(".set-group__name")?.classList.add("wait-title");
       section.querySelector(".set-group__desc")?.classList.add("description");

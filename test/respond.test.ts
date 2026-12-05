@@ -9,7 +9,7 @@ import { openLook } from "./open-page";
 import { REFUSAL, type Look } from "./replay";
 
 const CHOICES = ["1. Yes", "2. Yes, and always allow access to {project-path} from this project", "3. Yes, and switch to auto mode · auto mode handles these prompts for you", "4. No"]
-  .map((text, index) => ({ index, text, current: index === 0 }));
+  .map((text, index) => ({ index, text, current: index === 0, amend: index === 0 || index === 3 }));
 
 function screenWait(): Look {
   const look = structuredClone(REFUSAL.turns[1].blocked![0].look);

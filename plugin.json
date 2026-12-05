@@ -261,11 +261,27 @@
       },
       {
         "name": "agent-gui.wait.field",
-        "description": "The text field of the wait card: the amended answer of the choice at the cursor, or the field of the question; Enter runs agent-gui.respond with its text."
+        "description": "A text field of the wait card: the field of a choice that takes a text, which answers it with agent-gui.respond {action: \"amend\", index, text}, or the field of the question, such as the field of a sign-in box, which answers with {action: \"text\", text}.",
+        "many": true
       },
       {
         "name": "agent-gui.wait.action",
         "description": "A button of an action of the keys row of the question, such as 취소 (Esc) or another key, which runs agent-gui.respond with its action.",
+        "many": true
+      },
+      {
+        "name": "agent-gui.wait.link",
+        "description": "The button 주소 복사 of an address that the wait shows, which copies it with agent-gui.copy.",
+        "many": true
+      },
+      {
+        "name": "agent-gui.wait.form",
+        "description": "The button 보내기 or 거절 of the form of the wait, which sends it with agent-gui.respond {action: \"form\", submit}.",
+        "many": true
+      },
+      {
+        "name": "agent-gui.wait.form.field",
+        "description": "A field of the form of the wait, a text, a toggle or a select, which keeps its value with agent-gui.form.value.",
         "many": true
       }
     ],
@@ -336,6 +352,64 @@
           "items": {
             "type": "object"
           }
+        }
+      },
+      {
+        "name": "agent-gui.copy",
+        "description": "Copies text, such as an address that the wait shows, to the clipboard. Returns null.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "text"
+          ]
+        },
+        "result": {
+          "type": "null"
+        }
+      },
+      {
+        "name": "agent-gui.form.value",
+        "description": "Keeps value, a text or a boolean, for the field label of the form of the wait until the next wait; an empty text forgets it. agent-gui.respond {action: \"form\"} sends the values. Returns {label, value}.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "value": {
+              "type": [
+                "string",
+                "boolean"
+              ]
+            }
+          },
+          "required": [
+            "label",
+            "value"
+          ]
+        },
+        "result": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "value": {
+              "type": [
+                "string",
+                "boolean"
+              ]
+            }
+          },
+          "required": [
+            "label",
+            "value"
+          ]
         }
       },
       {
@@ -520,7 +594,7 @@
       },
       {
         "name": "agent-gui.respond",
-        "description": "Answers the wait of the program with an action of its screen through agents.session.respond {tab, action, index, text, key, expect: {title, question}}: amend with the index of a choice and a text, text for a text field, cancel, or key with a key that the keys row lists. A refusal is the line of the card for the person; a question that changed reads the session again. Returns null.",
+        "description": "Answers the wait of the program with an action of its screen through agents.session.respond {tab, action, index, text, key, expect: {title, question}}: amend with the index of a choice and a text, text for a text field, cancel, key with a key that the keys row lists, or form with submit accept or decline, which sends the values of the fields that agent-gui.form.value kept. A refusal is the line of the card for the person; a question that changed reads the session again. Returns null.",
         "params": {
           "type": "object",
           "properties": {
@@ -535,6 +609,13 @@
             },
             "key": {
               "type": "string"
+            },
+            "submit": {
+              "type": "string",
+              "enum": [
+                "accept",
+                "decline"
+              ]
             }
           },
           "required": [

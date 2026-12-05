@@ -73,6 +73,8 @@ declare module "@soksak/plugin-api/ui" {
     Path(props: { text: string }): HTMLElement;
     Button(props: { label: string; variant?: "primary" | "secondary" | "ghost" | "danger"; size?: "md" | "sm"; icon?: string | null; iconOnly?: boolean; disabled?: boolean; title?: string | null } & Bound): HTMLButtonElement;
     IconButton(props: { icon: string; label: string; disabled?: boolean } & Bound): HTMLButtonElement;
+    Toggle(props: { now: boolean; label: string; disabled?: boolean; valueName?: string } & Bound): HTMLElement;
+    Select(props: { options: Array<[string, string] | [string, string, string]>; now: string; label?: string | null; disabled?: boolean; valueName?: string } & Bound): HTMLElement;
     Text(props: { now?: string; label: string; multiline?: boolean; rows?: number; placeholder?: string | null; maxLength?: number | null; mono?: boolean; disabled?: boolean; validate?: ((text: string) => string | null) | null; valueName?: string } & Bound): HTMLElement;
     Badge(props: { text: string; tone?: Tone; icon?: string | null; title?: string | null }): HTMLElement;
     Chip(props: { text: string; missing?: string | null; remove?: ({ label: string } & Bound) | null }): HTMLElement;

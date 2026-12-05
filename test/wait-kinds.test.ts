@@ -1,0 +1,101 @@
+// @vitest-environment jsdom
+// The waits that agents A150 to A154 read from the screen (docs/spec/gui.md#wait): the sign-in box of an MCP server with its address and
+// the field for the address that the browser reached, an address that an MCP server asks to open, a permission whose choices take a text
+// (amend), and the form of an MCP server (elicitation) of claude and of codex. The meta values hold the `wait` that agents reads from its
+// recorded screens (test/fixtures/waits-agents.json).
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import { gridWith, settle } from "./mock-port";
+import { openLook } from "./open-page";
+import { after } from "./replay";
+
+const { waits } = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "fixtures", "waits-agents.json"), "utf8")) as { waits: Record<string, any> };
+
+async function waiting(name: string, app = "claude-code") {
+  const look = structuredClone(after("Say ok."));
+  look.meta!.wait = waits[name];
+  const opened = openLook(look);
+  opened.port.answer("agents.session.choices", () => []);
+  opened.port.answer("agents.session.respond", (params) => ({ tab: "t", action: params.action, done: true, screen: { title: null, question: null } }));
+  opened.port.emit("core.grid", gridWith({ state: "blocked", pid: 1, app }));
+  await settle();
+  await settle();
+  const card = opened.root.querySelector<HTMLElement>('[data-expose="agent-gui.wait"]')!;
+  const responds = () => opened.port.calls.filter((call) => call.name === "agents.session.respond").map((call) => call.params);
+  const change = (element: HTMLInputElement | HTMLTextAreaElement, value: string) => {
+    element.value = value;
+    element.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+  return { ...opened, card, responds, change };
+}
+
+describe("waits of the screen", () => {
+  it("shows the sign-in box of an MCP server with its whole address and answers its field with text", async () => {
+    const { card, responds, change, port } = await waiting("claude-mcp-signin");
+    expect(card.querySelector(".wait-title")!.textContent).toBe("Authenticate with signin");
+    const link = card.querySelector<HTMLElement>('[data-part="link"]')!;
+    expect(link.title).toBe(waits["claude-mcp-signin"].links[0]);
+    // The rows of the box that the address fills are not the description.
+    expect(card.querySelector(".description")?.textContent ?? "").not.toContain("xmHRnbF");
+    port.answer("runtime.clipboard.writeText", () => null);
+    card.querySelector<HTMLButtonElement>('[data-expose="agent-gui.wait.link"]')!.click();
+    await settle();
+    expect(port.calls.find((call) => call.name === "agent-gui.copy" || call.name === "runtime.clipboard.writeText")?.params).toEqual(waits["claude-mcp-signin"].links[0]);
+    change(card.querySelector<HTMLInputElement>('[data-expose="agent-gui.wait.field"]')!, "http://localhost:59037/callback?code=x");
+    await settle();
+    expect(responds()).toEqual([{ tab: "t", action: "text", text: "http://localhost:59037/callback?code=x", expect: { title: "Authenticate with signin", question: "Waiting for you to sign in with your browser…" } }]);
+  });
+
+  it("shows the address that an MCP server asks to open beside its choices", async () => {
+    const { card } = await waiting("claude-url");
+    expect(card.querySelector<HTMLElement>('[data-part="link"]')!.title).toBe("http://127.0.0.1:9/sign-in");
+    expect([...card.querySelectorAll(".g-choice__text")].map((node) => node.textContent)).toEqual(["Accept", "Decline"]);
+  });
+
+  it("gives each choice that takes a text its own field, which answers with amend", async () => {
+    const { card, responds, change } = await waiting("claude-permission");
+    const fields = [...card.querySelectorAll<HTMLInputElement>('[data-expose="agent-gui.wait.field"]')];
+    expect(fields.map((field) => field.closest<HTMLElement>("[data-choice]")?.dataset.choice)).toEqual(["0", "3"]);
+    change(fields[1], "use a temp folder");
+    await settle();
+    expect(responds()).toEqual([{ tab: "t", action: "amend", index: 3, text: "use a temp folder", expect: { title: "Bash command", question: "Do you want to proceed?" } }]);
+  });
+
+  it("fills the field of the choice that Tab opened with its placeholder", async () => {
+    const { card } = await waiting("claude-permission-amend");
+    const field = card.querySelector<HTMLInputElement>('[data-choice="0"] [data-expose="agent-gui.wait.field"]')!;
+    expect(field.placeholder).toBe("and tell Claude what to do next");
+  });
+
+  it("draws the form of claude with a field for each of its fields and sends it with 보내기", async () => {
+    const { card, responds, change } = await waiting("claude-form-start");
+    expect(card.querySelector(".wait-title")!.textContent).toBe("MCP server “ask” requests your input");
+    const labels = [...card.querySelectorAll<HTMLElement>("[data-field]")].map((field) => field.dataset.field);
+    expect(labels).toEqual(["Name", "Size", "Gift wrap"]);
+    expect(card.querySelector('[data-field="Name"] .set-row__name')!.textContent).toBe("Name *");
+    change(card.querySelector<HTMLInputElement>('[data-field="Name"] input')!, "ada");
+    await settle();
+    card.querySelector<HTMLButtonElement>('[data-expose="agent-gui.wait.form"][data-submit="accept"]')!.click();
+    await settle();
+    expect(responds().at(-1)).toMatchObject({ tab: "t", action: "form", values: { Name: "ada" }, submit: "accept" });
+    card.querySelector<HTMLButtonElement>('[data-expose="agent-gui.wait.form"][data-submit="decline"]')!.click();
+    await settle();
+    expect(responds().at(-1)).toMatchObject({ action: "form", submit: "decline" });
+  });
+
+  it("draws a toggle field as a toggle and a choice field with its options as a select", async () => {
+    const gift = await waiting("claude-form-gift");
+    expect(gift.card.querySelector('[data-field="Gift wrap"] [role="switch"]')).not.toBeNull();
+    const large = await waiting("claude-form-large");
+    expect(large.card.querySelector('[data-field="Size"] .set-select-w')).not.toBeNull();
+  });
+
+  it("draws the one field that codex shows with its place in the form", async () => {
+    const { card } = await waiting("codex-form-gift", "codex");
+    expect([...card.querySelectorAll<HTMLElement>("[data-field]")].map((field) => field.dataset.field)).toEqual(["Gift wrap"]);
+    expect(card.textContent).toContain("1/3");
+    expect(card.querySelectorAll("[data-choice]")).toHaveLength(0);
+  });
+});

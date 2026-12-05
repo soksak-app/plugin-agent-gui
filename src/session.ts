@@ -104,8 +104,12 @@ export interface RelayedWait {
   title?: string | null;
   question?: string | null;
   lines?: string[];
-  choices?: Array<{ index: number; text: string; current: boolean }>;
-  input?: { kind: "choice" } | { kind: "text"; index: number | null; placeholder: string | null; text: string } | null;
+  choices?: Array<{ index: number; text: string; current: boolean; amend?: boolean }>;
+  input?: { kind: "choice" } | { kind: "form" } | { kind: "text"; index: number | null; placeholder: string | null; text: string } | null;
+  /** The addresses that the rows of the box show, each whole (agents A153). */
+  links?: string[];
+  /** The form of an MCP server that asks through elicitation (agents A150): its fields, its buttons and, for codex, the place of its field. */
+  form?: WaitForm | null;
   actions?: Array<{ action: string; key: string; label: string }>;
 }
 
@@ -125,4 +129,11 @@ export function parseMeta(value: unknown): Meta {
   if (!isObject(value)) throw new Error("agents.session.meta answered no object");
   if (!Array.isArray(value.queue) || !Array.isArray(value.tasks)) throw new Error("agents.session.meta answered no queue and tasks");
   return value as unknown as Meta;
+}
+
+/** A form of an MCP server on the screen (agents A150). */
+export interface WaitForm {
+  fields: Array<{ index: number; label: string; required: boolean | null; value: string | null; current: boolean; kind: "text" | "choice" | "toggle" | null; options: Array<{ text: string; current: boolean }> | null; description: string | null }>;
+  buttons: { current: string | null } | null;
+  position: { field: number; total: number; unanswered: number } | null;
 }

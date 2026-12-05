@@ -305,6 +305,8 @@ export function startPage({ port, ui, root, tab, now = () => Date.now(), wide = 
   let refused: string | null = null;
   // The line of a refused answer, until the next answer or the next wait.
   let answerRefused: string | null = null;
+  // The values of the fields of a form that the person set, by label, until the next wait.
+  const formValues = new Map<string, string | boolean>();
   function waitNode(view: SessionView): HTMLElement | null {
     const wait = waitOf(view);
     const key = wait === null ? null : `${wait.kind}:${wait.tool?.id ?? ""}:${view.total}:${wait.relayed?.title ?? ""}:${wait.relayed?.question ?? ""}`;
@@ -315,11 +317,12 @@ export function startPage({ port, ui, root, tab, now = () => Date.now(), wide = 
       choices = null;
       refused = null;
       answerRefused = null;
+      formValues.clear();
       // Every wait reads the choices: a wait that no call names may still show a list.
       if (wait !== null) void readChoices(key);
     }
     if (wait === null) return null;
-    const card = waitView(wait, choices, refused, answerRefused);
+    const card = waitView(wait, choices, refused, answerRefused, formValues);
     return once("wait", card, () => [c.WaitCard(card)])[0] as HTMLElement;
   }
   async function readChoices(key: string | null): Promise<void> {
@@ -550,6 +553,21 @@ export function startPage({ port, ui, root, tab, now = () => Date.now(), wide = 
         return null;
       },
       "agent-gui.queue.remove": async ({ index }) => queue.remove(index),
+      // Copies a text, such as an address of a wait, to the clipboard.
+      "agent-gui.copy": async ({ text }) => {
+        if (typeof text !== "string" || text === "") throw new Error("text must be a text");
+        await port.call("runtime.clipboard.writeText", text);
+        return null;
+      },
+      // Keeps the value of a field of the form of the wait; agent-gui.respond {action: "form"} sends the values.
+      "agent-gui.form.value": async ({ label, value }) => {
+        if (typeof label !== "string" || label === "") throw new Error("label must name a field");
+        if (typeof value !== "string" && typeof value !== "boolean") throw new Error("value must be a text or a boolean");
+        if (value === "") formValues.delete(label);
+        else formValues.set(label, value);
+        draw(follower.view());
+        return { label, value };
+      },
       // Folds or unfolds a fold of the conversation or of the panel, and keeps its state.
       "agent-gui.fold": async ({ key, folded }) => {
         if (typeof key !== "string" || key === "") throw new Error("key must name a fold");
@@ -588,12 +606,18 @@ export function startPage({ port, ui, root, tab, now = () => Date.now(), wide = 
           ? port.call("agents.session.respond", { tab, action: "choose", index, ...(text === undefined ? {} : { text }), expect: screen })
           : port.call("agents.session.answer", text === undefined ? { tab, index } : { tab, index, text }));
       },
-      "agent-gui.respond": async ({ action, index, text, key }) => {
+      "agent-gui.respond": async ({ action, index, text, key, submit }) => {
         if (typeof action !== "string" || action === "") throw new Error("action must name an action of the question");
         const params: Record<string, unknown> = { tab, action };
         if (index !== undefined) params.index = index;
         if (text !== undefined) params.text = text;
         if (key !== undefined) params.key = key;
+        // A form sends the values that the person set in its fields.
+        if (action === "form") {
+          if (submit !== "accept" && submit !== "decline") throw new Error("submit must be accept or decline");
+          params.values = Object.fromEntries(formValues);
+          params.submit = submit;
+        }
         const screen = expectOf();
         if (screen !== null) params.expect = screen;
         return answered(() => port.call("agents.session.respond", params));

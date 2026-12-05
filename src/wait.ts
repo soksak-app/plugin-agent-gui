@@ -86,21 +86,38 @@ function actionLabel(action: { action: string; key: string; label: string }): st
  * meta values read from the screen come first. refused is the person-facing line of a refused read of the choices, answer of a refused
  * answer.
  */
-export function waitView(wait: Wait, choices: Choice[] | null, refused: string | null, answer: string | null): WaitCardView {
+export function waitView(wait: Wait, choices: Choice[] | null, refused: string | null, answer: string | null, values: ReadonlyMap<string, string | boolean> = new Map()): WaitCardView {
   const screen = wait.relayed;
   const input = wait.tool?.input ?? {};
-  const shown = (screen?.choices?.length ?? 0) > 0 ? screen!.choices! : choices ?? [];
+  const form = screen?.form ?? null;
+  const read = (screen?.choices?.length ?? 0) > 0 ? screen!.choices! : choices ?? [];
   const keys = screen?.actions ?? [];
   const actions = keys.filter((action) => action.action !== "choose" && action.action !== "amend").map((action) => ({ ...action, label: actionLabel(action) }));
-  const current = shown.find((choice) => choice.current) ?? null;
-  const field: WaitCardView["field"] = screen?.input?.kind === "text"
-    ? { action: "text", index: screen.input.index ?? null, label: "답", placeholder: screen.input.placeholder ?? "답 입력 · Enter 로 보내기", text: screen.input.text ?? "" }
-    : keys.some((action) => action.action === "amend") && current !== null
-      ? { action: "amend", index: current.index, label: "고쳐서 답하기", placeholder: "고쳐서 답하기 · 에이전트에게 다르게 할 일을 적고 Enter", text: "" }
-      : null;
-  const note = answer ?? (refused !== null ? `선택지를 읽지 못했다: ${forPerson(refused)}` : wait.kind !== "other" && choices !== null && shown.length === 0 && field === null ? "화면에 선택지가 없다." : null);
-  const answerable = shown.length > 0 || field !== null;
-  const base = { kind: wait.kind as string, choices: shown, field, actions, note, terminal: !answerable, plan: null, description: null, subject: null, request: null };
+  const typed = screen?.input?.kind === "text" ? screen.input : null;
+  // A form answers its fields, also the field of codex whose options are choices of the screen; another box answers its choices, a choice
+  // that takes a text (amend) with the field of its text, which Tab opened when the screen shows the field of that choice.
+  const shown: WaitCardView["choices"] = form !== null ? [] : read.map((choice) => ({
+    index: choice.index, text: choice.text, current: choice.current,
+    amend: (choice as { amend?: boolean }).amend === true
+      ? { placeholder: typed?.index === choice.index ? typed.placeholder ?? "덧붙여 답할 말" : "덧붙여 답할 말 · Enter 로 이 선택지와 함께 보낸다", text: typed?.index === choice.index ? typed.text : "" }
+      : null,
+  }));
+  const fieldOfChoice = typed !== null && typed.index !== null && shown.some((choice) => choice.index === typed.index && choice.amend !== null);
+  const field: WaitCardView["field"] = typed !== null && !fieldOfChoice
+    ? { action: "text", index: typed.index ?? null, label: "답", placeholder: typed.placeholder ?? "답 입력 · Enter 로 보내기", text: typed.text ?? "" }
+    : null;
+  const formView: WaitCardView["form"] = form === null ? null : {
+    fields: form.fields.map((entry) => ({
+      label: entry.label, required: entry.required === true, kind: entry.kind, description: entry.description,
+      options: entry.options === null ? null : entry.options.map((option) => option.text),
+      value: values.has(entry.label) ? values.get(entry.label)! : entry.kind === "toggle" ? entry.value === "Yes" : entry.value,
+    })),
+    place: form.position === null ? null : `필드 ${form.position.field}/${form.position.total}${form.position.unanswered > 0 ? ` · 답하지 않은 필수 ${form.position.unanswered}` : ""}`,
+  };
+  const links = screen?.links ?? [];
+  const note = answer ?? (refused !== null ? `선택지를 읽지 못했다: ${forPerson(refused)}` : wait.kind !== "other" && choices !== null && shown.length === 0 && field === null && formView === null ? "화면에 선택지가 없다." : null);
+  const answerable = shown.length > 0 || field !== null || formView !== null;
+  const base = { kind: wait.kind as string, choices: shown, field, links, form: formView, actions, note, terminal: !answerable, plan: null, description: null, subject: null, request: null };
   if (wait.kind === "permission") {
     const { request, description, subject, question } = requestOf(wait);
     return { ...base, title: TITLES.permission, request, description, subject, question: text(screen?.question) ?? question };
@@ -110,10 +127,14 @@ export function waitView(wait: Wait, choices: Choice[] | null, refused: string |
     return { ...base, title: TITLES.question, question: questions.join("\n") || text(screen?.question) };
   }
   if (wait.kind === "plan") return { ...base, title: TITLES.plan, plan: typeof input.plan === "string" ? input.plan : null, question: text(screen?.question) };
-  // A wait that no call names, such as a question of the agent app at its start: the title and the rows of the box of its screen.
-  const drawn = new Set([screen?.title ?? "", screen?.question ?? "", ...shown.map((choice) => choice.text)].map((line) => line.trim()));
+  // A wait that no call names, such as a question of the agent app at its start, a form or the sign-in of an MCP server: the title and the
+  // rows of the box of its screen, without the rows that the card draws apart: its question, its choices, its keys, its addresses and the
+  // rows of its form.
+  const drawn = new Set([screen?.title ?? "", screen?.question ?? "", ...read.map((choice) => choice.text)].map((line) => line.trim()));
   const labels = keys.map((action) => action.label).filter((label) => label !== "");
-  const rows = (screen?.lines ?? []).map((line) => line.trim()).filter((line) => line !== "" && !drawn.has(line.replace(/^[›❯>]\s*/u, "")) && !labels.some((label) => line.includes(label)));
+  const joined = links.join(" ");
+  const rows = formView !== null ? [] : (screen?.lines ?? []).map((line) => line.trim()).filter((line) => line !== "" && line !== ">" && !drawn.has(line.replace(/^[›❯>✳]\s*/u, ""))
+    && !labels.some((label) => line.includes(label)) && !(line.length > 8 && joined.includes(line)));
   return {
     ...base, title: text(screen?.title) ?? TITLES.other, question: text(screen?.question),
     description: rows.length > 0 ? rows.join(" ") : answerable ? null : "에이전트가 GUI 가 답할 수 없는 입력을 기다린다. 터미널 탭에서 답한다.",
