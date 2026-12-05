@@ -152,6 +152,12 @@ export function createComponents(ui: Kit) {
         ui.Button({ label: "다시 읽기", variant: "ghost", size: "sm", command: "agent-gui.reconnect", expose: "agent-gui.reconnect" }));
     },
 
+    /** ScreenLine: a screen of the tab that the agents plugin cannot read, with 터미널 보기, which shows the tab. */
+    ScreenLine(words: string): HTMLElement {
+      return el("div", { class: "g-sys screen-error", "data-expose": "agent-gui.screen-error" }, mark(badge({ text: "화면", tone: "warn" }), "label"), text(words, "g-text text"),
+        ui.Button({ label: "터미널 보기", variant: "ghost", size: "sm", command: "agent-gui.tui", expose: "agent-gui.screen-error.terminal" }));
+    },
+
     /** PendingLine: the session of an agent that has not written its records yet. */
     PendingLine(): HTMLElement {
       return el("div", { class: "g-sys pending" }, mark(badge({ text: "대기", tone: "neutral" }), "label"), text("에이전트가 아직 세션을 기록하지 않았다. 기록이 생기면 대화를 보인다.", "g-text text"));

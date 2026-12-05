@@ -186,6 +186,14 @@
         "description": "The button 재개 of the ended line while the agent of the terminal tab has ended and the last meta values name the kind, the session, the folder and the home of its session; it runs agent-gui.resume."
       },
       {
+        "name": "agent-gui.screen-error",
+        "description": "The line under the header while the agents plugin cannot read the screen of the terminal tab (meta.screenError), such as a tab that its card has not shown since the window loaded."
+      },
+      {
+        "name": "agent-gui.screen-error.terminal",
+        "description": "The button 터미널 보기 of the screen line, which hides the GUI over its tab with agent-gui.tui, so the terminal of the tab is shown and its screen read."
+      },
+      {
         "name": "agent-gui.reconnect",
         "description": "The button 다시 읽기 of the error line, which reads the session again with agent-gui.reconnect."
       },

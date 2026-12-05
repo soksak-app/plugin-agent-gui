@@ -80,6 +80,8 @@ export interface Meta {
   queue: string[];
   /** The input line that the terminal of the tab draws (agents A154): its text, line breaks read as spaces; null while a question or no input line shows. */
   input?: { text: string } | null;
+  /** The refusal of the read of the screen of the tab, such as a tab without a mounted terminal, else null (agents A155-2). */
+  screenError?: string | null;
   turn: { start: string; prompt: string } | null;
   turns: number;
   /** What the session waits for, from the relay of the agents plugin: the kind, the tool and the message; null without the relay. */

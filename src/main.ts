@@ -18,5 +18,5 @@ const root = document.body;
 const ui = createUi({ root: document, binder: { bind: page.expose.bind }, report: (error) => page.failed(error instanceof Error ? error.message : String(error)) });
 const gui = startPage({ port: page.port, ui, root, tab });
 await page.expose.status("agent-gui.view", gui.status, gui.subscribe);
-await register(page, root, gui.commands, ["agent-gui.ended", "agent-gui.ended.terminal", "agent-gui.ended.resume", "agent-gui.reconnect", "agent-gui.conversation", "agent-gui.row", "agent-gui.older", "agent-gui.wait", "agent-gui.wait.choice", "agent-gui.wait.terminal", "agent-gui.panel", "agent-gui.panel.toggle", "agent-gui.status-line",
+await register(page, root, gui.commands, ["agent-gui.ended", "agent-gui.ended.terminal", "agent-gui.ended.resume", "agent-gui.screen-error", "agent-gui.screen-error.terminal", "agent-gui.reconnect", "agent-gui.conversation", "agent-gui.row", "agent-gui.older", "agent-gui.wait", "agent-gui.wait.choice", "agent-gui.wait.terminal", "agent-gui.panel", "agent-gui.panel.toggle", "agent-gui.status-line",
   "agent-gui.queue.chip", "agent-gui.queue.remove", "agent-gui.input", "agent-gui.stop", "agent-gui.send", "agent-gui.fold", "agent-gui.warnings", "agent-gui.wait.field", "agent-gui.wait.action", "agent-gui.wait.link", "agent-gui.wait.form", "agent-gui.wait.form.field"]);

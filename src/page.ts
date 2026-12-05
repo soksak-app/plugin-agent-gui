@@ -75,6 +75,14 @@ export function programMark(view: SessionView): Mark {
 }
 
 /** The name of the agent of the view, as the person types it: claude or codex. */
+// The refusal of the read of the screen of the tab (agents A155-2, meta.screenError) as the person reads it: a tab that its card has not
+// shown since the window loaded has no mounted terminal, which showing the tab mounts.
+function screenLine(error: string | null): string | null {
+  if (typeof error !== "string" || error === "") return null;
+  if (/ is not mounted\b/u.test(error)) return "창을 다시 불러온 뒤 이 터미널 탭이 아직 보이지 않아 화면을 읽지 못했다. 터미널 탭을 한 번 보이면 읽는다.";
+  return `화면을 읽지 못했다: ${forPerson(error)}`;
+}
+
 function agentName(view: SessionView): string {
   return view.program?.app === "codex" || view.kind === "codex" ? "codex" : "claude";
 }
@@ -352,8 +360,10 @@ export function startPage({ port, ui, root, tab, now = () => Date.now(), wide = 
     const pending = runs && view.pending === true && !(typeof wait?.relayed?.title === "string" && wait.relayed.title !== "");
     const ended = runs ? null : view.paired ? "에이전트가 끝났다. 이 탭에서 다시 시작하거나 재개하면 이어서 따라간다." : "창에 터미널 탭이 없다. 대화는 마지막으로 읽은 데까지 보인다.";
     const resumable = !runs && resumeOf(view.meta) !== null;
-    setChildren(frame.lines, once("lines", [errorWords, view.errorOf, pending, ended, resumable], () => [
+    const screenWords = runs ? screenLine(view.meta?.screenError ?? null) : null;
+    setChildren(frame.lines, once("lines", [errorWords, view.errorOf, pending, ended, resumable, screenWords], () => [
       ...(errorWords === null ? [] : [c.ErrorLine(view.errorOf === "command" ? "실패" : "읽기 실패", errorWords)]),
+      ...(screenWords === null ? [] : [c.ScreenLine(screenWords)]),
       ...(pending ? [c.PendingLine()] : []),
       ...(ended === null ? [] : [c.EndedLine(ended, resumable)]),
     ]));
