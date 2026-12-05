@@ -118,7 +118,7 @@ describe("wait card", () => {
     opened.port.emit("core.grid", gridWith(BLOCKED));
     await settle();
     await settle();
-    expect(card(opened.root).querySelector(".note")?.textContent).toBe("선택지를 읽지 못했다: tab t shows no owned session, so the plugin cannot write to it; write in the tab");
+    expect(card(opened.root).querySelector(".note")?.textContent).toBe("선택지를 읽지 못했다: this tab shows no owned session, so the plugin cannot write to it; write in the tab");
     expect(opened.root.querySelector('[data-expose="agent-gui.wait.terminal"]')).not.toBeNull();
   });
 

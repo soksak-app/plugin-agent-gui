@@ -13,6 +13,7 @@ import { AGENT_APPS } from "./auto-gui";
 import { joins, normalize } from "./input-queue";
 import { WAIT_CSS, drawWait, waitOf, type Choice, type WaitKind } from "./wait";
 import { resumeOf } from "./resume";
+import { forPerson } from "./person";
 
 /** The value of the status agent-gui.view. */
 export interface ViewStatus {
@@ -69,6 +70,7 @@ body { font: 13px/1.5 -apple-system, BlinkMacSystemFont, sans-serif; color: var(
 .head button { font: inherit; font-size: 12px; padding: 1px 8px; }
 .read-error { padding: 4px 10px; color: #c0392b; font-size: 12px; display: flex; gap: 8px; align-items: center; }
 .read-error button, .ended button { font: inherit; font-size: 12px; padding: 0 8px; }
+.pending { padding: 4px 10px; font-size: 12px; opacity: .75; }
 .ended { padding: 4px 10px; font-size: 12px; background: color-mix(in srgb, currentColor 8%, transparent); display: flex; gap: 8px; align-items: center; }
 .row.user[data-source="terminal"] .source { font-size: 11px; opacity: .65; }
 .body { flex: 1; display: flex; min-height: 0; }
@@ -119,6 +121,8 @@ export function startPage({ port, root, tab, now = () => Date.now() }: {
   const reread = control(el("button", { type: "button" }, "다시 읽기"), "agent-gui.reconnect", "agent-gui.reconnect");
   // The line of a refused read; its class is its own, so no row of the conversation takes its style.
   const error = el("div", { class: "read-error", hidden: true }, errorText, reread);
+  // The line of a session that the agents plugin has not read yet, which is no error.
+  const pending = el("div", { class: "pending", hidden: true }, "에이전트가 아직 세션을 기록하지 않았다. 기록이 생기면 대화를 보인다.");
   // The line of an ended agent; the GUI follows the tab again when an agent runs there again.
   const endedText = el("span", {});
   // 재개 resumes the session of the last meta values in the terminal tab, at the prompt of its shell.
@@ -145,7 +149,7 @@ export function startPage({ port, root, tab, now = () => Date.now() }: {
     event.preventDefault();
     if (input.value.trim() !== "") send.click();
   });
-  root.append(el("style", {}, PAGE_CSS + CONVERSATION_CSS + PANEL_CSS + WAIT_CSS), el("div", { class: "gui" }, el("header", { class: "head" }, title, state, panelToggle), ended, error, el("div", { class: "body" }, conversation, panel), waitCard,
+  root.append(el("style", {}, PAGE_CSS + CONVERSATION_CSS + PANEL_CSS + WAIT_CSS), el("div", { class: "gui" }, el("header", { class: "head" }, title, state, panelToggle), ended, error, pending, el("div", { class: "body" }, conversation, panel), waitCard,
     el("footer", { class: "foot" }, line, chips, el("div", { class: "compose" }, input, stop, send))));
 
   const status = (): ViewStatus => {
@@ -265,8 +269,10 @@ export function startPage({ port, root, tab, now = () => Date.now() }: {
     title.textContent = view.title ?? "에이전트 세션";
     state.textContent = programLabel(view);
     error.hidden = view.error === null;
-    errorText.textContent = view.error ?? "";
+    // The error line speaks to the person: a refused read says so, and a refusal of a command, such as a resume, has its own words.
+    errorText.textContent = view.error === null ? "" : view.errorOf === "command" ? forPerson(view.error) : `세션을 읽지 못했다: ${forPerson(view.error)}`;
     const runs = agentRuns(view);
+    pending.hidden = !(runs && view.pending === true);
     // A refused interrupt belongs to the agent that refused it: an agent that starts again in the tab shows the button again.
     if (!runs) stopRefused = false;
     ended.hidden = runs;

@@ -123,10 +123,10 @@ describe("tab overlay", () => {
 
   it("reads the session again from the button of the error line", async () => {
     const { root, page, port } = open();
-    port.answer("agents.session.read", () => { throw new Error("the session of tab t is not read yet"); });
+    port.answer("agents.session.read", () => { throw new Error("tab t is not in the window"); });
     port.emit("core.grid", gridWith());
     await settle();
-    expect(page.status().error).toBe("the session of tab t is not read yet");
+    expect(page.status().error).toBe("tab t is not in the window");
     port.answer("agents.session.read", ({ from = 0, count = 300 }) => {
       const full = after("Use the Bash tool").page!;
       return { ...full, total: full.items.length, from, next: Math.min(full.items.length, from + count), items: full.items.slice(from, from + count) };

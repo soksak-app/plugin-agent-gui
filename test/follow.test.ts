@@ -2,7 +2,7 @@
 // session: a change of the row or of the program state reads again from the end, a running call is read again, a new session starts over.
 import { describe, expect, it } from "vitest";
 import { createFollower } from "../src/follow";
-import { createMockPort, gridWith, settle } from "./mock-port";
+import { createMockPort, gridWith, pageOf, settle } from "./mock-port";
 import { REPLAY, after } from "./replay";
 
 const reads = (port: ReturnType<typeof createMockPort>) => port.calls.filter((call) => call.name === "agents.session.read").map((call) => [call.params.from, call.params.count]);
@@ -94,10 +94,11 @@ describe("following", () => {
 
   it("states a refused read and clears it at the next read that succeeds", async () => {
     const { port, follower } = setup("Use the Bash tool");
-    port.show(null);
+    port.answer("agents.session.read", () => { throw new Error("tab t is not in the window"); });
     port.emit("core.grid", gridWith());
     await settle();
-    expect(follower.view().error).toBe("the session of tab t is not read yet");
+    expect(follower.view().error).toBe("tab t is not in the window");
+    port.answer("agents.session.read", ({ from = 0, count = 300 }) => pageOf(after("Use the Bash tool").page!, from, count));
     port.show(after("Use the Bash tool"));
     port.emit("core.grid", gridWith({ state: "working", pid: 1 }));
     await settle();

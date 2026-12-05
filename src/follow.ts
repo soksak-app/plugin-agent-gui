@@ -29,6 +29,10 @@ export interface SessionView {
   tools: Record<string, Tool>;
   meta: Meta | null;
   error: string | null;
+  /** Whether the error is a refused read of the session, or the failure of a command that fail() stated. */
+  errorOf?: "read" | "command";
+  /** Whether the agents plugin has not read the session of the tab yet, which is no error: the GUI reads it once its row names it. */
+  pending?: boolean;
 }
 
 export interface Follower {
@@ -46,6 +50,12 @@ export interface Follower {
 }
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
+// The refusals of the agents plugin for a session that it has not read yet: a tab that it does not follow yet, such as right after the
+// agent started, and a tab whose session it has not located yet, such as Codex that asks a question before it writes its session. The row
+// of the tab in agents.session.list changes when the session is read, and that change reads it again.
+const PENDING = [/^tab \S+ runs no agent of a known kind$/u, /^the session of tab \S+ is not read yet$/u];
+export const notReadYet = (text: string): boolean => PENDING.some((pattern) => pattern.test(text));
 
 export function createFollower({ port, tab, changed, window = WINDOW }: { port: Port; tab: string; changed: (view: SessionView) => void; window?: number }): Follower {
   const view: SessionView = {
@@ -120,10 +130,14 @@ export function createFollower({ port, tab, changed, window = WINDOW }: { port: 
       try {
         await readAll();
         view.error = null;
+        view.pending = false;
       } catch (error) {
         // After the agent of the tab ended, the agents plugin refuses the read of the tab; the ended line says it, and the conversation
-        // stays as it was read last.
-        view.error = runs() ? message(error) : null;
+        // stays as it was read last. A session that the agents plugin has not read yet is no error.
+        const text = message(error);
+        view.pending = runs() && notReadYet(text);
+        view.error = runs() && !view.pending ? text : null;
+        view.errorOf = "read";
       }
       changed(view);
     } while (again);
@@ -163,7 +177,10 @@ export function createFollower({ port, tab, changed, window = WINDOW }: { port: 
       view.program = program;
       lastProgram = key;
       if (!moved) return;
-      if (!runs()) view.error = null;
+      if (!runs()) {
+        view.error = null;
+        view.pending = false;
+      }
       changed(view);
       if (runs()) void refresh();
     },
@@ -176,6 +193,7 @@ export function createFollower({ port, tab, changed, window = WINDOW }: { port: 
     },
     fail(text) {
       view.error = text;
+      view.errorOf = "command";
       changed(view);
     },
   };
