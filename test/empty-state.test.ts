@@ -33,4 +33,17 @@ describe("empty state", () => {
     expect(text(root)).toContain("claude가 첫 입력을 기다린다.");
     expect(root.querySelector(".pending")).toBeNull();
   });
+
+  it("titles the header with the agent while the session has no title, and never with the fallback that names the session or the folder", async () => {
+    for (const fallback of [{ text: "gui-a6y5p4-29", source: "session-name" }, { text: "gui.A6y5P4", source: "folder" }]) {
+      const { root, port } = openLook(null);
+      port.answer("agents.session.read", () => ({ tab: "t", kind: "claude", session: "s", title: null, titleFallback: fallback, generation: 0, from: 0, next: 0, total: 0, items: [], tools: {} }));
+      port.answer("agents.session.meta", () => ({ wait: null, input: null }));
+      port.emit("core.grid", gridWith({ state: "idle", pid: 1, app: "claude-code" }));
+      port.emit("agents.session.list", [{ tab: "t", title: null, titleFallback: fallback, wait: null }]);
+      await settle();
+      await settle();
+      expect(root.querySelector(".g-head__title")?.textContent).toBe("claude");
+    }
+  });
 });

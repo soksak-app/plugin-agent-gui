@@ -196,25 +196,62 @@ describe("waits of the screen", () => {
     }
   });
 
-  it("reads the wait again until the screen shows the next box, when the box after an answer comes later than the first read", async () => {
+  it("reads the wait once after an answer, with no timed reads, and the next box from the row that names it", async () => {
     const { port, root } = await waiting("claude-mcp-menu-signin");
     port.emit("core.grid", gridWith({ state: "idle", pid: 1, app: "claude-code" }));
     await settle();
-    // The answer closes the menu; the screen shows no box at first, and the sign-in box a moment later.
+    const metas = () => port.calls.filter((call) => call.name === "agents.session.meta").length;
+    // The answer closes the menu; the screen shows no box at first, and the sign-in box a moment later, which the row names.
     port.answer("agents.session.respond", (params) => {
       const none = structuredClone(after("Say ok."));
       none.meta!.wait = null;
       port.show(none);
-      setTimeout(() => {
-        const next = structuredClone(after("Say ok."));
-        next.meta!.wait = waits["claude-mcp-signin"];
-        port.show(next);
-      }, 50);
       return { tab: "t", action: params.action, done: true, screen: { title: "MCP servers", question: null } };
     });
     root.querySelector<HTMLButtonElement>('[data-expose="agent-gui.wait.choice"]')!.click();
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await settle();
+    await settle();
+    const after_answer = metas();
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    await settle();
+    expect(metas()).toBe(after_answer);
+    const next = structuredClone(after("Say ok."));
+    next.meta!.wait = waits["claude-mcp-signin"];
+    port.show(next);
+    port.emit("agents.session.list", [{ tab: "t", wait: { kind: "mcp", title: "Authenticate with signin", question: null } }]);
+    await settle();
     await settle();
     expect(root.querySelector('[data-expose="agent-gui.wait"] .wait-title')?.textContent).toBe("Authenticate with signin");
+  });
+
+  it("shows the next box after an answer in the terminal tab from the row that names it", async () => {
+    const { port, root } = await waiting("claude-permission");
+    port.emit("agents.session.list", [{ tab: "t", wait: { kind: "permission", title: null, question: "Do you want to proceed?" } }]);
+    await settle();
+    const next = structuredClone(after("Say ok."));
+    next.meta!.wait = waits["claude-url"];
+    port.show(next);
+    port.emit("agents.session.list", [{ tab: "t", wait: { kind: "elicitation", title: "MCP server “ask” wants to open a URL", question: null } }]);
+    await settle();
+    await settle();
+    expect(root.querySelector('[data-expose="agent-gui.wait"] .wait-title')?.textContent).toBe("MCP server “ask” wants to open a URL");
+  });
+
+  it("shows the box of the screen after a reload once the row names it, when the first read came before the agents plugin read the screen", async () => {
+    const look = structuredClone(after("Say ok."));
+    look.meta!.wait = null;
+    const opened = openLook(look);
+    opened.port.answer("agents.session.choices", () => []);
+    opened.port.emit("core.grid", gridWith({ state: "idle", pid: 1, app: "claude-code" }));
+    await settle();
+    await settle();
+    expect(opened.root.querySelector('[data-expose="agent-gui.wait"]')).toBeNull();
+    const menu = structuredClone(after("Say ok."));
+    menu.meta!.wait = waits["claude-mcp-menu-signin"];
+    opened.port.show(menu);
+    opened.port.emit("agents.session.list", [{ tab: "t", wait: { kind: "mcp", title: "MCP servers", question: null } }]);
+    await settle();
+    await settle();
+    expect(opened.root.querySelector('[data-expose="agent-gui.wait"] .wait-title')?.textContent).toBe("MCP servers");
   });
 });

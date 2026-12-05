@@ -129,10 +129,6 @@ export function statusView(line: StatusLine): StatusView {
 const DRAFT_DELAY = 300;
 /** The milliseconds after the last edit of the field before the draft replaces the input line of the terminal. */
 const DRAFT_SHARE = 400;
-// The reads of the wait after an answer, and the milliseconds between them, until the screen shows the next box: about two seconds.
-// Timed reads stand only until the rows of agents.session.list carry the identity of the box of the screen; G71 replaces them with the row.
-const NEXT_BOX_READS = 8;
-const NEXT_BOX_GAP = 250;
 
 // The refusals of agents.session.draft as the person reads them; another refusal is shown with this tab for the identifier of the tab.
 function draftRefusal(text: string): string {
@@ -509,7 +505,6 @@ export function startPage({ port, ui, root, tab, now = () => Date.now(), wide = 
   // Runs an answer; a refusal is the line of the card for the person, and a question that changed or a choice that the screen does not show
   // reads the session and the choices again.
   async function answered(call: () => Promise<unknown>): Promise<null> {
-    const asked = expectOf();
     try {
       await call();
     } catch (reason) {
@@ -524,23 +519,12 @@ export function startPage({ port, ui, root, tab, now = () => Date.now(), wide = 
       throw reason;
     }
     answerRefused = null;
-    // The screen may ask the next question of the same call, which changes no record of the session and no row of agents.session.list: the
-    // session and its wait are read again, and the choices.
+    // The session, its wait and the choices are read again; a box that the screen draws later, such as the sign-in box after the menu of
+    // /mcp, changes the wait of the row of agents.session.list, which reads them again.
     choices = null;
     void readChoices(waitKey);
-    void nextBox(asked);
+    void follower.refresh();
     return null;
-  }
-  // Reads the session and its wait again after an answer until the screen shows another box than the answered one, a few times apart, as
-  // claude may draw the next box, such as the sign-in box after the menu of /mcp, after the first read; a screen without a box at the end
-  // is the end of the wait.
-  async function nextBox(asked: { title: string | null; question: string | null } | null): Promise<void> {
-    for (let read = 0; read < NEXT_BOX_READS && !disposed; read += 1) {
-      if (read > 0) await new Promise((resolve) => setTimeout(resolve, NEXT_BOX_GAP));
-      await follower.refresh();
-      const now = expectOf();
-      if (now !== null && (asked === null || now.title !== asked.title || now.question !== asked.question)) return;
-    }
   }
 
   return {
