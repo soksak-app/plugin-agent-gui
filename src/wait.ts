@@ -31,15 +31,25 @@ export const WAIT_CSS = `
 .wait .note { font-size: 12px; opacity: .75; margin-top: 4px; }
 `;
 
-/** The wait of the view: null while the program is not blocked; else the last loaded call that waits, by its kind. */
-export function waitOf(view: SessionView): Wait | null {
+/**
+ * The call that waits for the answer of the person: while the program of the tab is blocked, the last loaded call that is still open. The
+ * agents plugin gives such a call running, because the session file holds no wait; the program state of the tab says that it waits.
+ */
+export function waitingCall(view: SessionView): Tool | null {
   if (!view.paired || view.program?.state !== "blocked") return null;
   let tool: Tool | null = null;
   for (const item of view.items) {
-    if (item.kind !== "tool") continue;
+    if (item?.kind !== "tool") continue;
     const call = view.tools[item.id];
-    if (call?.state === "waiting") tool = call;
+    if (call?.state === "waiting" || call?.state === "running") tool = call;
   }
+  return tool;
+}
+
+/** The wait of the view: null while the program is not blocked; else the call that waits, by its kind. */
+export function waitOf(view: SessionView): Wait | null {
+  if (!view.paired || view.program?.state !== "blocked") return null;
+  const tool = waitingCall(view);
   if (tool === null) return { kind: "other", tool: null };
   return { kind: tool.kind === "question" ? "question" : tool.kind === "plan" ? "plan" : "permission", tool };
 }

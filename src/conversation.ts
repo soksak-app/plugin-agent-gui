@@ -11,6 +11,7 @@ import type { Item, Tool } from "./session";
 import { agentProgress } from "./subagents";
 import { diffOf, resultSummary, type DiffRow } from "./summaries";
 import { callDuration, duration, mcpName, open, tokens, verbOf } from "./verbs";
+import { waitingCall } from "./wait";
 
 /** The lines of an output that a row shows before it folds the rest. */
 export const OUTPUT_LINES = 12;
@@ -150,7 +151,7 @@ function callError(tool: Tool): HTMLElement | null {
 /** The line of a call: its state mark, the verb and its short result and time. */
 function callLine(tool: Tool): HTMLElement {
   const meta = [resultSummary(tool), callDuration(tool)].filter((part): part is string => part !== null && part !== "");
-  return el("div", { class: "line" }, el("span", { class: `dot ${tool.state}` }, open(tool) ? "◌" : tool.state === "done" ? "●" : "✕"), el("span", { class: "verb" }, verbOf(tool)), meta.length === 0 ? null : el("span", { class: "meta" }, meta.join(" · ")));
+  return el("div", { class: "line" }, el("span", { class: `dot ${tool.state}` }, tool.state === "waiting" ? "?" : open(tool) ? "◌" : tool.state === "done" ? "●" : "✕"), el("span", { class: "verb" }, verbOf(tool)), meta.length === 0 ? null : el("span", { class: "meta" }, meta.join(" · ")));
 }
 
 const SYSTEM: Record<string, string> = {
@@ -264,7 +265,8 @@ export const CONVERSATION_CSS = `
 /* The verb takes the room that is left and breaks its words; the mark and the short result with the time stay on one line. */
 .row .line .verb { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .row .line .dot, .row .line .meta { flex: none; white-space: nowrap; }
-.row .dot.running, .row .dot.waiting { color: #d68910; }
+.row .dot.running { color: #d68910; }
+.row .dot.waiting { color: #2e86de; }
 .row .dot.done { color: #27ae60; }
 .row .dot.failed, .row .dot.denied, .row .dot.stopped { color: #c0392b; }
 .row .meta { opacity: .6; font-size: 12px; }
@@ -321,15 +323,18 @@ export function createConversation(container: HTMLElement): Conversation {
       container.scrollTop = top;
     },
     draw(view) {
-      const rows = buildRows(view.items, view.tools, view.start);
+      // The call that waits for the answer of the person is drawn waiting, though the agents plugin gives it running.
+      const waiting = waitingCall(view);
+      const tools = waiting === null || waiting.state === "waiting" ? view.tools : { ...view.tools, [waiting.id]: { ...waiting, state: "waiting" as const } };
+      const rows = buildRows(view.items, tools, view.start);
       const elements: HTMLElement[] = [];
       const keep = new Set<string>();
       built = 0;
       for (const row of rows) {
-        const mark = signature(row, view.tools);
+        const mark = signature(row, tools);
         let entry = drawn.get(row.key);
         if (entry === undefined || entry.signature !== mark) {
-          entry = { signature: mark, element: drawRow(row, view.tools) };
+          entry = { signature: mark, element: drawRow(row, tools) };
           entry.element.dataset.key = row.key;
           drawn.set(row.key, entry);
           built += 1;
