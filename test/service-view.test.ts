@@ -12,6 +12,7 @@ import { build } from "esbuild";
 import { openView, overlayStart, serviceStart } from "@soksak/plugin-api/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import manifest from "../plugin.json";
+import { apiFile } from "./core-api";
 import { pageOf } from "./mock-port";
 import { after } from "./replay";
 
@@ -21,12 +22,13 @@ let folder: string;
 let service: URL;
 let gui: URL;
 
-// The page bundles of the service and the GUI, built as build.mjs builds ui/service.js and ui/gui.js. The bundles hold the plugin API here,
-// because the test loads it from a folder outside the plugin, where the import map of the window does not exist.
+// The page bundles of the service and the GUI, built as build.mjs builds ui/service.js and ui/gui.js. The bundles hold the plugin API of the
+// core root here, because the test loads them from a folder outside the plugin, where the import map of the window does not exist.
+const coreApi = { name: "core-api", setup(b: any) { b.onResolve({ filter: /^@soksak\/plugin-api/ }, (args: any) => ({ path: apiFile(args.path)! })); } };
 beforeAll(async () => {
   folder = mkdtempSync(join(tmpdir(), "agent-gui-service-"));
-  await build({ entryPoints: [join(root, "src/service-main.ts")], outfile: join(folder, "service.mjs"), bundle: true, format: "esm", platform: "browser", target: "es2022", logLevel: "silent" });
-  await build({ entryPoints: [join(root, "src/main.ts")], outfile: join(folder, "gui.mjs"), bundle: true, format: "esm", platform: "browser", target: "es2022", logLevel: "silent" });
+  await build({ entryPoints: [join(root, "src/service-main.ts")], outfile: join(folder, "service.mjs"), bundle: true, format: "esm", platform: "browser", target: "es2022", logLevel: "silent", plugins: [coreApi] });
+  await build({ entryPoints: [join(root, "src/main.ts")], outfile: join(folder, "gui.mjs"), bundle: true, format: "esm", platform: "browser", target: "es2022", logLevel: "silent", plugins: [coreApi] });
   service = pathToFileURL(join(folder, "service.mjs"));
   gui = pathToFileURL(join(folder, "gui.mjs"));
 });
