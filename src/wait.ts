@@ -42,6 +42,8 @@ export function waitOf(view: SessionView): Wait | null {
   if (!view.paired || view.program?.state !== "blocked") return null;
   const tool = waitingCall(view);
   const relayed = view.meta?.wait ?? null;
+  // A box that the agents plugin reads as a form, an MCP menu or an MCP sign-in is that box, also while the call that asks it still waits.
+  if (relayed !== null && (relayed.kind === "elicitation" || relayed.kind === "mcp" || relayed.input?.kind === "form")) return { kind: "other", tool: null, relayed };
   if (tool !== null) return { kind: tool.kind === "question" ? "question" : tool.kind === "plan" ? "plan" : "permission", tool, relayed };
   // A wait that no loaded call names takes its kind from the relay, which names the call of a permission request before its record.
   return { kind: relayed?.kind === "permission" ? "permission" : "other", tool: null, relayed };

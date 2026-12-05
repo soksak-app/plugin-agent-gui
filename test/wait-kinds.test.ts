@@ -98,4 +98,38 @@ describe("waits of the screen", () => {
     expect(card.textContent).toContain("1/3");
     expect(card.querySelectorAll("[data-choice]")).toHaveLength(0);
   });
+
+  it("reads the wait again after an answer, because the next question of the screen changes no record and no row", async () => {
+    const { port, card } = await waiting("claude-permission");
+    const metas = () => port.calls.filter((call) => call.name === "agents.session.meta").length;
+    const before = metas();
+    // The answer brings the next box of the same call, an address that the MCP server asks to open.
+    port.answer("agents.session.respond", (params) => {
+      const look = structuredClone(after("Say ok."));
+      look.meta!.wait = waits["claude-url"];
+      port.show(look);
+      return { tab: "t", action: params.action, done: true, screen: { title: null, question: null } };
+    });
+    card.querySelector<HTMLButtonElement>('[data-expose="agent-gui.wait.choice"]')!.click();
+    await settle();
+    await settle();
+    expect(metas()).toBeGreaterThan(before);
+    const next = port.calls.length > 0 ? document.querySelector<HTMLElement>('[data-expose="agent-gui.wait"]')! : card;
+    expect(next.querySelector(".wait-title")!.textContent).toBe("MCP server “ask” wants to open a URL");
+  });
+
+  it("titles a form of an MCP server by its box while the call that asks it still waits", async () => {
+    const look = structuredClone(after("Use the Bash tool"));
+    const call = Object.values(look.page!.tools).find((tool) => tool.kind === "bash")!;
+    call.state = "running";
+    look.meta!.wait = waits["claude-form-start"];
+    const { port, root } = openLook(look);
+    port.answer("agents.session.choices", () => []);
+    port.emit("core.grid", gridWith({ state: "blocked", pid: 1, app: "claude-code" }));
+    await settle();
+    await settle();
+    const card = root.querySelector<HTMLElement>('[data-expose="agent-gui.wait"]')!;
+    expect(card.querySelector(".wait-title")!.textContent).toBe("MCP server “ask” requests your input");
+    expect(card.querySelectorAll("[data-field]")).toHaveLength(3);
+  });
 });

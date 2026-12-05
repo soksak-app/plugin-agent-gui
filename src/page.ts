@@ -513,9 +513,11 @@ export function startPage({ port, ui, root, tab, now = () => Date.now(), wide = 
       throw reason;
     }
     answerRefused = null;
-    // The screen may ask the next question of the same call; the choices are read again.
+    // The screen may ask the next question of the same call, which changes no record of the session and no row of agents.session.list: the
+    // session and its wait are read again, and the choices.
     choices = null;
     void readChoices(waitKey);
+    void follower.refresh();
     return null;
   }
 
