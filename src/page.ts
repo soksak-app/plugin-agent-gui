@@ -89,6 +89,19 @@ body { font: 13px/1.5 -apple-system, BlinkMacSystemFont, sans-serif; color: var(
 .compose textarea { flex: 1; font: inherit; resize: none; min-height: 2.2em; max-height: 10em; }
 `;
 
+/** The warnings of a warning count: not read, read, or refused with the reason for the person. */
+export type WarningsState = { phase: "idle" } | { phase: "open"; warnings: Array<{ category: string; text: string }> } | { phase: "failed"; reason: string };
+
+// The refusals of agents.session.warnings as the person reads them; another refusal is shown with this tab for its identifier.
+const WARNING_REFUSALS: Array<[RegExp, string]> = [
+  [/ works; /u, "에이전트가 작업 중이다. 끝나면 다시 시도한다."],
+  [/ waits for an answer/u, "에이전트가 답을 기다린다. 답한 뒤 다시 시도한다."],
+  [/shows no input line/u, "화면에 입력 줄이 없다. 입력 줄이 보이면 다시 시도한다."],
+  [/it shows no warning/u, "보일 경고가 없다."],
+  [/screen changed/u, "화면이 바뀌었다. 다시 시도한다."],
+  [/has no warnings panel/u, "이 에이전트는 경고 목록이 없다."],
+];
+
 /** The Korean label of a line of the input queue. */
 export function lineLabel(line: Line): string {
   switch (line.state) {
@@ -104,6 +117,8 @@ export function startPage({ port, root, tab, now = () => Date.now() }: {
   port: Port; root: HTMLElement; tab: string; now?: () => number;
 }): GuiPage {
   const listeners = new Set<(value: ViewStatus) => void>();
+  // The warnings of each warning count, by the index of its item.
+  const warnings = new Map<number, WarningsState>();
 
   const title = el("span", { class: "title" });
   const state = el("span", { class: "state" });
@@ -354,6 +369,26 @@ export function startPage({ port, root, tab, now = () => Date.now() }: {
         return lines;
       },
       "agent-gui.queue.remove": async ({ index }) => queue.remove(index),
+      // The warnings of a warning count, read through agents.session.warnings, which reads the warnings panel of the agent app in the
+      // terminal tab; open false folds them again.
+      "agent-gui.warnings": async ({ index, open }) => {
+        const view = follower.view();
+        const item = Number.isInteger(index) ? view.items[index - view.start] : undefined;
+        if (item?.kind !== "system" || item.subtype !== "warning" || typeof item.data?.count !== "number") throw new Error(`item ${index} is no warning count`);
+        let state: WarningsState;
+        if (open === false) state = { phase: "idle" };
+        else {
+          try {
+            const reply = await port.call("agents.session.warnings", { tab });
+            state = { phase: "open", warnings: (Array.isArray(reply?.warnings) ? reply.warnings : []).map((warning: any) => ({ category: String(warning?.category ?? ""), text: String(warning?.text ?? "") })) };
+          } catch (reason) {
+            const text = reason instanceof Error ? reason.message : String(reason);
+            state = { phase: "failed", reason: WARNING_REFUSALS.find(([pattern]) => pattern.test(text))?.[1] ?? forPerson(text) };
+          }
+        }
+        warnings.set(index, state);
+        return state;
+      },
       "agent-gui.answer": async ({ index, text }) => {
         if (!Number.isInteger(index)) throw new Error("index must be the index of a choice");
         await port.call("agents.session.answer", text === undefined ? { tab, index } : { tab, index, text });

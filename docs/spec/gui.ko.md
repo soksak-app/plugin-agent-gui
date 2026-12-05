@@ -12,7 +12,7 @@ GUI 는 터미널 탭에서 도는 에이전트 세션의 대화를 core 의 탭
 - 플러그인을 불러온 창마다 하나씩 도는, 그리는 것이 없는 view 페이지 `ui/service.html` 의 서비스([서비스](#서비스)).
 - `requires` `["terminal"]`. 오버레이가 덮는 탭의 범주다.
 - `engines.soksak` `^0.0.74` 와 core 의 플러그인 API 0.0.74. 탭 오버레이를 주는 출시다.
-- `dependencies` `{"@soksak/plugin-agents": ">=0.0.21"}`. 주어진 탭에서 세션을 재개하는 출시다. view 는 자기 플러그인이 여기 적은 플러그인의 선언된 명령과 status 만 쓸 수 있다(core 의 view 표면 명세). GUI 는 `agents.session.read`, `agents.session.meta`, `agents.session.submit`, `agents.session.choices`, `agents.session.answer`, `agents.session.interrupt`, `agents.session.clear`, `agents.session.resume` 과 status `agents.session.list` 를 쓴다. 이 호출은 표면을 적지 않는다. core 는 의존 플러그인의 명령을 그 플러그인의 서비스가 등록했으면 서비스에서, 아니면 그 명령을 등록한 그 플러그인의 표면에서 실행하며, agents 플러그인은 서비스에서 등록한다.
+- `dependencies` `{"@soksak/plugin-agents": ">=0.0.21"}`. 주어진 탭에서 세션을 재개하는 출시다. view 는 자기 플러그인이 여기 적은 플러그인의 선언된 명령과 status 만 쓸 수 있다(core 의 view 표면 명세). GUI 는 그것을 제공하는 agents 플러그인의 `agents.session.warnings`([경고](#경고)), `agents.session.read`, `agents.session.meta`, `agents.session.submit`, `agents.session.choices`, `agents.session.answer`, `agents.session.interrupt`, `agents.session.clear`, `agents.session.resume` 과 status `agents.session.list` 를 쓴다. 이 호출은 표면을 적지 않는다. core 는 의존 플러그인의 명령을 그 플러그인의 서비스가 등록했으면 서비스에서, 아니면 그 명령을 등록한 그 플러그인의 표면에서 실행하며, agents 플러그인은 서비스에서 등록한다.
 
 플러그인은 탭 표면을 선언하지 않으므로 카드에 탭을 더하지 않고 추가 메뉴에도 없으며, 터미널 플러그인 설정도 없다. core 가 범주 `terminal` 의 모든 플러그인 탭에 오버레이를 주고, 세션에 쓰는 것은 agents 플러그인이다.
 
@@ -121,6 +121,10 @@ agents 플러그인은 터미널 탭이 카드의 보이는 탭이 아닐 때 �
 입력 칸(element `agent-gui.input`)과 보내기 버튼(element `agent-gui.send`)은 `agent-gui.send {text}` 를 실행한다. Enter 는 보내고, Shift+Enter 는 줄을 바꾸며, 칸의 변경은 아무것도 실행하지 않는다. 보내기 버튼은 칸의 글을 params 로 가진다. 보내기는 `agents.session.submit` 이 한 줄만 받으므로 줄바꿈을 공백으로 이어 글을 [입력 대기열](#입력-대기열)에 넣고, 칸이 보낸 글을 담고 있으면 칸을 비운다. 다른 곳에서 온 보내기는 사람의 초안을 남긴다.
 
 칸 위의 대기열 칩(element `agent-gui.queue.chip`)은 대기열의 각 줄과 상태를 보인다. `입력 중`, `대기열`, `응답 대기 중 보류`, `보류`, `다시 시도: <거절>`, `멈춤: <사유>`. 보류되었거나 멈춘 줄에는 `agent-gui.queue.remove {index}` 를 실행하는 지우기 버튼(element `agent-gui.queue.remove`)이 있다. 그 뒤로, 에이전트가 대기열에 두었고 GUI 의 줄이 대신하지 않는 프롬프트(사람이 터미널 탭에서 친 줄 등)마다 `에이전트 대기열` 칩이 선다. 대기열은 읽을 때마다 마지막으로 본 끝 뒤의 항목에 있는 프롬프트와 meta 값의 대기 프롬프트를 본다. 새 세션은 첫 실린 항목부터 프롬프트를 보인다.
+
+## 경고
+
+대화의 경고 수(`data.count` 가 수인 `system` `warning`)는 에이전트 앱이 화면의 패널에만 나열하는 경고를 가리킨다. F2 로 여는 Codex 의 경고 패널이 그렇다. `agent-gui.warnings {index, open?}` 은 `index` 의 항목에 대해 agents 플러그인의 `agents.session.warnings {tab}` 으로 그것을 읽는다. 이 명령은 터미널 탭에서 패널을 열고 경고를 하나씩 읽은 뒤 닫는다. 읽은 경고는 그 항목의 행을 위해 `{phase: "open", warnings: [{category, text}]}` 로 지닌다. `open` 이 false 면 `{phase: "idle"}` 로 다시 접는다. 거절은 사람을 위한 이유와 함께 `{phase: "failed", reason}` 로 지닌다. 일하는 에이전트는 `에이전트가 작업 중이다. 끝나면 다시 시도한다.`, 답을 기다리는 에이전트는 `에이전트가 답을 기다린다. 답한 뒤 다시 시도한다.`, 그리고 `화면에 입력 줄이 없다. 입력 줄이 보이면 다시 시도한다.`, `보일 경고가 없다.`, `화면이 바뀌었다. 다시 시도한다.`, `이 에이전트는 경고 목록이 없다.`, 그 밖에는 탭 식별자를 `this tab` 으로 바꾼 거절의 글이다. 경고 수가 아닌 항목은 `item <index> is no warning count` 로 거절한다. 읽은 경고를 보이는 행은 core 의 컴포넌트 세트가 생기면 그것으로 그린다([대화](#대화)).
 
 ## 대기
 

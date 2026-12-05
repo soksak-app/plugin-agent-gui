@@ -301,6 +301,49 @@
         }
       },
       {
+        "name": "agent-gui.warnings",
+        "description": "Reads the warnings of the warning count at the item index of the conversation with agents.session.warnings {tab}, which reads the warnings panel of the agent app in the terminal tab, and keeps them for the row; open false folds them again. A refusal is answered with the reason for the person. Returns {phase, warnings} or {phase, reason}.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "index": {
+              "type": "integer"
+            },
+            "open": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "index"
+          ]
+        },
+        "result": {
+          "type": "object",
+          "properties": {
+            "phase": {
+              "type": "string",
+              "enum": [
+                "idle",
+                "open",
+                "failed"
+              ]
+            },
+            "warnings": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "phase"
+          ]
+        }
+      },
+      {
         "name": "agent-gui.stop",
         "description": "Interrupts the turn of the agent of the terminal tab with agents.session.interrupt {tab}. A refusal hides the stop button of the GUI and is the error of the command. Returns null.",
         "params": {
