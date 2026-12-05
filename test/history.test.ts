@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { gridWith, settle } from "./mock-port";
 import { openLook } from "./open-page";
-import { CLAUDE_WARNING } from "./replay";
+import { CLAUDE_WARNING, CODEX_ERROR } from "./replay";
 
 describe("changed history", () => {
   it("starts over when an item that it loaded is no longer at its index, and draws the warning once", async () => {
@@ -30,5 +30,26 @@ describe("changed history", () => {
     expect(root.querySelectorAll('[data-kind="warning"]')).toHaveLength(1);
     expect(page.status()).toMatchObject({ from: 0, total: after.items.length });
     expect(page.view().items).toEqual(after.items);
+  });
+
+  it("tells two notices of the same time apart by their text, and draws the prompt that Codex wrote before them", async () => {
+    // Codex writes its session at the first prompt: before it the page holds the two notices of its screen, which the agents plugin gave
+    // at the same time, and after the answer the prompt comes first.
+    const turn = CODEX_ERROR.turns[0];
+    const [warning, count] = turn.before!.page!.items;
+    expect(warning.time).toBe(count.time);
+    const { root, port, page } = openLook(turn.before);
+    port.emit("core.grid", gridWith({ state: "idle", pid: 1, app: "codex" }));
+    port.emit("agents.session.list", [turn.before!.row]);
+    await settle();
+    port.emit("core.grid", gridWith({ state: "working", pid: 1, app: "codex" }));
+    await settle();
+    port.show(turn.after);
+    port.emit("core.grid", gridWith({ state: "idle", pid: 1, app: "codex" }));
+    port.emit("agents.session.list", [turn.after!.row]);
+    await settle();
+    await settle();
+    expect(page.view().items).toEqual(turn.after!.page!.items);
+    expect([...root.querySelectorAll<HTMLElement>('[data-expose="agent-gui.row"]')].map((row) => row.dataset.kind)).toEqual(["user", "warning", "warning", "error", "turn"]);
   });
 });

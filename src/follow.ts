@@ -35,11 +35,14 @@ export interface SessionView {
   pending?: boolean;
 }
 
-/** Whether two items are the same item of a session: the same kind with the same identifier, or for an item without one the same time. */
+/**
+ * Whether two items are the same item of a session: the same kind with the same identifier, or for an item without one, such as a notice
+ * or the end of a turn, the same content, because two notices may have the same time.
+ */
 function sameItem(a: Item | undefined, b: Item | undefined): boolean {
   if (a === undefined || b === undefined || a.kind !== b.kind) return false;
   if ("id" in a && "id" in b) return a.id === b.id;
-  return a.time === b.time && (a.kind !== "system" || (b.kind === "system" && a.subtype === b.subtype));
+  return JSON.stringify(a) === JSON.stringify(b);
 }
 
 export interface Follower {
