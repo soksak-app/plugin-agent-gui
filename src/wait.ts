@@ -38,6 +38,12 @@ export function waitingCall(view: SessionView): Tool | null {
 }
 
 /** The wait of the view: null while the program is not blocked; else the call that waits, by its kind. */
+// The hints of a box that tell keys and selections of the terminal, which are false in the GUI, as the card copies an address itself: a key
+// in parentheses, such as `(c to copy)`, and a row about the selection of the terminal, such as `Hold Option while selecting to use your
+// terminal's native copy`.
+const KEY_HINT = /\s*\((?:press\s+)?[^\s()]{1,12} to [a-z]+(?: [a-z]+)?\)/gu;
+const TERMINAL_HINT = /\bwhile selecting\b|\bterminal's native\b/iu;
+
 export function waitOf(view: SessionView): Wait | null {
   if (!view.paired) return null;
   const relayed = view.meta?.wait ?? null;
@@ -142,7 +148,7 @@ export function waitView(wait: Wait, choices: Choice[] | null, refused: string |
   const joined = links.join(" ");
   // A row of buttons, such as `❯ Accept    Decline`, is its choices.
   const buttons = (line: string) => { const words = line.replace(/^[›❯>]\s*/u, "").split(/\s{2,}/u); return words.length > 1 && words.every((word) => drawn.has(plain(word))); };
-  const rows = formView !== null ? [] : (screen?.lines ?? []).map((line) => line.trim()).filter((line) => line !== "" && line !== ">" && !drawn.has(plain(line.replace(/^[›❯>✳✶✻✽✢·*]\s*/u, ""))) && !buttons(line)
+  const rows = formView !== null ? [] : (screen?.lines ?? []).map((line) => line.trim().replace(KEY_HINT, "").trim()).filter((line) => !TERMINAL_HINT.test(line)).filter((line) => line !== "" && line !== ">" && !drawn.has(plain(line.replace(/^[›❯>✳✶✻✽✢·*]\s*/u, ""))) && !buttons(line)
     && !labels.some((label) => line.includes(label)) && !(line.length > 8 && joined.includes(line)));
   return {
     ...base, title: text(screen?.title) ?? TITLES.other, question: text(screen?.question),

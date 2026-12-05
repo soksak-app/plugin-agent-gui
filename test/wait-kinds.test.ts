@@ -178,4 +178,21 @@ describe("waits of the screen", () => {
     expect(description).not.toContain("easel");
     expect(description).not.toContain("needs sign-in");
   });
+
+  it("tells no key or selection of the terminal in the description of the sign-in box, as the card copies the address itself", async () => {
+    for (const hold of ["Hold Option while selecting to use your terminal's native copy",
+      "Hold Shift (Option in iTerm2, Fn in Terminal.app) while selecting to use your terminal's native copy"]) {
+      const signin = structuredClone(waits["claude-mcp-signin"]);
+      signin.lines = signin.lines.map((line: string) => line.startsWith("Hold ") ? hold : line);
+      const look = structuredClone(after("Say ok."));
+      look.meta!.wait = signin;
+      const box = openLook(look);
+      box.port.answer("agents.session.choices", () => []);
+      box.port.emit("core.grid", gridWith({ state: "blocked", pid: 1, app: "claude-code" }));
+      await settle();
+      await settle();
+      const description = box.root.querySelector('[data-expose="agent-gui.wait"] .description')?.textContent ?? "";
+      expect(description).toBe("Browser didn't open? Use the URL below to sign in If the redirect page shows a connection error, paste the URL from your browser's address bar");
+    }
+  });
 });
