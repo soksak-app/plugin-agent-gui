@@ -54,7 +54,7 @@
     "terminal"
   ],
   "dependencies": {
-    "@soksak/plugin-agents": ">=0.0.18"
+    "@soksak/plugin-agents": ">=0.0.19"
   },
   "settings": [
     {

@@ -12,7 +12,7 @@ GUI 탭은 터미널 탭에서 도는 에이전트 세션의 대화를 그리고
 - 에이전트 앱을 도는 터미널 탭 위의 라벨 `GUI` 의 탭 액션 `gui`. core 가 그리고 실행한다([탭 액션](#탭-액션)).
 - 플러그인을 불러온 창마다 하나씩 도는, 그리는 것이 없는 view 페이지 `ui/service.html` 의 서비스([서비스](#서비스)).
 - `requires` `["terminal"]` 과 범주 `terminal` 의 설정 `terminalPlugin`. GUI 탭은 이 터미널 플러그인의 탭과 짝을 짓는다.
-- `dependencies` `{"@soksak/plugin-agents": ">=0.0.18"}`. view 는 자기 플러그인이 여기 적은 플러그인의 선언된 명령과 status 만 쓸 수 있다(core 의 view 표면 명세). GUI 는 `agents.session.read`, `agents.session.meta`, `agents.session.submit`, `agents.session.choices`, `agents.session.answer`, `agents.session.interrupt`, `agents.session.clear`, `agents.session.resume`, `agents.session.seen` 과 status `agents.session.list` 를 쓴다. 이 호출은 표면을 적지 않는다. core 는 의존 플러그인의 명령을 그 플러그인의 서비스가 등록했으면 서비스에서, 아니면 그 명령을 등록한 그 플러그인의 표면에서 실행하며, agents 플러그인은 서비스에서 등록한다.
+- `dependencies` `{"@soksak/plugin-agents": ">=0.0.19"}`. 중단을 시스템 항목으로 주는 출시다. view 는 자기 플러그인이 여기 적은 플러그인의 선언된 명령과 status 만 쓸 수 있다(core 의 view 표면 명세). GUI 는 `agents.session.read`, `agents.session.meta`, `agents.session.submit`, `agents.session.choices`, `agents.session.answer`, `agents.session.interrupt`, `agents.session.clear`, `agents.session.resume`, `agents.session.seen` 과 status `agents.session.list` 를 쓴다. 이 호출은 표면을 적지 않는다. core 는 의존 플러그인의 명령을 그 플러그인의 서비스가 등록했으면 서비스에서, 아니면 그 명령을 등록한 그 플러그인의 표면에서 실행하며, agents 플러그인은 서비스에서 등록한다.
 
 ## 데이터
 
@@ -85,7 +85,8 @@ agents 플러그인은 터미널 탭이 카드의 보이는 탭이 아닐 때 �
 - **호출**(`tool`): `<표시> <대상> <동사>` 줄에 짧은 결과와 호출 시간([호출](#호출)), 종류를 담은 `data-tool`, 상태를 담은 `data-state`. 동사는 종류와 상태를 따른다. `명령 실행 중`, `편집함`, `편집함 · 실패` 처럼. 줄 아래에 종류별로: 셸 호출은 명령과 출력, 쓰기는 경로와 diff, 읽기는 경로, 서브에이전트는 종류·백그라운드 표시·호출 수·토큰·시간·모델과 도는 동안의 마지막 호출, 접힌 지시와 결과([서브에이전트](#서브에이전트)), 할 일 호출은 목록, 플랜은 markdown, 질문은 질문·선택지·답, 보낸 메시지는 받는 쪽과 글, MCP 호출은 서버와 도구, 접힌 입력과 결과, 검색·웹·스킬·기타 도구는 접힌 결과. 실패한 호출은 오류 글을 보인다. 12줄보다 긴 출력은 처음 12줄을 보이고 나머지는 접는다.
 - **묶음**: 잘 끝난 연속된 읽기와 검색은 접힌 한 행 `파일 N개 읽음 · 검색 M회` 가 된다. 사이의 빈 thinking 은 묶음을 끊지 않는다. `parent` 가 서브에이전트 호출인 호출은 행이 아니라 그 서브에이전트의 행 안에 그린다.
 - **메시지**(`message`): 다른 세션의 메시지는 `←`, 이름과 폴더, 그 보고가 답하는 메시지와 함께. 세션이 보낸 메시지는 `→` 와 받는 쪽을 보이는 종류 `message` 의 호출이다.
-- **턴**: 턴의 시간과 함께 `턴 완료`.
+- **중단**(`subtype` `interrupt` 의 `system`, `data-kind` `interrupt`): 중단이 멈춘 턴의 끝. 이유와 함께 `중단됨` 을 보인다. 사람이 터미널 탭에서 Escape 로 또는 [`agent-gui.stop`](#중지)으로 준 이유 `interrupted` 는 `사람이 중단했다`, 다른 이유는 에이전트가 준 그대로다. `data-reason` 이 이유를 담는다. agents 플러그인은 중단을 이 항목으로 주므로 중단은 사람의 프롬프트가 아니다. 에이전트가 중단에 쓴 글은 사람의 줄이 아니기 때문이다. 중단이 멈춘 호출은 상태 `stopped` 와 동사 `중단됨` 을 가진다.
+- **턴**: 턴의 시간과 함께 `턴 완료`, 바로 앞의 중단이 멈춘 턴은 `턴 중단됨`. `data-end` 가 `end` 나 `interrupt` 를 담는다.
 - **시스템**: 요약과 함께 백그라운드 작업 알림 `백그라운드 작업 완료`·`실패`·`중단됨`, 앞뒤 토큰과 함께 압축, 요약(recap), 터미널 제어 문자를 뺀 명령 출력, 오류와 훅 오류, 예약 실행, 목표, 계획 모드의 시작과 끝, 앱의 요청, 보낸 메시지의 전달.
 
 행은 항목이 그대로인 동안 같은 키를 가진다. 프롬프트·답·호출·메시지의 식별자, 묶음의 첫 호출 식별자, 또는 항목의 인덱스. 다시 그리기는 내용이 바뀐 행만 새로 만들고 다른 행의 요소는 그대로 두므로, 사람이 연 접힌 블록은 열린 채로 남는다. 사람이 끝에 두는 동안 보기는 대화의 끝을 따라간다. 끝에서 24 포인트 안에서 끝나는 사람의 스크롤은 따라가기를 켜고, 그보다 위의 스크롤은 끈다. GUI 는 다른 무엇으로도 이를 정하지 않는다. 따라가는 동안 페이지의 그리기마다(행과 대화 아래 줄들을 그린 뒤) 그리고 자리를 차지하는 대기 카드처럼 대화의 크기가 바뀔 때마다 끝으로 스크롤한다. [재개](#재개) 뒤처럼 새로 짝을 지으면 다시 끝을 따라가고, 복원된 탭의 저장된 자리([전환](#전환))는 따라가기를 끈다. 첫 실린 항목이 세션의 첫 항목이 아니면 행 위에 `이전 항목 N개 더 보기` 버튼(element `agent-gui.older`)이 서고 `agent-gui.older` 를 실행한다([따라가기](#따라가기)).
@@ -160,6 +161,6 @@ GUI 의 줄이 나타내지 않는 세션의 새 프롬프트는 터미널 탭�
 
 ## 픽스처
 
-테스트는 `test/fixtures/session-replay.json` 에서 대화를 읽는다. 녹화된 Claude Code 세션에 대해 agents 노출이 준 답이다. agents 플러그인 체크아웃에서 한 번 만든다. 그 mock window 가 마스킹된 타임라인 `test/mock/timelines/claude.jsonl` 을 재생하고, 녹화의 각 줄을 입력하며, 스크립트는 각 줄 전과 답 뒤에 `window.read({count: 1000})`, `window.meta()`, 행을 저장한다. mock 홈과 머신의 폴더는 `{mock}`, `{mock-slug}`, `{tasks}` 가 되고, 메타 값은 홈 `{mock}/home` 을 지닌다. 스크립트는 [영문 명세](gui.md#fixture)에 있다.
+테스트는 `test/fixtures/session-replay.json` 에서 대화를, `test/fixtures/interrupt-claude.json` 과 `test/fixtures/interrupt-codex.json` 에서 중단을 읽는다. 뒤의 둘은 agents 플러그인 0.0.19 의 타임라인 `claude-interrupt.jsonl` 과 `codex-interrupt.jsonl` 에서 같은 방법으로 만들었고, 그 녹화에서 사람은 두 턴을 Escape 로 중단한 뒤 턴이 끝나는 줄을 입력한다. `session-replay.json` 은 녹화된 Claude Code 세션에 대해 agents 노출이 준 답이다. agents 플러그인 체크아웃에서 한 번 만든다. 그 mock window 가 마스킹된 타임라인 `test/mock/timelines/claude.jsonl` 을 재생하고, 녹화의 각 줄을 입력하며, 스크립트는 각 줄 전과 답 뒤에 `window.read({count: 1000})`, `window.meta()`, 행을 저장한다. mock 홈과 머신의 폴더는 `{mock}`, `{mock-slug}`, `{tasks}` 가 되고, 메타 값은 홈 `{mock}/home` 을 지닌다. 스크립트는 [영문 명세](gui.md#fixture)에 있다.
 
 이 저장소의 테스트는 agents 플러그인의 어떤 것도 import 하지 않는다. 픽스처를 그 노출의 답으로 읽는다.

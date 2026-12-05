@@ -1,6 +1,7 @@
 // The rows of the conversation (docs/spec/gui.md#conversation): the loaded items of the session turned into the rows that the page draws.
 // Each row has a key that stays the same while its item stays, so a redraw keeps the element of a row that did not change. Consecutive
-// reads and searches that ended well form one group row; the calls of a subagent are drawn in the row of the subagent, not as rows.
+// reads and searches that ended well form one group row; the calls of a subagent are drawn in the row of the subagent, not as rows. A turn
+// that an interrupt stopped ends right after the interrupt, which the agents plugin gives as a system item, not as a prompt.
 import type { Item, Tool } from "./session";
 
 export type Row =
@@ -8,7 +9,8 @@ export type Row =
   | { key: string; type: "text" | "thinking"; item: Extract<Item, { kind: "text" | "thinking" }> }
   | { key: string; type: "tool"; tool: Tool }
   | { key: string; type: "group"; tools: Tool[] }
-  | { key: string; type: "turn"; item: Extract<Item, { kind: "turn" }> }
+  /** The end of a turn: end for a turn that ended, interrupt for one that an interrupt stopped, the item before it. */
+  | { key: string; type: "turn"; item: Extract<Item, { kind: "turn" }>; end: "end" | "interrupt" }
   | { key: string; type: "system"; item: Extract<Item, { kind: "system" }> }
   | { key: string; type: "message"; item: Extract<Item, { kind: "message" }> }
   | { key: string; type: "missing"; id: string };
@@ -56,7 +58,11 @@ export function buildRows(items: Item[], tools: Record<string, Tool>, start = 0)
         rows.push({ key: `${block.kind}:${block.id}`, type: block.kind, item: block });
         break;
       }
-      case "turn": rows.push({ key: `turn:${index}`, type: "turn", item }); break;
+      case "turn": {
+        const before = items[offset - 1];
+        rows.push({ key: `turn:${index}`, type: "turn", item, end: before?.kind === "system" && before.subtype === "interrupt" ? "interrupt" : "end" });
+        break;
+      }
       case "system": rows.push({ key: `s:${index}`, type: "system", item }); break;
       case "message": rows.push({ key: `m:${item.id}`, type: "message", item }); break;
     }

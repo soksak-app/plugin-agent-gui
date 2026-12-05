@@ -18,7 +18,24 @@ export interface Turn {
   after: Look | null;
 }
 
-export const REPLAY: { source: string; turns: Turn[] } = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "fixtures", "session-replay.json"), "utf8"));
+export interface Replay {
+  source: string;
+  turns: Turn[];
+}
+
+/** The recorded answers of the fixture file of test/fixtures. */
+export function loadReplay(file: string): Replay {
+  return JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "fixtures", file), "utf8"));
+}
+
+export const REPLAY: Replay = loadReplay("session-replay.json");
+
+/**
+ * The recorded answers of the sessions in which the person pressed Escape twice, once while the agent ran a call or thought and once while it
+ * wrote its answer, then typed a line whose turn ended: test/mock/timelines/claude-interrupt.jsonl and codex-interrupt.jsonl of the agents
+ * plugin 0.0.19.
+ */
+export const INTERRUPT = { claude: loadReplay("interrupt-claude.json"), codex: loadReplay("interrupt-codex.json") };
 
 /** The look after the line that starts with the text. */
 export function after(text: string): Look {

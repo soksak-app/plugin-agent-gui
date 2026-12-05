@@ -163,6 +163,11 @@ function systemRow(item: Extract<Item, { kind: "system" }>): HTMLElement {
       return rowOf("system", { "data-subtype": "goal" }, `${SYSTEM.goal}: ${text}${data.met === true ? " · 달성" : ""}`);
     case "delivery":
       return rowOf("system", { "data-subtype": "delivery" }, `${data.delivered === false ? "메시지 보류됨" : "메시지 전달됨"}${typeof data.to === "string" ? ` → ${data.to}` : ""}`);
+    // An interrupt of the turn: the person interrupted it (reason interrupted), or the agent stopped it for the reason that it gives.
+    case "interrupt": {
+      const reason = string(data.reason);
+      return rowOf("interrupt", { "data-subtype": "interrupt", "data-reason": reason }, el("span", { class: "label" }, "중단됨"), reason === "" ? null : ` · ${reason === "interrupted" ? "사람이 중단했다" : reason}`);
+    }
     case "recap":
       return rowOf("system", { "data-subtype": "recap" }, el("span", { class: "label" }, `${SYSTEM.recap} `), markdown(text));
     default:
@@ -200,7 +205,7 @@ export function drawRow(row: Row, tools: Record<string, Tool>): HTMLElement {
       return rowOf("group", { "data-count": String(row.tools.length) }, fold(label, el("div", { class: "calls" }, ...row.tools.map((tool) => callLine(tool)))));
     }
     case "turn":
-      return rowOf("turn", {}, ["턴 완료", duration(row.item.durationMs)].filter(Boolean).join(" · "));
+      return rowOf("turn", { "data-end": row.end }, [row.end === "interrupt" ? "턴 중단됨" : "턴 완료", duration(row.item.durationMs)].filter(Boolean).join(" · "));
     case "system":
       return systemRow(row.item);
     case "message": {
@@ -234,6 +239,8 @@ export const CONVERSATION_CSS = `
 .row.thinking, .row.turn, .row.system, .row.task { font-size: 12px; opacity: .75; }
 .row.turn { text-align: center; border-top: 1px dashed color-mix(in srgb, currentColor 20%, transparent); padding-top: 2px; }
 .row.error { color: #c0392b; }
+.row.interrupt { font-size: 12px; color: #c0392b; border-left: 2px solid currentColor; padding-left: 8px; }
+.row.interrupt .label { font-weight: 600; }
 .row.tool .line, .row.group .line { display: flex; gap: 6px; align-items: baseline; }
 .row .dot.running, .row .dot.waiting { color: #d68910; }
 .row .dot.done { color: #27ae60; }
