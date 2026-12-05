@@ -231,6 +231,9 @@ export function startPage({ port, ui, root, tab, now = () => Date.now(), wide = 
   // The end of the items that the queue has seen; the prompts after it are new. An agent that ends forgets it, so the first read of the
   // agent that starts again in the tab, also of the same session, is history.
   let seen: { session: string | null; end: number } | null = null;
+  // The user items that the GUI has drawn: a prompt that it drew before is no prompt typed now, also when the agents plugin reads its session
+  // again after a resume, empty first and then with its history.
+  const known = new Set<string>();
   function observe(view: SessionView): void {
     if (!agentRuns(view)) {
       seen = null;
@@ -250,12 +253,13 @@ export function startPage({ port, ui, root, tab, now = () => Date.now(), wide = 
         const text = normalize(item.text);
         const at = own.indexOf(text) >= 0 ? own.indexOf(text) : own.findIndex((line) => joins(text, line));
         if (at >= 0) own.splice(at, 1);
-        else if (item.command === null && !terminal.has(item.id)) {
+        else if (item.command === null && !known.has(item.id) && !terminal.has(item.id)) {
           terminal.add(item.id);
           save(true);
         }
       }
     }
+    for (const item of view.items) if (item?.kind === "user") known.add(item.id);
     seen = { session: view.session, end };
     queue.observe({ prompts, queued: view.meta?.queue ?? [] });
   }

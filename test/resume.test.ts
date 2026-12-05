@@ -91,4 +91,22 @@ describe("resume", () => {
     expect(page.status().session).toBe("resumed-session");
     expect(root.querySelectorAll('[data-source="terminal"]')).toHaveLength(0);
   });
+
+  it("marks no prompt of the resumed session as typed in the terminal when the agents plugin reads it empty first", async () => {
+    const { port, page, root } = await ended();
+    port.answer("agents.session.resume", ({ tab }) => ({ card: "card", tab }));
+    await page.commands["agent-gui.resume"]({});
+    // Right after the resume the agents plugin reads the session of the tab without its items, then with them, as in the instance.
+    const full = after("Say hello").page!;
+    port.answer("agents.session.read", () => ({ ...full, total: 0, from: 0, next: 0, items: [], tools: {} }));
+    port.emit("core.grid", gridWith({ state: "idle", pid: 3, app: "claude-code" }));
+    await settle();
+    await settle();
+    port.answer("agents.session.read", ({ from = 0, count = 300 }) => ({ ...full, from, next: Math.min(full.total, from + count), items: full.items.slice(from, from + count) }));
+    port.emit("agents.session.list", [{ tab: "t", last: "read" }]);
+    await settle();
+    await settle();
+    expect(page.status().total).toBe(full.total);
+    expect(root.querySelectorAll('[data-source="terminal"]')).toHaveLength(0);
+  });
 });
