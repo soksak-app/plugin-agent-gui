@@ -21,7 +21,7 @@ describe("session panel", () => {
 
   it("names the place, the usage, the files and the tasks", () => {
     const text = (key: string, meta: Meta) => panelCards(meta).find((card) => card.key === key)!.body.map((node) => node.textContent).join("|");
-    expect(text("environment", metaOf("Use the Bash tool"))).toBe("폴더{mock}/project모델claude-opus-4-7권한 모드default".replace("claude-opus-4-7", metaOf("Use the Bash tool").model ?? "").replace("default", metaOf("Use the Bash tool").permissionMode ?? ""));
+    expect(text("environment", metaOf("Use the Bash tool"))).toBe(`폴더{mock}/project모델${metaOf("Use the Bash tool").model}권한 모드자동 모드`);
     expect(text("files", metaOf("Use the Bash tool"))).toBe("notes.txt · 생성 ×2");
     expect(text("tasks", metaOf("Run `sleep 8"))).toMatch(/· 완료/u);
     expect(text("usage", metaOf("Say bye"))).toMatch(/비용\$0\.0049/u);

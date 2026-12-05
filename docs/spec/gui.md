@@ -112,7 +112,7 @@ The status line under the conversation (element `agent-gui.status-line`, `src/st
 
 - the program state of the terminal tab, `작업 중`, `응답 필요`, `대기` or `에이전트 없음`, and while it works the time since the start of the open turn of the meta values, which advances each second;
 - the context tokens of the meta values with a meter and its percentage of the context window: the window of the meta values, else 200,000 tokens, which the title of the meter then names;
-- the count of the running background tasks, the permission mode and the model.
+- the count of the running background tasks, the permission mode and the model. The permission mode is named as the agent app shows it to the person, by the kind of the session, with its identifier as the title of the element: for Claude Code `default` is `수동 모드`, `auto` `자동 모드`, `acceptEdits` `편집 자동 수락`, `plan` `계획 모드`, `bypassPermissions` `권한 확인 안 함` and `dontAsk` `묻지 않음`; for Codex the sandbox `read-only` is `읽기 전용`, `workspace-write` `작업 폴더 쓰기` and `danger-full-access` `전체 접근`; another mode is shown as the agent gives it. The [panel](#panel) names the mode in the same way.
 
 ## Input
 

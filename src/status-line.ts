@@ -5,6 +5,18 @@ import { el } from "./dom";
 import type { SessionView } from "./follow";
 import { tokens } from "./verbs";
 
+// The names of the permission modes as each agent app shows them to the person, by the kind of the session: the modes of Claude Code and
+// the sandboxes of Codex.
+const MODES: Record<string, Record<string, string>> = {
+  claude: { default: "수동 모드", auto: "자동 모드", acceptEdits: "편집 자동 수락", plan: "계획 모드", bypassPermissions: "권한 확인 안 함", dontAsk: "묻지 않음" },
+  codex: { "read-only": "읽기 전용", "workspace-write": "작업 폴더 쓰기", "danger-full-access": "전체 접근" },
+};
+
+/** The name of a permission mode for the person; a mode that the GUI does not know is shown as the agent gives it. */
+export function modeName(kind: string | null | undefined, mode: string): string {
+  return (kind === null || kind === undefined ? undefined : MODES[kind]?.[mode]) ?? mode;
+}
+
 /** The context window that the meter measures against while the meta values name none. */
 export const DEFAULT_WINDOW = 200000;
 
@@ -18,7 +30,9 @@ export interface StatusLine {
   assumed: boolean;
   percent: number | null;
   model: string | null;
+  /** The name of the permission mode for the person, and its identifier. */
   mode: string | null;
+  modeId: string | null;
   tasks: number;
 }
 
@@ -47,7 +61,8 @@ export function statusLine(view: SessionView, now: number): StatusLine {
     assumed: named === null,
     percent: count === null ? null : Math.min(100, Math.round((count / window) * 100)),
     model: meta?.model ?? null,
-    mode: meta?.permissionMode ?? null,
+    mode: meta?.permissionMode ? modeName(meta.kind, meta.permissionMode) : null,
+    modeId: meta?.permissionMode ?? null,
     tasks: (meta?.tasks ?? []).filter((task) => task.state === "running").length,
   };
 }
@@ -62,7 +77,7 @@ export function drawStatusLine(line: StatusLine): Node[] {
       ` ${tokens(line.tokens)} · ${line.percent}%`));
   }
   if (line.tasks > 0) parts.push(el("span", { class: "tasks" }, `백그라운드 ${line.tasks}`));
-  if (line.mode !== null) parts.push(el("span", { class: "mode" }, line.mode));
+  if (line.mode !== null) parts.push(el("span", { class: "mode", title: line.modeId }, line.mode));
   if (line.model !== null) parts.push(el("span", { class: "model" }, line.model));
   return parts;
 }

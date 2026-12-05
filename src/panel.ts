@@ -2,6 +2,7 @@
 // not drawn. The open state of each card is kept by the page across draws and switches.
 import { el } from "./dom";
 import type { Meta } from "./session";
+import { modeName } from "./status-line";
 import { tokens } from "./verbs";
 
 export const PANEL_CSS = `
@@ -42,7 +43,7 @@ export function panelCards(meta: Meta | null): Card[] {
     ["브랜치", environment?.isGitRepo === false ? null : meta.branch ?? null],
     ["작업 트리", environment?.isWorktree ? "worktree" : null],
     ["모델", meta.model],
-    ["권한 모드", meta.permissionMode],
+    ["권한 모드", meta.permissionMode ? modeName(meta.kind, meta.permissionMode) : null],
     ["추가 폴더", environment?.directories?.length ? environment.directories.join(", ") : null],
   ]);
   if (place.length > 0) cards.push({ key: "environment", title: "환경", count: null, body: place });

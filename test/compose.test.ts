@@ -42,7 +42,7 @@ describe("status line", () => {
     expect(line.querySelector(".state")?.textContent).toBe("작업 중 · 12초");
     expect(line.querySelector(".context")?.textContent).toBe(" 45.9k · 23%");
     expect(line.querySelector(".context")?.getAttribute("title")).toBe("45,875 / 200,000 토큰 (창 크기를 알리지 않아 200k 기준)");
-    expect(line.querySelector(".mode")?.textContent).toBe("auto");
+    expect(line.querySelector(".mode")?.textContent).toBe("자동 모드");
     expect(line.querySelector(".model")?.textContent).toBe("claude-haiku-5-5");
   });
 
