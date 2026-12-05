@@ -21,7 +21,7 @@ GUI 는 터미널 탭에서 도는 에이전트 세션의 대화를 core 의 탭
 모든 값은 agents 플러그인에서 온다.
 
 - `agents.session.read {tab, from?, count?}` 는 페이지 `{tab, kind, session, title, total, from, next, items, tools}` 를 준다. 항목은 프롬프트(`user`), 답(`text`), thinking(`thinking`), 호출(`tool`, 호출 내용은 `tools[id]`), 턴 끝(`turn`), 시스템 행(`system` 과 `subtype`), 다른 세션의 메시지(`message`) 중 하나다.
-- `agents.session.meta {tab}` 은 상태줄 값을 준다. 모델, 권한 모드, 컨텍스트 토큰, 백그라운드 작업, 에이전트가 대기열에 둔 프롬프트, 열린 턴.
+- `agents.session.meta {tab}` 은 상태줄 값을 준다. 모델, 권한 모드, 컨텍스트 토큰, 백그라운드 작업, 에이전트가 대기열에 둔 프롬프트, 열린 턴, 그리고 agents 플러그인의 relay 가 있으면 세션이 기다리는 것 `wait {kind, tool, message}`.
 - `agents.session.submit {tab, text}` 는 세션에 한 줄을 입력한다.
 - `agents.session.choices {tab}` 는 기다리는 프로그램의 화면이 보이는 선택지 `{index, text, current}` 를 주고, `agents.session.answer {tab, index, text?}` 가 하나를 고른다([대기](#대기)).
 - `agents.session.interrupt {tab}` 는 세션의 턴을 멈춘다([중지](#중지)).
@@ -122,7 +122,7 @@ agents 플러그인은 터미널 탭이 카드의 보이는 탭이 아닐 때 �
 
 ## 대기
 
-터미널 탭의 프로그램이 `blocked` 인 동안 대기 카드(`src/wait.ts`, element `agent-gui.wait`)가 입력 위에 선다. 기다리는 호출이 대기를 정한다. 프로그램이 `blocked` 인 동안 아직 열린(`waiting` 이나 `running`) 마지막으로 불러온 호출이 사람의 답을 기다린다. 세션 파일에는 대기가 없어서 agents 플러그인은 권한을 기다리는 호출을 `running` 으로 주기 때문이다. 대화는 그 호출을 상태 `waiting`, 표시 `?`, 동사 `허락 대기 중`(질문과 플랜은 `응답 대기 중`)으로 그리고, 프로그램이 다시 일하면 도는 호출로 그린다. 호출의 종류가 대기를 정한다. 종류 `question` 의 호출은 질문이고 각 질문의 머리와 글을 보인다. 종류 `plan` 의 호출은 플랜 승인이고 플랜을 markdown 으로 보인다. 다른 호출은 권한 요청이고 호출의 이름과 대상을 보인다. 열린 호출이 없는 대기는 종류 `other` 다. 로그인, 에이전트 앱이 시작할 때 묻는 질문, MCP 서버의 양식이 그렇다. 화면이 선택지 목록을 보이는 동안 카드는 `응답 필요` 라는 제목으로 `에이전트가 화면의 선택을 기다린다.` 를 말하고, 목록이 없으면 GUI 가 답할 수 없는 대기라고 말하며 선택지를 두지 않는다.
+터미널 탭의 프로그램이 `blocked` 인 동안 대기 카드(`src/wait.ts`, element `agent-gui.wait`)가 입력 위에 선다. 기다리는 호출이 대기를 정한다. 프로그램이 `blocked` 인 동안 아직 열린(`waiting` 이나 `running`) 마지막으로 불러온 호출이 사람의 답을 기다린다. 세션 파일에는 대기가 없어서 agents 플러그인은 권한을 기다리는 호출을 `running` 으로 주기 때문이다. 대화는 그 호출을 상태 `waiting`, 표시 `?`, 동사 `허락 대기 중`(질문과 플랜은 `응답 대기 중`)으로 그리고, 프로그램이 다시 일하면 도는 호출로 그린다. 호출의 종류가 대기를 정한다. 종류 `question` 의 호출은 질문이고 각 질문의 머리와 글을 보인다. 종류 `plan` 의 호출은 플랜 승인이고 플랜을 markdown 으로 보인다. 다른 호출은 권한 요청이고 에이전트의 화면이 묻는 것을 보인다. 호출의 종류에 따른 요청의 종류(`셸 명령`, `파일 읽기`, `파일 편집`, `검색`, `웹 요청`, `MCP 도구 · <서버> · <도구>`, `스킬`, `서브에이전트`, 그 밖에는 도구 이름), 호출의 설명, 호출이 다루는 것(명령, 경로, 주소, 패턴), 그리고 질문 `진행할까요?`(편집은 `이 편집을 할까요?`, 쓰기는 `이 파일을 쓸까요?`)다. 불러온 호출이 대기를 정하지 않는 동안에는 agents 플러그인의 relay 가 주는 meta 값의 `wait {kind, tool, message}` 가 도구로 권한 요청을 정하고 `Bash: touch probe-file.txt` 같은 메시지를 보인다. 열린 호출이 없는 대기는 종류 `other` 다. 로그인, 에이전트 앱이 시작할 때 묻는 질문, MCP 서버의 양식이 그렇다. 화면이 선택지 목록을 보이는 동안 카드는 `응답 필요` 라는 제목으로 `에이전트가 화면의 선택을 기다린다.` 를 말하고, 목록이 없으면 GUI 가 답할 수 없는 대기라고 말하며 선택지를 두지 않는다.
 
 대기의 종류와 상관없이 GUI 는 세션을 읽은 뒤 대기마다 한 번, 항목이 늘면 다시 `agents.session.choices {tab}` 을 읽고, 각 선택지 `{index, text, current}` 를 `agent-gui.answer {index, text}` 를 실행하는 버튼(element `agent-gui.wait.choice`)으로 보인다. 이 명령은 `agents.session.answer {tab, index, text}` 를 부르고 선택지를 다시 읽는다. 화면이 같은 호출의 다음 질문을 물을 수 있기 때문이다. 커서의 선택지는 굵다. 거절된 읽기는 `선택지를 읽지 못했다: <글>`, 질문·플랜 승인·권한 요청의 빈 목록은 `화면에 선택지가 없다.` 를 보인다. 모든 카드에는 `agent-gui.tui` 를 실행하는 `터미널에서 답하기` 버튼(element `agent-gui.wait.terminal`)이 있다. `agent-gui.view` 는 대기의 종류를 `wait` 으로 알린다: `permission`, `question`, `plan`, `other`, `null`.
 

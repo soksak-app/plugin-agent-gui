@@ -4,8 +4,7 @@
 import { control, el } from "./dom";
 import type { SessionView } from "./follow";
 import { markdown } from "./markdown";
-import type { Tool } from "./session";
-import { objectOf } from "./verbs";
+import type { RelayedWait, Tool } from "./session";
 
 export type WaitKind = "permission" | "question" | "plan" | "other";
 
@@ -17,8 +16,10 @@ export interface Choice {
 
 export interface Wait {
   kind: WaitKind;
-  /** The call that waits, or null for a wait that no call of the session names. */
+  /** The call that waits, or null for a wait that no loaded call names. */
   tool: Tool | null;
+  /** What the relay of the agents plugin names of the wait, or null without the relay. */
+  relayed: RelayedWait | null;
 }
 
 export const WAIT_CSS = `
@@ -29,6 +30,10 @@ export const WAIT_CSS = `
 .wait .choices button { font: inherit; font-size: 12px; padding: 2px 10px; }
 .wait .choices button[data-current] { font-weight: 600; }
 .wait .note { font-size: 12px; opacity: .75; margin-top: 4px; }
+.wait .request { font-weight: 600; }
+.wait .description { opacity: .85; }
+.wait .subject { margin: 4px 0; padding: 4px 8px; font: 12px/1.4 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; border-top: 1px dashed color-mix(in srgb, currentColor 30%, transparent); border-bottom: 1px dashed color-mix(in srgb, currentColor 30%, transparent); }
+.wait .question { margin-top: 4px; }
 `;
 
 /**
@@ -50,8 +55,36 @@ export function waitingCall(view: SessionView): Tool | null {
 export function waitOf(view: SessionView): Wait | null {
   if (!view.paired || view.program?.state !== "blocked") return null;
   const tool = waitingCall(view);
-  if (tool === null) return { kind: "other", tool: null };
-  return { kind: tool.kind === "question" ? "question" : tool.kind === "plan" ? "plan" : "permission", tool };
+  const relayed = view.meta?.wait ?? null;
+  if (tool !== null) return { kind: tool.kind === "question" ? "question" : tool.kind === "plan" ? "plan" : "permission", tool, relayed };
+  // A wait that no loaded call names takes its kind from the relay, which names the call of a permission request before its record.
+  return { kind: relayed?.kind === "permission" ? "permission" : "other", tool: null, relayed };
+}
+
+// The kind of a permission request by the kind of its call, as the screen of the agent names it.
+const REQUESTS: Record<string, string> = { bash: "셸 명령", read: "파일 읽기", edit: "파일 편집", search: "검색", web: "웹 요청", mcp: "MCP 도구", skill: "스킬", agent: "서브에이전트" };
+// The kind of a permission request by the tool that the relay names.
+const RELAYED: Record<string, string> = { Bash: "bash", Read: "read", Edit: "edit", MultiEdit: "edit", Write: "edit", NotebookEdit: "edit", Grep: "search", Glob: "search", WebFetch: "web", WebSearch: "web", Skill: "skill", Agent: "agent", Task: "agent" };
+
+const text = (value: unknown): string | null => (typeof value === "string" && value.trim() !== "" ? value : null);
+
+/** The parts of a permission request: the kind of the request, the description of the call, what it acts on and the question. */
+export function requestOf(wait: Wait): { request: string; description: string | null; subject: string | null; question: string } {
+  const tool = wait.tool;
+  const name = tool?.name ?? wait.relayed?.tool ?? null;
+  const kind = tool?.kind ?? (name === null ? null : RELAYED[name] ?? (name.startsWith("mcp__") ? "mcp" : null));
+  const input = tool?.input ?? {};
+  const server = kind === "mcp" && name !== null ? name.split("__").slice(1).join(" · ") : null;
+  const request = kind === "mcp" ? `MCP 도구${server ? ` · ${server}` : ""}` : (kind === null ? null : REQUESTS[kind]) ?? name ?? "권한";
+  const subject = tool === null ? text(wait.relayed?.message)
+    : kind === "bash" ? text(input.command)
+    : kind === "read" || kind === "edit" ? text(input.file_path ?? input.notebook_path ?? input.path)
+    : kind === "web" ? text(input.url ?? input.query)
+    : kind === "search" ? text(input.pattern ?? input.query)
+    : kind === "skill" ? text(input.skill ?? input.name)
+    : text(wait.relayed?.message);
+  const question = name === "Write" ? "이 파일을 쓸까요?" : kind === "edit" ? "이 편집을 할까요?" : "진행할까요?";
+  return { request, description: text(input.description), subject, question };
 }
 
 const TITLES: Record<WaitKind, string> = { permission: "권한 요청", question: "질문", plan: "플랜 승인", other: "터미널에서 응답 필요" };
@@ -64,8 +97,9 @@ function body(wait: Wait, choices: Choice[] | null): Node[] {
   }
   if (wait.kind === "plan") return typeof input.plan === "string" ? [markdown(input.plan)] : [];
   if (wait.kind === "permission") {
-    const object = objectOf(wait.tool!);
-    return [el("div", {}, `${wait.tool!.name}${object === null ? "" : ` · ${object}`}`)];
+    const { request, description, subject, question } = requestOf(wait);
+    return [el("div", { class: "request" }, request), description === null ? null : el("div", { class: "description" }, description),
+      subject === null ? null : el("div", { class: "subject" }, subject), el("div", { class: "question" }, question)].filter((node): node is HTMLDivElement => node !== null);
   }
   if (choices !== null && choices.length > 0) return [el("div", {}, "에이전트가 화면의 선택을 기다린다.")];
   return [el("div", {}, "에이전트가 GUI 가 답할 수 없는 입력을 기다린다. 터미널 탭에서 답한다.")];

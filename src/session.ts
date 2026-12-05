@@ -78,6 +78,15 @@ export interface Meta {
   queue: string[];
   turn: { start: string; prompt: string } | null;
   turns: number;
+  /** What the session waits for, from the relay of the agents plugin: the kind, the tool and the message; null without the relay. */
+  wait?: RelayedWait | null;
+}
+
+/** A wait of the relay of the agents plugin: permission with the call, such as Bash: touch notes.txt, question, elicitation or a notice. */
+export interface RelayedWait {
+  kind: string;
+  tool: string | null;
+  message: string | null;
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === "object" && !Array.isArray(value);

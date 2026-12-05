@@ -57,7 +57,7 @@ describe("wait card", () => {
     expect(port.calls.filter((call) => call.name === "agents.session.choices")).toHaveLength(2);
   });
 
-  it("shows a permission request of a waiting call by its name and object", async () => {
+  it("shows a permission request of a waiting call by the kind of its request", async () => {
     const { look } = waiting("Use the Bash tool", "Bash");
     const { root } = await (async () => {
       const opened = open();
@@ -70,7 +70,7 @@ describe("wait card", () => {
     })();
     expect(card(root).dataset.kind).toBe("permission");
     expect(card(root).querySelector(".wait-title")?.textContent).toBe("권한 요청");
-    expect(card(root).querySelector(".wait-body")?.textContent).toMatch(/^Bash · /u);
+    expect(card(root).querySelector(".request")?.textContent).toBe("셸 명령");
   });
 
   it("sends a wait without a waiting call and without choices to the terminal tab in one press", async () => {
