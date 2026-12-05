@@ -39,25 +39,38 @@ describe("timer check", () => {
 
   it("passes a timer whose comment block above names one of the three reasons with its event", () => {
     const result = check([
-      "// timer: coalesce after the input event of the field: one write for a burst of keys.",
+      "// timer after the input event of the field: one write for a burst of keys.",
       "setTimeout(write, 300);",
       "// The ticker of the turn.",
-      "// timer: time input since the program state working: the elapsed time.",
+      "// timer clock the program state working: the elapsed time of the turn.",
       "setInterval(draw, 1000);",
-      "// timer: bound of the reply of the flush: a reply that never comes is an error.",
+      "// timer bound the reply of the flush: a reply that never comes is an error.",
       "setTimeout(fail, 5000);",
     ].join("\n"));
     expect(result).toEqual({ ok: true, out: "Timer checks passed\n" });
   });
 
-  it("refuses a reason without its event or of another kind", () => {
+  it("refuses a reason without its event, of another kind, too short, or in the former form", () => {
     const result = check([
-      "// timer: coalesce after: a burst.",
+      "// timer after: a burst of keys of the field.",
       "setTimeout(write, 300);",
-      "// timer: poll every second: the state.",
+      "// timer poll every second: the state of the tab.",
       "setInterval(read, 1000);",
+      "// timer after the input event: short.",
+      "setTimeout(write, 300);",
+      "// timer: coalesce after the input event of the field: one write for a burst of keys.",
+      "setTimeout(write, 300);",
     ].join("\n"));
     expect(result.ok).toBe(false);
-    expect(result.out.match(/without a reason/gu)).toHaveLength(2);
+    expect(result.out.match(/without a reason/gu)).toHaveLength(4);
+    expect(result.out.match(/timer marker without the form/gu)).toHaveLength(3);
+  });
+
+  it("finds a loop only when its condition compares a time, not when its body reads a clock", () => {
+    const result = check([
+      "for (const fn of observers) fn({ time: performance.now(), ...entry });",
+      "while (pending.length > 0) handle(pending.shift(), Date.now());",
+    ].join("\n"));
+    expect(result).toEqual({ ok: true, out: "Timer checks passed\n" });
   });
 });

@@ -64,7 +64,7 @@ GUI 에 보이는 모든 것은 컴포넌트다. 컨트롤, 라벨, 배지, 경�
 
 ## 타이머
 
-GUI 는 이벤트로 정한다. 상태의 바뀜, 답, 페이지의 입력 이벤트다. 타이머는 이벤트가 정할 수 없는 곳에만, 세 이유 중 하나로, 이름 붙은 이벤트 위에 둔다. 이벤트 뒤의 묶기·늦추기(`coalesce after <event>`), 오지 않을 수 있는 이벤트를 기다리는 상한(`bound of <event>`), 시간 자체가 입력(`time input since <event>`)이다. 이유는 그 자리 바로 위 주석 묶음의 `// timer: <이유> <이벤트>: <까닭>` 주석이다. `make check-timers`(`scripts/check-timers.mjs`, `make check` 의 일부)는 `src/` 의 `setTimeout`, `setInterval`, `requestAnimationFrame` 과 머리에서 시간을 비교하는 반복마다, 그런 주석이 없으면 실패한다. GUI 의 타이머는 입력란의 마지막 편집 400 ms 뒤 draft 를 입력 줄과 나누기(`DRAFT_SHARE`, 입력란 입력 이벤트 뒤의 묶기), draft 의 마지막 바뀜 300 ms 뒤 오버레이 상태 쓰기(`DRAFT_DELAY`, 입력란 입력 이벤트 뒤의 묶기), 작업 중인 턴의 경과 시간을 매초 다시 그리기(프로그램 상태 `working` 부터의 시간 자체)다.
+GUI 는 이벤트로 정한다. 상태의 바뀜, 답, 페이지의 입력 이벤트다. 타이머는 이벤트가 정할 수 없는 곳에만, 세 이유 중 하나로, 이름 붙은 이벤트 위에 둔다. 이벤트 뒤의 묶기·늦추기(`after <event>`), 오지 않을 수 있는 이벤트를 기다리는 상한(`bound <event>`), 시간 자체가 입력(`clock <event>`)이다. 이유는 그 자리 바로 위 주석 묶음의 `// timer after|bound|clock <이벤트>: <까닭>` 주석이며, core 타이머의 형식과 같고 까닭은 열 글자 이상이다. `// timer: …` 처럼 다른 형식으로 이유를 여는 주석도 지적된다. `make check-timers`(`scripts/check-timers.mjs`, `make check` 의 일부)는 `src/` 의 `setTimeout`, `setInterval`, `requestAnimationFrame` 과 조건에서 시간을 비교하는 반복마다, 그런 주석이 없으면 실패한다. 본문에서 시계를 읽는 반복은 타이머가 아니다. GUI 의 타이머는 입력란의 마지막 편집 400 ms 뒤 draft 를 입력 줄과 나누기(`DRAFT_SHARE`, 입력란 입력 이벤트 뒤의 묶기), draft 의 마지막 바뀜 300 ms 뒤 오버레이 상태 쓰기(`DRAFT_DELAY`, 입력란 입력 이벤트 뒤의 묶기), 작업 중인 턴의 경과 시간을 매초 다시 그리기(프로그램 상태 `working` 부터의 시간 자체)다.
 
 ## 글 배치
 

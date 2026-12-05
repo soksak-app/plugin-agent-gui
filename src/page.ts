@@ -244,7 +244,7 @@ export function startPage({ port, ui, root, tab, now = () => Date.now(), wide = 
       Object.assign(footLine, { key, node });
     }
     // The elapsed time of a working turn advances each second; the program state ends the ticker.
-    // timer: time input since the program state working: the elapsed time of the turn is the time itself, which no event announces.
+    // timer clock the program state working: the elapsed time of the turn is the time itself, which no event announces.
     if (value.state === "working" && ticker === null) ticker = setInterval(drawLine, 1000);
     if (value.state !== "working" && ticker !== null) {
       clearInterval(ticker);
@@ -402,7 +402,7 @@ export function startPage({ port, ui, root, tab, now = () => Date.now(), wide = 
   const flat = (text: string) => text.replace(/\s+/gu, " ").trim();
   function shareDraft(): void {
     if (shareTimer !== null) clearTimeout(shareTimer);
-    // timer: coalesce after the input event of the field: one replacement of the input line for a burst of keys, not one per key.
+    // timer after the input event of the field: one replacement of the input line for a burst of keys, not one per key.
     shareTimer = setTimeout(() => { shareTimer = null; void sendDraft(); }, DRAFT_SHARE);
   }
   async function sendDraft(): Promise<void> {
@@ -487,7 +487,7 @@ export function startPage({ port, ui, root, tab, now = () => Date.now(), wide = 
     if (saveTimer !== null) clearTimeout(saveTimer);
     saveTimer = null;
     if (now) write();
-    // timer: coalesce after the input event of the field: one write of the overlay state for a burst of draft changes.
+    // timer after the input event of the field: one write of the overlay state for a burst of draft changes.
     else saveTimer = setTimeout(() => { saveTimer = null; write(); }, DRAFT_DELAY);
   }
   const ready = port.call("overlay.state.read", null).then((value) => {
