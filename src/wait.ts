@@ -39,11 +39,14 @@ export function waitingCall(view: SessionView): Tool | null {
 
 /** The wait of the view: null while the program is not blocked; else the call that waits, by its kind. */
 export function waitOf(view: SessionView): Wait | null {
-  if (!view.paired || view.program?.state !== "blocked") return null;
-  const tool = waitingCall(view);
+  if (!view.paired) return null;
   const relayed = view.meta?.wait ?? null;
-  // A box that the agents plugin reads as a form, an MCP menu or an MCP sign-in is that box, also while the call that asks it still waits.
-  if (relayed !== null && (relayed.kind === "elicitation" || relayed.kind === "mcp" || relayed.input?.kind === "form")) return { kind: "other", tool: null, relayed };
+  // A box that the agents plugin reads as a form, an MCP menu or an MCP sign-in is that box, also while the call that asks it still waits,
+  // and also while the program state stays idle, as claude keeps it under the menus of /mcp.
+  const box = relayed !== null && ((relayed.choices?.length ?? 0) > 0 || relayed.input?.kind === "text" || relayed.input?.kind === "form");
+  if (relayed !== null && box && (relayed.kind === "elicitation" || relayed.kind === "mcp" || relayed.input?.kind === "form")) return { kind: "other", tool: null, relayed };
+  if (view.program?.state !== "blocked") return null;
+  const tool = waitingCall(view);
   if (tool !== null) return { kind: tool.kind === "question" ? "question" : tool.kind === "plan" ? "plan" : "permission", tool, relayed };
   // A wait that no loaded call names takes its kind from the relay, which names the call of a permission request before its record.
   return { kind: relayed?.kind === "permission" ? "permission" : "other", tool: null, relayed };
@@ -135,7 +138,9 @@ export function waitView(wait: Wait, choices: Choice[] | null, refused: string |
   const drawn = new Set([screen?.title ?? "", screen?.question ?? "", ...read.map((choice) => choice.text)].map((line) => line.trim()));
   const labels = keys.map((action) => action.label).filter((label) => label !== "");
   const joined = links.join(" ");
-  const rows = formView !== null ? [] : (screen?.lines ?? []).map((line) => line.trim()).filter((line) => line !== "" && line !== ">" && !drawn.has(line.replace(/^[›❯>✳]\s*/u, ""))
+  // A row of buttons, such as `❯ Accept    Decline`, is its choices.
+  const buttons = (line: string) => { const words = line.replace(/^[›❯>]\s*/u, "").split(/\s{2,}/u); return words.length > 1 && words.every((word) => drawn.has(word.trim())); };
+  const rows = formView !== null ? [] : (screen?.lines ?? []).map((line) => line.trim()).filter((line) => line !== "" && line !== ">" && !drawn.has(line.replace(/^[›❯>✳]\s*/u, "")) && !buttons(line)
     && !labels.some((label) => line.includes(label)) && !(line.length > 8 && joined.includes(line)));
   return {
     ...base, title: text(screen?.title) ?? TITLES.other, question: text(screen?.question),

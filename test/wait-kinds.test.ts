@@ -132,4 +132,20 @@ describe("waits of the screen", () => {
     expect(card.querySelector(".wait-title")!.textContent).toBe("MCP server “ask” requests your input");
     expect(card.querySelectorAll("[data-field]")).toHaveLength(3);
   });
+
+  it("shows the menu of /mcp, which claude draws while its program state stays idle", async () => {
+    const { card } = await waiting("claude-mcp-menu-signin", "claude-code").then(async (opened) => {
+      opened.port.emit("core.grid", gridWith({ state: "idle", pid: 1, app: "claude-code" }));
+      await settle();
+      await settle();
+      return { card: opened.root.querySelector<HTMLElement>('[data-expose="agent-gui.wait"]') };
+    });
+    expect(card).not.toBeNull();
+    expect([...card!.querySelectorAll(".g-choice__text")].map((node) => node.textContent)).toContain("⚠ signin needs sign-in");
+  });
+
+  it("draws no row of buttons that are its choices as the description of the box", async () => {
+    const { card } = await waiting("claude-url");
+    expect(card.querySelector(".description")).toBeNull();
+  });
 });
