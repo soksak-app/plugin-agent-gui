@@ -1,0 +1,227 @@
+{
+ "source": "agents test/mock/timelines/claude-error.jsonl",
+ "turns": [
+  {
+   "text": "Say ok in one word.",
+   "before": {
+    "row": {
+     "tab": "tab",
+     "kind": "claude",
+     "session": "4c783c5e-5718-4a28-b2c9-7d9ec9cd5e92",
+     "file": null,
+     "home": "{mock}/home",
+     "title": "xxxx-xxxxxxx-xxxxxx-x0",
+     "subtitle": null,
+     "state": "idle",
+     "wait": null,
+     "cwd": "{mock}/project",
+     "branch": null,
+     "prs": [],
+     "unread": false,
+     "last": "2026-12-05T09:22:48.389Z",
+     "error": null
+    },
+    "page": {
+     "tab": "tab",
+     "kind": "claude",
+     "session": "4c783c5e-5718-4a28-b2c9-7d9ec9cd5e92",
+     "title": "xxxx-xxxxxxx-xxxxxx-x0",
+     "total": 1,
+     "from": 0,
+     "next": 1,
+     "items": [
+      {
+       "kind": "system",
+       "subtype": "warning",
+       "time": "2026-12-05T09:22:48.389Z",
+       "text": "Model \"claude-nonexistent-9\" isn't recognized · context assumed to be 1m tokens · update Claude Code, or see the docs",
+       "data": {
+        "count": null
+       }
+      }
+     ],
+     "tools": {}
+    },
+    "meta": {
+     "tab": "tab",
+     "kind": "claude",
+     "session": "4c783c5e-5718-4a28-b2c9-7d9ec9cd5e92",
+     "home": "{mock}/home",
+     "title": "xxxx-xxxxxxx-xxxxxx-x0",
+     "state": "idle",
+     "cwd": null,
+     "branch": null,
+     "environment": null,
+     "model": null,
+     "permissionMode": null,
+     "context": null,
+     "cost": null,
+     "compactions": 0,
+     "connectors": {
+      "pending": [],
+      "failed": [],
+      "connected": []
+     },
+     "files": [],
+     "prs": [],
+     "tasks": [],
+     "queue": [],
+     "turn": null,
+     "turns": 0,
+     "recap": null,
+     "status": {
+      "effort": "high"
+     },
+     "wait": null,
+     "unknown": {}
+    }
+   },
+   "blocked": [],
+   "after": {
+    "row": {
+     "tab": "tab",
+     "kind": "claude",
+     "session": "4c783c5e-5718-4a28-b2c9-7d9ec9cd5e92",
+     "file": "{mock}/home/projects/{mock-slug}/4c783c5e-5718-4a28-b2c9-7d9ec9cd5e92.jsonl",
+     "home": "{mock}/home",
+     "title": "Single-word acknowledgment",
+     "subtitle": "Say ok in one word.",
+     "state": "failed",
+     "wait": null,
+     "cwd": "{mock}/project",
+     "branch": "HEAD",
+     "prs": [],
+     "unread": false,
+     "last": "2026-12-05T09:22:48.389Z",
+     "error": null
+    },
+    "page": {
+     "tab": "tab",
+     "kind": "claude",
+     "session": "4c783c5e-5718-4a28-b2c9-7d9ec9cd5e92",
+     "title": "Single-word acknowledgment",
+     "total": 9,
+     "from": 0,
+     "next": 9,
+     "items": [
+      {
+       "kind": "system",
+       "subtype": "notice",
+       "time": "2026-12-05T08:55:02.961Z",
+       "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxxxx xx xxx xxxxx-xx xxxxxxxxxx, xx xxx xxx; xxxxxxxxxxx xxx xxxxx xxxxxxx",
+       "data": null
+      },
+      {
+       "kind": "system",
+       "subtype": "notice",
+       "time": "2026-12-05T08:55:03.793Z",
+       "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxx: xxxxx x xxxxx x/x · xxx xx 00: xxxx · 000xx",
+       "data": null
+      },
+      {
+       "kind": "system",
+       "subtype": "notice",
+       "time": "2026-12-05T08:55:03.796Z",
+       "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xx xxxxxxxxxx: xxxxxxx xxxxxx",
+       "data": null
+      },
+      {
+       "kind": "user",
+       "id": "fb722a37-ceb7-4d96-8716-2b849bebcd5d",
+       "time": "2026-12-05T08:55:02.903Z",
+       "text": "Say ok in one word.",
+       "command": null,
+       "images": 0
+      },
+      {
+       "kind": "system",
+       "subtype": "notice",
+       "time": "2026-12-05T08:55:04.139Z",
+       "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] 00 xxxxxx xxx xxxxx xxxxxx xxx xxx xxxxx (xxxxxxxx xxxx, xxx /xxxxxxx xxxxxx xxxx); xxx /xxx-xxxxx-xxxxxxxxxx:xxxxx xx xxxx xxxxx xxxxxxxxx xx xxx xxx xxx xxxx",
+       "data": null
+      },
+      {
+       "kind": "system",
+       "subtype": "notice",
+       "time": "2026-12-05T08:55:04.139Z",
+       "text": "xxx-xxxxx-xxxxxxxxxx: [xxx-xxxxx-xxxxxxxxxx] xxxxxxxx xxx xxxxx xxxxxxx (00 xxxxxx, 00000 xxxxxxxxxx); xxxx xxxxxx: xxxx",
+       "data": null
+      },
+      {
+       "kind": "system",
+       "subtype": "warning",
+       "time": "2026-12-05T09:22:48.389Z",
+       "text": "Model \"claude-nonexistent-9\" isn't recognized · context assumed to be 1m tokens · update Claude Code, or see the docs",
+       "data": {
+        "count": null
+       }
+      },
+      {
+       "kind": "system",
+       "subtype": "error",
+       "time": "2026-12-05T08:55:04.969Z",
+       "text": "There's an issue with the selected model (claude-nonexistent-9). It may not exist or you may not have access to it. Run /model to pick a different model.",
+       "data": {
+        "status": 404
+       }
+      },
+      {
+       "kind": "turn",
+       "time": "2026-12-05T08:55:04.969Z",
+       "durationMs": null
+      }
+     ],
+     "tools": {}
+    },
+    "meta": {
+     "tab": "tab",
+     "kind": "claude",
+     "session": "4c783c5e-5718-4a28-b2c9-7d9ec9cd5e92",
+     "home": "{mock}/home",
+     "title": "Single-word acknowledgment",
+     "state": "failed",
+     "cwd": "{mock}/project",
+     "branch": "HEAD",
+     "environment": {
+      "cwd": "{mock}/project",
+      "isGitRepo": false,
+      "isWorktree": false,
+      "directories": []
+     },
+     "model": "xxxxxx-xxxxxxxxxxx-0",
+     "permissionMode": "auto",
+     "context": null,
+     "cost": null,
+     "compactions": 0,
+     "connectors": {
+      "pending": [],
+      "failed": [],
+      "connected": [
+       "xxx",
+       "xxxxxx-xxxxxxxxx",
+       "xxxxxx-xx-xxxxxx",
+       "xxxxxx.xx Xxxxxx Xxxx",
+       "xxxxx",
+       "xxxx_xxxx",
+       "xxxxxx"
+      ]
+     },
+     "files": [],
+     "prs": [],
+     "tasks": [],
+     "queue": [],
+     "turn": null,
+     "turns": 1,
+     "recap": null,
+     "status": {
+      "effort": "high"
+     },
+     "wait": null,
+     "unknown": {
+      "api-request-route": 3
+     }
+    }
+   }
+  }
+ ]
+}

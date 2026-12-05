@@ -206,6 +206,13 @@ function systemRow(item: Extract<Item, { kind: "system" }>): HTMLElement {
       const reason = string(data.reason);
       return rowOf("interrupt", { "data-subtype": "interrupt", "data-reason": reason }, el("span", { class: "label" }, "중단됨"), reason === "" ? null : ` · ${reason === "interrupted" ? "사람이 중단했다" : reason}`);
     }
+    // A notice that the agent app showed only on its screen, such as the startup warning of a model; a count of warnings names the
+    // warnings that the terminal tab lists.
+    case "warning": {
+      const count = typeof data.count === "number" ? data.count : null;
+      return rowOf("warning", { "data-subtype": "warning" }, el("span", { class: "label" }, "⚠ 경고"),
+        el("span", { class: "text" }, count === null ? plain(text) : `${count}개 · 내용은 터미널 탭에서 f2 로 본다`));
+    }
     case "recap":
       return rowOf("system", { "data-subtype": "recap" }, el("span", { class: "label" }, `${SYSTEM.recap} `), markdown(text));
     default:
@@ -275,6 +282,8 @@ export const CONVERSATION_CSS = `
 .row .images { font-size: 11px; opacity: .7; }
 .row.thinking, .row.turn, .row.system, .row.task { font-size: 12px; opacity: .75; }
 .row.turn { text-align: center; border-top: 1px dashed color-mix(in srgb, currentColor 20%, transparent); padding-top: 2px; }
+.row.warning { font-size: 12px; color: #d68910; display: flex; gap: 8px; align-items: baseline; }
+.row.warning .label { white-space: nowrap; flex: none; font-weight: 600; }
 .row.error { color: #c0392b; display: flex; gap: 8px; align-items: baseline; }
 .row.error .label { white-space: nowrap; flex: none; }
 .row.error > pre, .row.error > .output { flex: 1 1 auto; min-width: 0; }

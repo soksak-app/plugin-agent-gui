@@ -18,7 +18,7 @@
      "branch": null,
      "prs": [],
      "unread": false,
-     "last": null,
+     "last": "2026-12-05T09:22:46.571Z",
      "error": null
     },
     "page": {
@@ -26,10 +26,29 @@
      "kind": "codex",
      "session": "01a244c6-be64-7862-bfbd-0429b902d150",
      "title": null,
-     "total": 0,
+     "total": 2,
      "from": 0,
-     "next": 0,
-     "items": [],
+     "next": 2,
+     "items": [
+      {
+       "kind": "system",
+       "subtype": "warning",
+       "time": "2026-12-05T09:22:46.571Z",
+       "text": "Your ChatGPT model list doesn't include `gpt-4.1`. Check the spelling or use /model to choose another model.",
+       "data": {
+        "count": null
+       }
+      },
+      {
+       "kind": "system",
+       "subtype": "warning",
+       "time": "2026-12-05T09:22:46.571Z",
+       "text": "3 warnings · f2 to view",
+       "data": {
+        "count": 3
+       }
+      }
+     ],
      "tools": {}
     },
     "meta": {
@@ -80,7 +99,7 @@
      "branch": null,
      "prs": [],
      "unread": false,
-     "last": "2026-12-05T05:56:51.784Z",
+     "last": "2026-12-05T09:22:46.571Z",
      "error": null
     },
     "page": {
@@ -88,9 +107,9 @@
      "kind": "codex",
      "session": "01a244c6-be64-7862-bfbd-0429b902d150",
      "title": "Say ok in one word.",
-     "total": 3,
+     "total": 5,
      "from": 0,
-     "next": 3,
+     "next": 5,
      "items": [
       {
        "kind": "user",
@@ -99,6 +118,24 @@
        "text": "Say ok in one word.",
        "command": null,
        "images": 0
+      },
+      {
+       "kind": "system",
+       "subtype": "warning",
+       "time": "2026-12-05T09:22:46.571Z",
+       "text": "Your ChatGPT model list doesn't include `gpt-4.1`. Check the spelling or use /model to choose another model.",
+       "data": {
+        "count": null
+       }
+      },
+      {
+       "kind": "system",
+       "subtype": "warning",
+       "time": "2026-12-05T09:22:46.571Z",
+       "text": "3 warnings · f2 to view",
+       "data": {
+        "count": 3
+       }
       },
       {
        "kind": "system",
@@ -144,7 +181,9 @@
      "turn": null,
      "turns": 1,
      "recap": null,
-     "status": null,
+     "status": {
+      "effort": "high"
+     },
      "wait": null,
      "unknown": {}
     }
