@@ -136,12 +136,31 @@ function callBody(tool: Tool, tools: Record<string, Tool>): HTMLElement | null {
   return null;
 }
 
+// The text that Claude Code gives the model for a call that the person refused at its permission question, and the words that the person
+// added to the refusal.
+const REFUSED = /^The user doesn't want to (proceed with this tool use|take this action)/u;
+const REASON = /the user said:\s*([\s\S]*)$/u;
+
 /**
- * The error text of a call that ended without its result: a failed, stopped or denied call shows the text of its result, of every kind,
- * after its body; a shell call that wrote an output shows that output instead.
+ * The line of a denied call: a call that the person refused says so, with the words that the person added, and shows none of the text that
+ * the agent gives the model; a call that a rule or a hook denied shows the reason of the denial.
+ */
+function refusal(tool: Tool): HTMLElement | null {
+  const text = resultText(tool).trim();
+  if (text === "" || REFUSED.test(text)) {
+    const reason = REASON.exec(text)?.[1]?.trim() ?? "";
+    return el("div", { class: "refusal" }, reason === "" ? "사람이 거절해 실행하지 않았다." : `사람이 거절해 실행하지 않았다: ${reason}`);
+  }
+  return output(text, "output error");
+}
+
+/**
+ * The error text of a call that ended without its result: a failed or stopped call shows the text of its result, of every kind, after its
+ * body, and a shell call that wrote an output shows that output instead; a denied call shows its refusal.
  */
 function callError(tool: Tool): HTMLElement | null {
-  if (tool.state !== "failed" && tool.state !== "stopped" && tool.state !== "denied") return null;
+  if (tool.state === "denied") return refusal(tool);
+  if (tool.state !== "failed" && tool.state !== "stopped") return null;
   const result = tool.result ?? {};
   if (tool.kind === "bash" && (string(result.stdout) !== "" || string(result.stderr) !== "")) return null;
   const text = resultText(tool).trim();
@@ -272,6 +291,7 @@ export const CONVERSATION_CSS = `
 .row .meta { opacity: .6; font-size: 12px; }
 .row pre { margin: 4px 0; padding: 6px 8px; overflow-x: auto; font: 12px/1.4 ui-monospace, monospace; background: color-mix(in srgb, currentColor 6%, transparent); border-radius: 4px; white-space: pre-wrap; }
 .row .output.error pre, .row pre.output.error { color: #c0392b; }
+.row .refusal { font-size: 12px; color: #c0392b; margin: 2px 0; }
 .row .path { font: 12px ui-monospace, monospace; opacity: .8; }
 .row table.diff { border-collapse: collapse; font: 12px/1.4 ui-monospace, monospace; width: 100%; }
 .row table.diff td.num { opacity: .5; text-align: right; padding: 0 4px; width: 3em; }

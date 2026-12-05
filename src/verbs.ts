@@ -46,6 +46,12 @@ const DONE: Record<string, string> = {
 };
 // A call that waits for the answer of the person: a question or a plan waits for its answer, another call for the permission to run.
 const WAITING: Record<string, string> = { question: "응답 대기 중", plan: "응답 대기 중" };
+// A call that the person refused did not run.
+const NOT_RUN: Record<string, string> = {
+  bash: "명령 실행 안 함", read: "읽지 않음", edit: "편집하지 않음", search: "검색하지 않음", web: "웹 확인 안 함", mcp: "도구 사용 안 함",
+  agent: "서브에이전트 실행 안 함", todo: "할 일 정리 안 함", plan: "계획 제안 안 함", question: "질문 안 함", message: "메시지 안 보냄",
+  skill: "스킬 사용 안 함", other: "도구 사용 안 함",
+};
 const ENDED: Record<string, string> = { failed: "실패", stopped: "중단됨", denied: "거절됨" };
 
 /** Whether the call still runs. */
@@ -54,7 +60,8 @@ export const open = (tool: Tool): boolean => tool.state === "running" || tool.st
 /** The line of a call: its object, then the verb of its state. */
 export function verbOf(tool: Tool): string {
   const object = objectOf(tool);
-  const verb = tool.state === "waiting" ? WAITING[tool.kind] ?? "허락 대기 중" : open(tool) ? RUNNING[tool.kind] ?? RUNNING.other : ENDED[tool.state] !== undefined ? `${DONE[tool.kind] ?? DONE.other} · ${ENDED[tool.state]}` : DONE[tool.kind] ?? DONE.other;
+  const verb = tool.state === "waiting" ? WAITING[tool.kind] ?? "허락 대기 중" : open(tool) ? RUNNING[tool.kind] ?? RUNNING.other
+    : tool.state === "denied" ? `${NOT_RUN[tool.kind] ?? NOT_RUN.other} · ${ENDED.denied}` : ENDED[tool.state] !== undefined ? `${DONE[tool.kind] ?? DONE.other} · ${ENDED[tool.state]}` : DONE[tool.kind] ?? DONE.other;
   return object === null ? verb : `${object} ${verb}`;
 }
 
