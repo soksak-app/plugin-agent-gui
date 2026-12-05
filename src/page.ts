@@ -234,11 +234,17 @@ export function startPage({ port, ui, root, tab, now = () => Date.now(), wide = 
   // The user items that the GUI has drawn: a prompt that it drew before is no prompt typed now, also when the agents plugin reads its session
   // again after a resume, empty first and then with its history.
   const known = new Set<string>();
+  // Whether the agent ran at the last draw, so its end is taken once.
+  let ran = false;
   function observe(view: SessionView): void {
     if (!agentRuns(view)) {
+      // The agent ended: the lines that were typed before its end reached it.
+      if (ran) queue.ended();
+      ran = false;
       seen = null;
       return;
     }
+    ran = true;
     const end = view.start + view.items.length;
     // The first read of a session is history: also a session of another identifier, such as the one that a resume writes with the prompts of
     // the session that it resumes, whose prompts the person did not type now.

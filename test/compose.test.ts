@@ -141,4 +141,20 @@ describe("input", () => {
     await settle();
     expect(binder.audit(root)).toEqual([]);
   });
+
+  it("takes a line after which the agent ended, such as /exit, as taken, and shows no stuck chip for it", async () => {
+    const { port, type, chips, page } = open(after("Use the Bash tool"));
+    port.emit("core.grid", gridWith());
+    await settle();
+    type("/exit");
+    await settle();
+    expect(chips()).toEqual([["injecting", "/exit · 입력 중"]]);
+    // claude exits to the shell of the tab: the line ended the agent, so the agent took it.
+    port.emit("core.grid", gridWith({ state: "idle", pid: 2, app: null }));
+    await settle();
+    expect(chips()).toEqual([]);
+    expect(page.status().queue).toEqual([]);
+    await new Promise((resolve) => setTimeout(resolve, 5200));
+    expect(chips()).toEqual([]);
+  }, 10000);
 });

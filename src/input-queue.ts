@@ -52,6 +52,12 @@ export interface InputQueue {
    * stays held.
    */
   restore(saved: Line[]): void;
+  /**
+   * Takes the end of the agent: a line that was typed before the agent ended, such as /exit, which ends it, reached the agent, so the lines
+   * that were typed (injecting, awaiting, or stuck because the agent showed no take of them) leave the queue; a held line was never typed
+   * and stays for the next agent.
+   */
+  ended(): void;
   dispose(): void;
 }
 
@@ -65,6 +71,9 @@ export const normalize = (text: string): string => String(text ?? "").replace(/\
 export function joins(whole: string, part: string): boolean {
   return part !== "" && (whole === part || whole.startsWith(`${part} `) || whole.endsWith(` ${part}`));
 }
+
+/** The reason of a typed line that the agent showed no take of within the time. */
+const TIMEOUT = "the agent did not take the line";
 
 interface Entry extends Line {
   tries: number;
@@ -109,7 +118,7 @@ export function createInputQueue(deps: QueueDeps): InputQueue {
         timer = null;
         if (next.state !== "injecting" || !entries.includes(next)) return;
         next.state = "stuck";
-        next.reason = "the agent did not take the line";
+        next.reason = TIMEOUT;
         changed();
         drain();
       }, timeoutMs);
@@ -203,6 +212,13 @@ export function createInputQueue(deps: QueueDeps): InputQueue {
       drain();
     },
     lines,
+    ended() {
+      stopTimer();
+      const typed = entries.filter((entry) => entry.state === "injecting" || entry.state === "awaiting" || (entry.state === "stuck" && entry.reason === TIMEOUT));
+      if (typed.length === 0) return;
+      for (const entry of typed) entries.splice(entries.indexOf(entry), 1);
+      changed();
+    },
     restore(saved) {
       for (const line of saved) {
         if (typeof line?.text !== "string" || line.text === "") continue;
