@@ -1,5 +1,5 @@
 // The input queue (docs/spec/gui.md#input-queue): the three layers, the hold while the program waits for the person, one submit at a
-// time, no second typing of a line, and the restore of an unloaded tab.
+// time and no second typing of a line.
 import { describe, expect, it } from "vitest";
 import { createInputQueue, type Line } from "../src/input-queue";
 
@@ -116,21 +116,6 @@ describe("input queue", () => {
     expect(() => queue.enqueue("  \n ")).toThrow("the line is empty");
   });
 
-  it("restores the lines of an unloaded tab: awaiting stays, a line whose submit did not answer is stuck, the rest is held", () => {
-    const { queue, submits, state } = setup({ blocked: true });
-    queue.restore([
-      { text: "a", state: "awaiting", reason: null },
-      { text: "b", state: "injecting", reason: null },
-      { text: "c", state: "held", reason: "blocked" },
-    ]);
-    expect(state.lines).toEqual([
-      { text: "a", state: "awaiting", reason: null },
-      { text: "b", state: "stuck", reason: "the submit did not answer" },
-      { text: "c", state: "held", reason: "blocked" },
-    ]);
-    expect(submits).toEqual([]);
-  });
-
   // After an interrupt the agent puts the interrupted prompt back into its input line, so a submitted line joins it: the prompt or the queued
   // prompt holds the earlier text, a space and the line.
   it("confirms a line by a prompt that joins it to the text that the input line held before", async () => {
@@ -164,14 +149,17 @@ describe("input queue", () => {
   });
 
   it("confirms the submitted line of a prompt before a stuck line of the same text", async () => {
-    const { queue, submits, timers, state, settle } = setup();
-    queue.restore([{ text: "kiwi", state: "stuck", reason: "the session of tab t shows no input line of claude" }]);
+    const { queue, submits, timers, state, settle } = setup({ fail: 2 });
     queue.enqueue("kiwi");
-    expect(submits).toEqual(["kiwi"]);
+    await settle();
+    await settle();
+    expect(state.lines).toEqual([{ text: "kiwi", state: "stuck", reason: "tab t shows no owned session" }]);
+    queue.enqueue("kiwi");
+    expect(submits).toEqual(["kiwi", "kiwi", "kiwi"]);
     await settle();
     queue.observe({ prompts: ["kiwi"] });
-    expect(state.lines).toEqual([{ text: "kiwi", state: "stuck", reason: "the session of tab t shows no input line of claude" }]);
+    expect(state.lines).toEqual([{ text: "kiwi", state: "stuck", reason: "tab t shows no owned session" }]);
     for (const run of timers) run();
-    expect(state.lines).toEqual([{ text: "kiwi", state: "stuck", reason: "the session of tab t shows no input line of claude" }]);
+    expect(state.lines).toEqual([{ text: "kiwi", state: "stuck", reason: "tab t shows no owned session" }]);
   });
 });

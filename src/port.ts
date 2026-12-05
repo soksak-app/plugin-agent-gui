@@ -1,17 +1,11 @@
-// The port of a GUI tab to the window: the commands it runs (core, the agents plugin), the statuses it watches and the settings of the
+// The port of the GUI to the window: the commands it runs (core, the agents plugin), the statuses it watches and the settings of the
 // plugin. main.ts makes it from the view bridge; the tests answer it as the exposure answers.
 
 export interface Port {
-  /**
-   * Runs a command of core, of a plugin of dependencies or of the terminal plugin of the setting terminalPlugin and resolves with its result;
-   * surface names the surface that answers, such as the terminal tab of an action.
-   */
-  call(name: string, params: Record<string, unknown>, options?: { surface?: string }): Promise<any>;
-  /**
-   * Watches a status of core or of one of those plugins, on the surface that the options name; the listener gets each value. Returns the
-   * function that ends the watch.
-   */
-  watch(name: string, listener: (value: unknown) => void, options?: { surface?: string }): () => void;
+  /** Runs a command of core or of a plugin of dependencies and resolves with its result. */
+  call(name: string, params: Record<string, unknown>): Promise<any>;
+  /** Watches a status of core or of a plugin of dependencies; the listener gets each value. Returns the function that ends the watch. */
+  watch(name: string, listener: (value: unknown) => void): () => void;
   /** The settings of the plugin. */
   settings(): Promise<Record<string, unknown>>;
 }
@@ -33,6 +27,8 @@ export interface GridTab {
   active?: boolean;
   params?: Record<string, unknown> | null;
   program?: Program | null;
+  /** The tab overlays of the tab, which core offers on it, and whether each is shown. */
+  overlays?: Array<{ overlay: string; label?: string; shown: boolean }>;
 }
 
 /** The members of core.grid that the GUI reads: the content cards with their tabs. */

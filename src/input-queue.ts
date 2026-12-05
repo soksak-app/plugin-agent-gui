@@ -1,7 +1,7 @@
-// The input queue of a GUI tab (docs/spec/gui.md#input-queue). A line that the person sends passes three layers before it leaves
+// The input queue of the GUI (docs/spec/gui.md#input-queue). A line that the person sends passes three layers before it leaves
 // the queue:
 //
-//   L1  the submit: agents.session.submit types the line into the session of the paired terminal tab.
+//   L1  the submit: agents.session.submit types the line into the session of the terminal tab.
 //   L2  the take: the agent holds the line, as a prompt that it queued (the queue of agents.session.meta) or as a prompt of the
 //       conversation.
 //   L3  the prompt: a prompt of the person with the same text appears in the conversation; the line leaves the queue.
@@ -46,7 +46,6 @@ export interface InputQueue {
   /** Runs the queue again, such as after the program stopped waiting for the person. */
   tick(): void;
   lines(): Line[];
-  restore(saved: Line[]): void;
   dispose(): void;
 }
 
@@ -198,16 +197,6 @@ export function createInputQueue(deps: QueueDeps): InputQueue {
       drain();
     },
     lines,
-    // The lines of a GUI tab that was unloaded: an awaiting line keeps waiting for its prompt, a line whose submit had not answered is
-    // stuck, because it may have been typed, and every other line is held again.
-    restore(saved) {
-      for (const line of saved) {
-        const state: LineState = line.state === "awaiting" ? "awaiting" : line.state === "injecting" ? "stuck" : line.state === "stuck" ? "stuck" : "held";
-        entries.push({ text: line.text, state, reason: state === "stuck" ? line.reason ?? "the submit did not answer" : null, tries: 0 });
-      }
-      changed();
-      drain();
-    },
     dispose() {
       disposed = true;
       stopTimer();

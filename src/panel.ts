@@ -1,4 +1,4 @@
-// The session panel of a GUI tab (docs/spec/gui.md#panel): folding cards of the values of agents.session.meta. A card without a value is
+// The session panel of the GUI (docs/spec/gui.md#panel): folding cards of the values of agents.session.meta. A card without a value is
 // not drawn. The open state of each card is kept by the page across draws and switches.
 import { el } from "./dom";
 import type { Meta } from "./session";

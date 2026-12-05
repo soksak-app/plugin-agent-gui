@@ -1,15 +1,13 @@
 // @vitest-environment jsdom
 // The conversation follows its end (docs/spec/gui.md#conversation) on the mock of the exposure boundary: the recorded turns arrive in their
-// order while the room of the conversation changes, the person scrolls up and the GUI tab follows the tab of a resumed session. jsdom lays
+// order while the room of the conversation changes, the person scrolls up and the agent of the tab resumes the session there. jsdom lays
 // out nothing, so the test gives the conversation a height of 100 points for each row and a view whose height it changes.
 import { describe, expect, it } from "vitest";
-import type { GridTab } from "../src/port";
 import { gridWith, settle } from "./mock-port";
 import { open } from "./open-page";
 import { after } from "./replay";
 
-const ENDED = { state: "idle", pid: 2, app: "zsh" };
-const RESUMED: GridTab = { tab: "t2", plugin: "terminal", title: "claude", active: true, params: { session: "owned-2" }, program: { state: "working", pid: 3, app: "claude-code" } };
+const ENDED = { state: "idle", pid: 2, app: null };
 
 function layout(conversation: HTMLElement) {
   const box = { client: 300, top: 0 };
@@ -41,9 +39,9 @@ describe("end of the conversation", () => {
     expect(conversation.scrollTop).toBe(max());
   });
 
-  it("stays where the person scrolled, and follows the end again for the tab of a resumed session", async () => {
+  it("stays where the person scrolled, and follows the end again after a resume in the tab", async () => {
     const { port, root, page } = open();
-    port.answer("agents.session.resume", () => ({ card: "card", tab: "t2" }));
+    port.answer("agents.session.resume", ({ tab }) => ({ card: "card", tab }));
     const conversation = root.querySelector<HTMLElement>('[data-expose="agent-gui.conversation"]')!;
     const { max } = layout(conversation);
     port.emit("core.grid", gridWith({ state: "working", pid: 1, app: "claude-code" }));
@@ -55,15 +53,16 @@ describe("end of the conversation", () => {
     await settle();
     expect(conversation.scrollTop).toBe(0);
 
-    port.emit("core.grid", gridWith(ENDED, [RESUMED]));
+    port.emit("core.grid", gridWith(ENDED));
     await settle();
-    port.show(after("Say hello"));
     await page.commands["agent-gui.resume"]({});
+    port.show(after("Say hello"));
+    port.emit("core.grid", gridWith({ state: "working", pid: 3, app: "claude-code" }));
     await settle();
     port.show(after("Say bye"));
-    port.emit("agents.session.list", row("Say bye", "t2"));
+    port.emit("agents.session.list", row("Say bye"));
     await settle();
-    expect(page.status()).toMatchObject({ tab: "t2", total: 14 });
+    expect(page.status()).toMatchObject({ tab: "t", total: 14 });
     expect(max()).toBeGreaterThan(0);
     expect(conversation.scrollTop).toBe(max());
   });

@@ -1,35 +1,11 @@
 {
   "id": "agent-gui",
   "name": "에이전트 GUI",
-  "description": "터미널 탭에서 도는 에이전트 세션의 대화를 같은 카드의 탭에 그린다. 입력은 같은 세션으로 가고, [TUI]로 터미널 탭에 돌아간다.",
+  "description": "터미널 탭에서 도는 에이전트 세션의 대화를 그 탭 위에 GUI 로 그린다. 입력은 같은 세션으로 가고, 카드 머리의 GUI 토글로 터미널과 오간다.",
   "maker": "soksak",
   "mark": "GUI",
   "icon": "<path d=\"M2 3h12v8H7l-3 2v-2H2z\" fill=\"none\" stroke=\"currentColor\"/><path d=\"M5 6h6M5 8h4\" stroke=\"currentColor\"/>",
-  "surface": {
-    "composition": {
-      "kind": "view",
-      "page": "ui/gui.html"
-    },
-    "params": {
-      "type": "object",
-      "properties": {
-        "tab": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "tab"
-      ]
-    },
-    "unload": {
-      "format": 1,
-      "maxBytes": 65536
-    }
-  },
-  "service": {
-    "page": "ui/service.html"
-  },
-  "tabActions": [
+  "tabOverlays": [
     {
       "id": "gui",
       "label": "GUI",
@@ -40,41 +16,27 @@
           "codex"
         ]
       },
-      "open": {
-        "params": {
-          "tab": "$tab"
-        }
+      "composition": {
+        "kind": "view",
+        "page": "ui/gui.html"
       }
     }
   ],
-  "preview": {
-    "ink": "--fg"
+  "service": {
+    "page": "ui/service.html"
   },
   "requires": [
     "terminal"
   ],
   "dependencies": {
-    "@soksak/plugin-agents": ">=0.0.19"
+    "@soksak/plugin-agents": ">=0.0.21"
   },
   "settings": [
     {
       "id": "agent-gui",
       "label": "에이전트 GUI",
-      "description": "GUI 탭이 짝을 짓는 터미널 플러그인과 GUI 탭을 저절로 여는 에이전트를 정한다.",
+      "description": "에이전트가 시작할 때 그 터미널 탭 위에 GUI 를 저절로 보일지 정한다.",
       "sections": [
-        {
-          "id": "terminal",
-          "label": "터미널",
-          "items": [
-            {
-              "component": "Select",
-              "label": "터미널 플러그인",
-              "description": "에이전트 세션이 도는 터미널 플러그인. GUI 탭은 이 플러그인의 탭과만 짝을 짓는다.",
-              "key": "terminalPlugin",
-              "category": "terminal"
-            }
-          ]
-        },
         {
           "id": "auto",
           "label": "자동 GUI",
@@ -82,14 +44,14 @@
             {
               "component": "Toggle",
               "label": "Claude Code",
-              "description": "터미널 탭에서 Claude Code 가 시작하면 그 탭의 GUI 탭을 연다.",
+              "description": "터미널 탭에서 Claude Code 가 시작하면 그 탭 위에 GUI 를 보인다.",
               "key": "autoClaude",
               "default": false
             },
             {
               "component": "Toggle",
               "label": "Codex",
-              "description": "터미널 탭에서 Codex 가 시작하면 그 탭의 GUI 탭을 연다.",
+              "description": "터미널 탭에서 Codex 가 시작하면 그 탭 위에 GUI 를 보인다.",
               "key": "autoCodex",
               "default": false
             }
@@ -102,7 +64,7 @@
     "status": [
       {
         "name": "agent-gui.view",
-        "description": "What the GUI tab shows: the paired terminal tab, whether the window still holds it, the session and its title, the program state of the tab, the loaded item range of the conversation, the input queue of the tab and the text of the last failure, or null.",
+        "description": "What the GUI over a terminal tab shows: the terminal tab, whether the window holds it, the session and its title, the program state of the tab, the loaded item range of the conversation, the input queue and the text of the last failure.",
         "schema": {
           "type": "object",
           "properties": {
@@ -208,16 +170,12 @@
     ],
     "element": [
       {
-        "name": "agent-gui.tui",
-        "description": "The [TUI] button of the header of the GUI tab, which runs agent-gui.tui and selects the paired terminal tab."
-      },
-      {
         "name": "agent-gui.ended",
-        "description": "The line under the header of the GUI tab while no agent runs in its terminal tab or the terminal tab is closed."
+        "description": "The line under the header of the GUI while no agent runs in its terminal tab."
       },
       {
         "name": "agent-gui.ended.terminal",
-        "description": "The button 터미널 탭으로 of the ended line, which selects the terminal tab with agent-gui.tui."
+        "description": "The button 터미널 보기 of the ended line, which hides the GUI over its tab with agent-gui.tui."
       },
       {
         "name": "agent-gui.ended.resume",
@@ -229,7 +187,7 @@
       },
       {
         "name": "agent-gui.conversation",
-        "description": "The scrolling conversation of the GUI tab."
+        "description": "The scrolling conversation of the GUI."
       },
       {
         "name": "agent-gui.row",
@@ -251,15 +209,15 @@
       },
       {
         "name": "agent-gui.wait.terminal",
-        "description": "The button 터미널에서 답하기 of the wait card, which selects the terminal tab with agent-gui.tui."
+        "description": "The button 터미널에서 답하기 of the wait card, which hides the GUI over its tab with agent-gui.tui."
       },
       {
         "name": "agent-gui.panel.toggle",
-        "description": "The button [패널] in the header of the GUI tab, which shows or hides the session panel with agent-gui.panel."
+        "description": "The button [패널] in the header of the GUI, which shows or hides the session panel with agent-gui.panel."
       },
       {
         "name": "agent-gui.panel",
-        "description": "The session panel of the GUI tab: folding cards of the environment, the usage, the MCP servers, the files, the pull requests, the background tasks and the recap of agents.session.meta; a card without a value is not drawn."
+        "description": "The session panel of the GUI: folding cards of the environment, the usage, the MCP servers, the files, the pull requests, the background tasks and the recap of agents.session.meta; a card without a value is not drawn."
       },
       {
         "name": "agent-gui.status-line",
@@ -277,7 +235,7 @@
       },
       {
         "name": "agent-gui.input",
-        "description": "The input field of the GUI tab; Enter runs agent-gui.send with its text."
+        "description": "The input field of the GUI; Enter runs agent-gui.send with its text."
       },
       {
         "name": "agent-gui.stop",
@@ -285,42 +243,13 @@
       },
       {
         "name": "agent-gui.send",
-        "description": "The send button of the GUI tab, which runs agent-gui.send with the text of the input field."
+        "description": "The send button of the GUI, which runs agent-gui.send with the text of the input field."
       }
     ],
     "commands": [
       {
-        "name": "agent-gui.show",
-        "description": "Opens the GUI tab of the terminal tab in the card of that tab with core.layout.open, which selects the GUI tab when the window already has it. The tab must be a tab of the terminal plugin of the setting terminalPlugin. The service of the plugin serves it in every window, and every GUI tab serves it too. Returns {tab} of the GUI tab.",
-        "params": {
-          "type": "object",
-          "properties": {
-            "tab": {
-              "type": "string"
-            }
-          },
-          "required": [
-            "tab"
-          ]
-        },
-        "result": {
-          "type": "object",
-          "properties": {
-            "tab": {
-              "type": [
-                "string",
-                "null"
-              ]
-            }
-          },
-          "required": [
-            "tab"
-          ]
-        }
-      },
-      {
         "name": "agent-gui.tui",
-        "description": "Selects the terminal tab that the GUI tab is paired with, with core.layout.select.",
+        "description": "Hides the GUI over its terminal tab with core.tab.overlay {tab, overlay: \"agent-gui.gui\", shown: false}, so the tab shows the terminal. Returns null.",
         "params": {
           "type": "object",
           "properties": {}
@@ -331,7 +260,7 @@
       },
       {
         "name": "agent-gui.send",
-        "description": "Adds the text to the input queue of the GUI tab, which submits it to the session of the paired tab with agents.session.submit when the program does not wait for the person. Line breaks become spaces. Returns the queue.",
+        "description": "Adds the text to the input queue of the GUI, which submits it to the session of the terminal tab with agents.session.submit when the program does not wait for the person. Line breaks become spaces. Returns the queue.",
         "params": {
           "type": "object",
           "properties": {
@@ -352,7 +281,7 @@
       },
       {
         "name": "agent-gui.queue.remove",
-        "description": "Removes the held or stuck line at the index of the input queue of the GUI tab; a line that was submitted is refused. Returns the queue.",
+        "description": "Removes the held or stuck line at the index of the input queue of the GUI; a line that was submitted is refused. Returns the queue.",
         "params": {
           "type": "object",
           "properties": {
@@ -373,7 +302,7 @@
       },
       {
         "name": "agent-gui.stop",
-        "description": "Interrupts the turn of the agent of the terminal tab with agents.session.interrupt {tab}. A refusal hides the stop button of the GUI tab and is the error of the command. Returns null.",
+        "description": "Interrupts the turn of the agent of the terminal tab with agents.session.interrupt {tab}. A refusal hides the stop button of the GUI and is the error of the command. Returns null.",
         "params": {
           "type": "object",
           "properties": {}
@@ -429,7 +358,7 @@
       },
       {
         "name": "agent-gui.resume",
-        "description": "Resumes the session of the last meta values that the GUI tab read with agents.session.resume {kind, session, cwd, home}, which opens the terminal tab of the resumed session and answers {card, tab}, and follows that tab from then on. A refusal or a reply without a tab is the error of the command and of the error line. Returns {card, tab}.",
+        "description": "Resumes the session of the last meta values that the GUI read in its own terminal tab, whose agent ended, with agents.session.resume {kind, session, cwd, home, tab}, which types the resume at the prompt of the shell of the tab and answers {card, tab}; the GUI keeps following the tab. A refusal or a reply that names another tab is the error of the command and of the error line. Returns {card, tab}.",
         "params": {
           "type": "object",
           "properties": {}

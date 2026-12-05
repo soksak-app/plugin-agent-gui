@@ -1,5 +1,5 @@
-// The resume of an ended agent from the GUI tab (docs/spec/gui.md#resume): the values of agents.session.resume from the last meta values
-// that the GUI read. The agents plugin opens the terminal tab of the resumed session and answers it, and the GUI tab follows that tab.
+// The resume of an ended agent from the GUI (docs/spec/gui.md#resume): the values of agents.session.resume from the last meta values that
+// the GUI read. The agents plugin types the resume at the prompt of the shell of the terminal tab, so the GUI over that tab follows it.
 import type { Meta } from "./session";
 
 /** The params of agents.session.resume. */

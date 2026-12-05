@@ -1,4 +1,4 @@
-// The conversation of a GUI tab (docs/spec/gui.md#conversation). It draws the rows of src/rows.ts, one element for each row with the element
+// The conversation of the GUI (docs/spec/gui.md#conversation). It draws the rows of src/rows.ts, one element for each row with the element
 // name agent-gui.row and data-kind, and keeps the element of a row whose content did not change, so an open block stays open and a redraw
 // of a long session touches only the rows that changed. The view follows the end while the person keeps it there: a scroll of the person
 // decides it, and a draw or a change of the room of the conversation keeps the end in view.

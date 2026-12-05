@@ -1,73 +1,64 @@
 // @vitest-environment jsdom
 // The agent tabs, the auto GUI and the service that runs them (docs/spec/gui.md#service, docs/spec/gui.md#auto-gui), on the mock of the
-// exposure boundary: the agent tabs of core.grid of the terminal plugin of the setting, the GUI tab opened at a start of an agent, and
-// agent-gui.show served without a GUI tab. The service sends nothing to the terminal plugin: the [GUI] button is the tab action of plugin.json.
+// exposure boundary: the agent tabs of core.grid on which core offers the GUI, the GUI shown over a tab at a start of an agent with
+// core.tab.overlay, and a service that serves no command and sends nothing to the terminal plugin.
 import { describe, expect, it } from "vitest";
 import { AGENT_APPS, agentTabs, createAutoGui } from "../src/auto-gui";
-import { terminalPlugin } from "../src/pairing";
 import { startService } from "../src/service";
-import type { Grid } from "../src/port";
+import type { Grid, GridTab } from "../src/port";
 import { createMockPort, settle } from "./mock-port";
 
-const PLUGIN = "term-x";
-const tabOf = (tab: string, app: string | null, plugin = PLUGIN) => ({ tab, plugin, title: `title ${tab}`, params: {}, program: app === null ? null : { state: "idle", pid: 1, app } });
-const gridOf = (...tabs: ReturnType<typeof tabOf>[]): Grid => ({ cards: [{ id: "card", tabs }] });
+// A tab of core.grid: core offers the overlay of the GUI on a tab of the category terminal whose program is an agent app.
+const tabOf = (tab: string, app: string | null, shown: boolean | null = false): GridTab => ({
+  tab, plugin: "term-x", title: `title ${tab}`, params: {}, program: app === null ? null : { state: "idle", pid: 1, app },
+  overlays: shown === null ? [] : [{ overlay: "agent-gui.gui", label: "GUI", shown }],
+});
+const gridOf = (...tabs: GridTab[]): Grid => ({ cards: [{ id: "card", tabs }] });
 
-function setup(settings: Record<string, unknown> = { terminalPlugin: PLUGIN }) {
+function setup(settings: Record<string, unknown>) {
   const port = createMockPort({ settings });
-  const opened: string[] = [];
+  const shown: string[] = [];
   const failures: string[] = [];
-  const auto = createAutoGui({
-    plugin: () => terminalPlugin(port), settings: () => port.settings(),
-    open: async (tab) => { opened.push(tab); }, failed: (text) => failures.push(text),
-  });
-  return { port, auto, opened, failures };
+  const auto = createAutoGui({ settings: () => port.settings(), show: async (tab) => { shown.push(tab); }, failed: (text) => failures.push(text) });
+  return { port, auto, shown, failures };
 }
 
 describe("agent tabs", () => {
-  it("lists the tabs of the terminal plugin of the setting that run an agent app", () => {
-    expect([...agentTabs(gridOf(tabOf("a", "claude-code"), tabOf("b", "codex"), tabOf("c", "zsh"), tabOf("d", null), tabOf("e", "claude-code", "other")), PLUGIN)])
-      .toEqual([["a", "claude-code"], ["b", "codex"]]);
-  });
-
-  it("reports a missing setting and opens nothing", async () => {
-    const { port, auto, opened, failures } = setup({ autoClaude: true });
-    await auto.grid(gridOf());
-    await auto.grid(gridOf(tabOf("a", "claude-code")));
-    expect(port.calls).toEqual([]);
-    expect(opened).toEqual([]);
-    expect(failures).toEqual(["setting terminalPlugin names no terminal plugin; choose one in the settings tab", "setting terminalPlugin names no terminal plugin; choose one in the settings tab"]);
+  it("lists the tabs that run an agent app and offer the GUI, with whether it is shown", () => {
+    expect([...agentTabs(gridOf(tabOf("a", "claude-code"), tabOf("b", "codex", true), tabOf("c", "zsh"), tabOf("d", null), tabOf("e", "claude-code", null)))])
+      .toEqual([["a", { app: "claude-code", shown: false }], ["b", { app: "codex", shown: true }]]);
   });
 });
 
 describe("auto GUI", () => {
-  it("opens the GUI tab of a tab that starts the agent of a setting that is on, once for each start", async () => {
-    const { auto, opened } = setup({ terminalPlugin: PLUGIN, autoClaude: true, autoCodex: false });
+  it("shows the GUI over a tab that starts the agent of a setting that is on, once for each start", async () => {
+    const { auto, shown } = setup({ autoClaude: true, autoCodex: false });
     await auto.grid(gridOf(tabOf("a", "claude-code")));
-    expect(opened).toEqual([]);
+    expect(shown).toEqual([]);
     await auto.grid(gridOf(tabOf("a", "claude-code"), tabOf("b", "claude-code"), tabOf("c", "codex")));
     await auto.grid(gridOf(tabOf("a", "claude-code"), tabOf("b", "claude-code"), tabOf("c", "codex")));
-    expect(opened).toEqual(["b"]);
+    expect(shown).toEqual(["b"]);
+    // The agent exits to the shell and starts again in the tab: a new start.
     await auto.grid(gridOf(tabOf("a", "claude-code"), tabOf("b", "zsh"), tabOf("c", "codex")));
     await auto.grid(gridOf(tabOf("a", "claude-code"), tabOf("b", "claude-code"), tabOf("c", "codex")));
-    expect(opened).toEqual(["b", "b"]);
+    expect(shown).toEqual(["b", "b"]);
     expect(auto.tabs()).toEqual(["a", "b", "c"]);
   });
 
-  it("opens nothing while the settings are off", async () => {
-    const { auto, opened } = setup({ terminalPlugin: PLUGIN });
+  it("shows nothing while the settings are off, over a tab that shows the GUI already or over a tab without the overlay", async () => {
+    const { auto, shown } = setup({ autoClaude: true });
     await auto.grid(gridOf());
-    await auto.grid(gridOf(tabOf("b", "claude-code"), tabOf("c", "codex")));
-    expect(opened).toEqual([]);
+    await auto.grid(gridOf(tabOf("b", "claude-code", true), tabOf("c", "codex"), tabOf("d", "claude-code", null)));
+    expect(shown).toEqual([]);
   });
 
-  it("reports a refused opening with its tab", async () => {
-    const port = createMockPort({ settings: { terminalPlugin: PLUGIN, autoCodex: true } });
+  it("reports a refused show with its tab", async () => {
+    const port = createMockPort({ settings: { autoCodex: true } });
     const failures: string[] = [];
-    const auto = createAutoGui({ plugin: () => terminalPlugin(port), settings: () => port.settings(), open: async () => { throw new Error("card is gone"); }, failed: (text) => failures.push(text) });
+    const auto = createAutoGui({ settings: () => port.settings(), show: async () => { throw new Error("tab overlay agent-gui.gui does not match tab c"); }, failed: (text) => failures.push(text) });
     await auto.grid(gridOf());
     await auto.grid(gridOf(tabOf("c", "codex")));
-    expect(failures).toEqual(["auto GUI c: card is gone"]);
+    expect(failures).toEqual(["auto GUI c: tab overlay agent-gui.gui does not match tab c"]);
   });
 
   it("declares a switch for each agent app in the settings page, off by default", async () => {
@@ -79,28 +70,17 @@ describe("auto GUI", () => {
 });
 
 describe("service", () => {
-  it("serves agent-gui.show with no GUI tab, runs the auto GUI and sends nothing to the terminal plugin", async () => {
-    const port = createMockPort({ settings: { terminalPlugin: PLUGIN, autoClaude: true } });
+  it("runs the auto GUI with core.tab.overlay, watches only core.grid and sends nothing to the terminal plugin", async () => {
+    const port = createMockPort({ settings: { autoClaude: true } });
     const service = startService({ port });
-    port.emit("core.grid", gridOf(tabOf("c", "zsh")));
+    port.emit("core.grid", gridOf(tabOf("c", "zsh", null)));
     await settle();
     expect(port.calls).toEqual([]);
     expect(port.watched()).toEqual(["core.grid"]);
-    port.emit("core.grid", gridOf(tabOf("a", "claude-code"), tabOf("c", "zsh")));
+    port.emit("core.grid", gridOf(tabOf("a", "claude-code"), tabOf("c", "zsh", null)));
     await settle();
-    expect(port.calls).toEqual([{ name: "core.layout.open", params: { card: "card", plugin: "agent-gui", params: { tab: "a" } } }]);
-    expect(await service.commands["agent-gui.show"]({ tab: "a" })).toEqual({ tab: "gui" });
-    expect(port.calls).toHaveLength(2);
-    expect(port.calls.every(({ name }) => name === "core.layout.open")).toBe(true);
+    expect(port.calls).toEqual([{ name: "core.tab.overlay", params: { tab: "a", overlay: "agent-gui.gui", shown: true } }]);
     service.dispose();
     expect(port.watched()).toEqual([]);
-  });
-
-  it("refuses agent-gui.show while the setting names no terminal plugin", async () => {
-    const port = createMockPort({ settings: {} });
-    const service = startService({ port });
-    port.emit("core.grid", gridOf(tabOf("a", "claude-code")));
-    await settle();
-    await expect(service.commands["agent-gui.show"]({ tab: "a" })).rejects.toThrow();
   });
 });

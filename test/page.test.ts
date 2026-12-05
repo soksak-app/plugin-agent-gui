@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-// The page of a GUI tab (docs/spec/gui.md#pairing): the header, [TUI] through its declared command, the status agent-gui.view and the
-// statuses that the page watches, on the mock of the exposure boundary.
+// The page of the GUI (docs/spec/gui.md#following): the header, the status agent-gui.view and the statuses that the page watches, on the
+// mock of the exposure boundary.
 import { describe, expect, it } from "vitest";
 import manifest from "../plugin.json";
 import { gridWith, settle } from "./mock-port";
@@ -31,31 +31,12 @@ describe("GUI page", () => {
     expect(values.at(-1)).toEqual(page.status());
   });
 
-  it("titles its tab by the title of the session, else by the name of the agent, and sends a title once", async () => {
-    const { port } = open();
-    const titles = () => port.calls.filter((call) => call.name === "tab.title").map((call) => call.params);
-    port.show({ ...after("Use the Bash tool"), page: { ...after("Use the Bash tool").page!, title: null } });
-    port.emit("core.grid", gridWith({ state: "working", pid: 1, app: "claude-code" }));
-    await settle();
-    expect(titles()).toEqual(["Claude Code"]);
-    port.show(after("Use the Bash tool"));
-    port.emit("core.grid", gridWith({ state: "idle", pid: 1, app: "claude-code" }));
-    await settle();
-    port.emit("core.grid", gridWith({ state: "working", pid: 1, app: "claude-code" }));
-    await settle();
-    expect(titles()).toEqual(["Claude Code", "Notes.txt file operations"]);
-  });
-
-  it("runs agent-gui.tui from the [TUI] button, which selects the terminal tab", async () => {
-    const { port } = open();
+  it("draws no button of its own that core draws: the toggle of the GUI stands in the head of the card", async () => {
+    const { port, root } = open();
     port.emit("core.grid", gridWith());
     await settle();
-    const button = document.querySelector<HTMLButtonElement>('[data-expose="agent-gui.tui"]')!;
-    expect(button.dataset.command).toBe("agent-gui.tui");
-    port.calls.length = 0;
-    button.click();
-    await settle();
-    expect(port.calls).toEqual([{ name: "core.layout.select", params: { tab: "t" } }]);
+    expect(root.querySelector('[data-expose="agent-gui.tui"]')).toBeNull();
+    expect([...root.querySelectorAll(".head button")].map((button) => button.textContent)).toEqual(["패널"]);
   });
 
   it("shows that the window no longer holds the terminal tab", async () => {

@@ -5,9 +5,9 @@ import type { Page } from "../src/session";
 import type { Look } from "./replay";
 
 export interface MockPort extends Port {
-  calls: Array<{ name: string; params: Record<string, any>; surface?: string }>;
-  /** Sends a value of a watched status to its listeners, of the surface when one is named. */
-  emit(name: string, value: unknown, surface?: string): void;
+  calls: Array<{ name: string; params: Record<string, any> }>;
+  /** Sends a value of a watched status to its listeners. */
+  emit(name: string, value: unknown): void;
   /** Answers the agents commands from the look. */
   show(look: Look | null): void;
   /** Answers a command with the reply of answer instead. */
@@ -24,13 +24,11 @@ export function pageOf(full: Page, from = 0, count = 300): Page {
   return { ...full, total: full.items.length, from, next: from + items.length, items, tools };
 }
 
-export function createMockPort({ settings = { terminalPlugin: "terminal" } as Record<string, unknown>, look = null as Look | null } = {}): MockPort {
+export function createMockPort({ settings = {} as Record<string, unknown>, look = null as Look | null } = {}): MockPort {
   const listeners = new Map<string, Set<(value: unknown) => void>>();
   const replies = new Map<string, (params: Record<string, any>) => unknown>();
   const calls: MockPort["calls"] = [];
   let current = look;
-  // The tab state store of the surface: null before the first write.
-  let tabState: unknown = null;
   const agents: Record<string, (params: Record<string, any>) => unknown> = {
     "agents.session.read": ({ from = 0, count = 300 }) => {
       if (current?.page == null) throw new Error("the session of tab t is not read yet");
@@ -41,32 +39,24 @@ export function createMockPort({ settings = { terminalPlugin: "terminal" } as Re
       return current.meta;
     },
     "agents.session.submit": () => null,
-    "tab.state.read": () => tabState,
-    "tab.state.write": (value) => {
-      tabState = value;
-      return null;
-    },
-    "tab.title": () => null,
-    "core.layout.open": ({ card }) => ({ card, tab: "gui" }),
-    "core.layout.select": ({ tab }) => ({ card: "card", tab }),
+    "core.tab.overlay": ({ tab, overlay, shown }) => ({ tab, overlay, shown, surface: `overlay/${tab}/${overlay}` }),
   };
   return {
     calls,
-    async call(name, params, options) {
-      calls.push(options?.surface === undefined ? { name, params } : { name, params, surface: options.surface });
+    async call(name, params) {
+      calls.push({ name, params });
       const reply = replies.get(name) ?? agents[name];
       if (reply === undefined) throw new Error(`the mock port serves no ${name}`);
       return structuredClone(await reply(params));
     },
-    watch(name, listener, options) {
-      const key = options?.surface === undefined ? name : `${name}@${options.surface}`;
-      if (!listeners.has(key)) listeners.set(key, new Set());
-      listeners.get(key)!.add(listener);
-      return () => listeners.get(key)?.delete(listener);
+    watch(name, listener) {
+      if (!listeners.has(name)) listeners.set(name, new Set());
+      listeners.get(name)!.add(listener);
+      return () => listeners.get(name)?.delete(listener);
     },
     settings: async () => settings,
-    emit(name, value, surface) {
-      for (const listener of listeners.get(surface === undefined ? name : `${name}@${surface}`) ?? []) listener(value);
+    emit(name, value) {
+      for (const listener of listeners.get(name) ?? []) listener(value);
     },
     show(next) {
       current = next;
@@ -78,10 +68,13 @@ export function createMockPort({ settings = { terminalPlugin: "terminal" } as Re
   };
 }
 
-/** A core.grid value with one card that holds the terminal tab t of the terminal plugin with the program state, and the GUI tab. */
+/**
+ * A core.grid value with one card that holds the terminal tab t of the terminal plugin with the program state, the shown tab of its card,
+ * whose GUI core reports in its overlays while the program is an agent app; an ended agent keeps the GUI that is open over the tab.
+ */
 export function gridWith(program: GridTab["program"] = { state: "idle", pid: 1, app: "claude-code" }, extra: GridTab[] = []): Grid {
   return {
-    cards: [{ id: "card", tabs: [{ tab: "t", plugin: "terminal", title: "claude", active: false, params: { session: "owned" }, program }, { tab: "gui", plugin: "agent-gui", active: true, params: { tab: "t" }, program: null }, ...extra] }],
+    cards: [{ id: "card", tabs: [{ tab: "t", plugin: "terminal", title: "claude", active: true, params: { session: "owned" }, program, overlays: [{ overlay: "agent-gui.gui", label: "GUI", shown: true }] }, ...extra] }],
   };
 }
 

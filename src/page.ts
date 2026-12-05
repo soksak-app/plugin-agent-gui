@@ -1,12 +1,12 @@
-// The page of a GUI tab (docs/spec/gui.md): the header with the title, the program state and [TUI], the conversation and the error line.
-// It follows the session of its terminal tab and serves the commands of plugin.json that a GUI tab registers; main.ts registers them
-// with the view bridge.
+// The page of the GUI over a terminal tab (docs/spec/gui.md): the header with the title and the program state, the conversation and the
+// error line. It follows the session of its terminal tab, the tab of its start values, for as long as the overlay lives, and serves the
+// commands of plugin.json; main.ts registers them with the view bridge.
 import { el, control } from "./dom";
 import { createFollower, type SessionView } from "./follow";
-import { selectTui, showGui } from "./pairing";
+import { showOverlay } from "./overlay";
 import { createInputQueue, type Line } from "./input-queue";
 import { drawStatusLine, statusLine } from "./status-line";
-import { findTab, type Grid, type Port } from "./port";
+import type { Port } from "./port";
 import { CONVERSATION_CSS, createConversation } from "./conversation";
 import { PANEL_CSS, drawPanel } from "./panel";
 import { AGENT_APPS } from "./auto-gui";
@@ -36,40 +36,12 @@ export interface GuiPage {
   status(): ViewStatus;
   subscribe(listener: (value: ViewStatus) => void): () => void;
   view(): SessionView;
-  /** Resolves when the saved state was read and applied. */
-  ready: Promise<void>;
   dispose(): void;
-}
-
-/** The state of the tab state store: what a restarted or restored GUI tab shows again (docs/spec/gui.md#switch). */
-export interface SavedState {
-  draft: string;
-  panel: boolean;
-  cards: string[];
-  scroll: { end: true } | { end: false; key: string; offset: number };
-  queue: Line[];
-  terminal: string[];
-  /** The terminal tab that the GUI tab follows, which a resume changes. */
-  tab: string;
 }
 
 /** Whether the terminal tab runs an agent app: false after the agent ended, when the shell or no program runs there. */
 export function agentRuns(view: SessionView): boolean {
   return view.paired && typeof view.program?.app === "string" && Object.hasOwn(AGENT_APPS, view.program.app);
-}
-
-/** The names of the agent apps, which title a GUI tab before its session has a title. */
-const AGENT_NAMES: Record<string, string> = { "claude-code": "Claude Code", codex: "Codex" };
-
-/**
- * The title of the GUI tab for tab.title: the title of the session, else the name of the agent app of the terminal tab, without control
- * characters and at most 256 characters, or null while neither is known.
- */
-export function tabTitle(view: SessionView): string | null {
-  const app = view.program?.app;
-  const raw = view.title ?? (typeof app === "string" && Object.hasOwn(AGENT_NAMES, app) ? AGENT_NAMES[app] : null);
-  const text = raw?.replace(/[\u0000-\u001f\u007f-\u009f]+/gu, " ").trim().slice(0, 256) ?? "";
-  return text === "" ? null : text;
 }
 
 /** The Korean label of a program state of the terminal tab. */
@@ -125,25 +97,17 @@ export function lineLabel(line: Line): string {
   }
 }
 
-export function startPage({ port, root, tab: first, surface, failed = () => {}, now = () => Date.now(), saveDelay = 300 }: {
-  port: Port; root: HTMLElement; tab: string; failed?: (text: string) => void; now?: () => number;
-  /** The tab of the GUI tab itself in core.grid, the surface of its start values; the seen mark needs it. */
-  surface?: string;
-  /** The milliseconds that a change of the saved state waits before it is written, so a burst of changes writes once. */
-  saveDelay?: number;
+export function startPage({ port, root, tab, now = () => Date.now() }: {
+  /** The terminal tab that the GUI covers, the tab of its start values. */
+  port: Port; root: HTMLElement; tab: string; now?: () => number;
 }): GuiPage {
-  // The terminal tab that the GUI tab follows: the parameter tab, until a resume pairs it with the tab of the resumed session.
-  let tab = first;
   const listeners = new Set<(value: ViewStatus) => void>();
-  let grid: Grid | null = null;
 
   const title = el("span", { class: "title" });
   const state = el("span", { class: "state" });
-  // The stop button while the agent works. A refused agents.session.interrupt hides it for the terminal tab that refused it, until an
-  // interrupt of that tab succeeds; another followed tab shows it again.
-  let stopRefused: string | null = null;
+  // The stop button while the agent works. A refused agents.session.interrupt hides it until an interrupt succeeds.
+  let stopRefused = false;
   const stop = control(el("button", { type: "button", title: "에이전트 중지", hidden: true }, "중지"), "agent-gui.stop", "agent-gui.stop");
-  const tui = control(el("button", { type: "button", title: "터미널 탭으로" }, "TUI"), "agent-gui.tui", "agent-gui.tui");
   // The session panel: shown at the start, its cards of the environment and the usage open.
   let panelShown = true;
   const panelOpen = new Set(["environment", "usage"]);
@@ -154,12 +118,12 @@ export function startPage({ port, root, tab: first, surface, failed = () => {}, 
   const errorText = el("span", { class: "text" });
   const reread = control(el("button", { type: "button" }, "다시 읽기"), "agent-gui.reconnect", "agent-gui.reconnect");
   const error = el("div", { class: "error", hidden: true }, errorText, reread);
-  // The line of an ended agent or a closed terminal tab; the GUI follows the tab again when an agent runs there again.
+  // The line of an ended agent; the GUI follows the tab again when an agent runs there again.
   const endedText = el("span", {});
-  // 재개 resumes the session of the last meta values in a new terminal tab and follows that tab.
+  // 재개 resumes the session of the last meta values in the terminal tab, at the prompt of its shell.
   const resume = control(el("button", { type: "button", hidden: true }, "재개"), "agent-gui.resume", "agent-gui.ended.resume");
   const ended = el("div", { class: "ended", "data-expose": "agent-gui.ended", hidden: true }, endedText, resume,
-    control(el("button", { type: "button" }, "터미널 탭으로"), "agent-gui.tui", "agent-gui.ended.terminal"));
+    control(el("button", { type: "button" }, "터미널 보기"), "agent-gui.tui", "agent-gui.ended.terminal"));
   // The user items of prompts typed in the terminal tab while the GUI followed it.
   const terminal = new Set<string>();
   const conversation = el("main", { class: "conversation", "data-expose": "agent-gui.conversation" });
@@ -180,7 +144,7 @@ export function startPage({ port, root, tab: first, surface, failed = () => {}, 
     event.preventDefault();
     if (input.value.trim() !== "") send.click();
   });
-  root.append(el("style", {}, PAGE_CSS + CONVERSATION_CSS + PANEL_CSS + WAIT_CSS), el("div", { class: "gui" }, el("header", { class: "head" }, title, state, panelToggle, tui), ended, error, el("div", { class: "body" }, conversation, panel), waitCard,
+  root.append(el("style", {}, PAGE_CSS + CONVERSATION_CSS + PANEL_CSS + WAIT_CSS), el("div", { class: "gui" }, el("header", { class: "head" }, title, state, panelToggle), ended, error, el("div", { class: "body" }, conversation, panel), waitCard,
     el("footer", { class: "foot" }, line, chips, el("div", { class: "compose" }, input, stop, send))));
 
   const status = (): ViewStatus => {
@@ -226,9 +190,14 @@ export function startPage({ port, root, tab: first, surface, failed = () => {}, 
     }
   }
 
-  // The end of the items that the queue has seen; the prompts after it are new.
+  // The end of the items that the queue has seen; the prompts after it are new. An agent that ends forgets it, so the first read of the
+  // agent that starts again in the tab, also of the same session, is history.
   let seen: { session: string | null; end: number } | null = null;
   function observe(view: SessionView): void {
+    if (!agentRuns(view)) {
+      seen = null;
+      return;
+    }
     const end = view.start + view.items.length;
     const from = seen === null ? end : seen.session !== view.session ? view.start : seen.end;
     const users = view.items.slice(Math.max(0, from - view.start)).filter((item): item is Extract<typeof item, { kind: "user" }> => item?.kind === "user");
@@ -243,7 +212,6 @@ export function startPage({ port, root, tab: first, surface, failed = () => {}, 
         if (at >= 0) own.splice(at, 1);
         else if (item.command === null) terminal.add(item.id);
       }
-      if (users.length > 0) save(true);
     }
     seen = { session: view.session, end };
     queue.observe({ prompts, queued: view.meta?.queue ?? [] });
@@ -260,7 +228,6 @@ export function startPage({ port, root, tab: first, surface, failed = () => {}, 
     drawPanel(panel, meta, panelOpen, (key, open) => {
       if (open) panelOpen.add(key);
       else panelOpen.delete(key);
-      save(true);
     });
   }
 
@@ -293,34 +260,22 @@ export function startPage({ port, root, tab: first, surface, failed = () => {}, 
     drawWait(waitCard, waitOf(follower.view()), choices, refused);
   }
 
-  // The title of the tab, sent with tab.title when it changes, so the tab names the session that it follows and not the parameter tab.
-  let titled: string | null = null;
-  function sendTitle(view: SessionView): void {
-    const text = tabTitle(view);
-    if (text === null || text === titled) return;
-    titled = text;
-    port.call("tab.title", text as unknown as Record<string, unknown>).catch((reason) => {
-      titled = null;
-      failed(`tab.title: ${reason instanceof Error ? reason.message : String(reason)}`);
-    });
-  }
-
   function draw(view: SessionView): void {
     title.textContent = view.title ?? "에이전트 세션";
-    sendTitle(view);
     state.textContent = programLabel(view);
     error.hidden = view.error === null;
     errorText.textContent = view.error ?? "";
     const runs = agentRuns(view);
+    // A refused interrupt belongs to the agent that refused it: an agent that starts again in the tab shows the button again.
+    if (!runs) stopRefused = false;
     ended.hidden = runs;
-    endedText.textContent = !view.paired ? "터미널 탭이 닫혔다. 대화는 마지막으로 읽은 데까지 보인다." : "에이전트가 끝났다. 터미널 탭에서 다시 시작하면 이어서 따라간다.";
+    endedText.textContent = !view.paired ? "창에 터미널 탭이 없다. 대화는 마지막으로 읽은 데까지 보인다." : "에이전트가 끝났다. 이 탭에서 다시 시작하거나 재개하면 이어서 따라간다.";
     resume.hidden = runs || resumeOf(view.meta) === null;
     input.disabled = !view.paired;
-    stop.hidden = stopRefused === tab || !runs || view.program?.state !== "working";
+    stop.hidden = stopRefused || !runs || view.program?.state !== "working";
     observe(view);
     drawn.draw(view);
     markTerminal();
-    restoreScroll();
     queue.tick();
     drawLine();
     drawChips();
@@ -340,145 +295,41 @@ export function startPage({ port, root, tab: first, surface, failed = () => {}, 
     }
   }
 
-  // The saved state: read once at the start, written after each change.
-  let saved: SavedState | null = null;
-  let restored = false;
-  let saveTimer: ReturnType<typeof setTimeout> | null = null;
-  let disposed = false;
-  function scrollState(): SavedState["scroll"] {
-    if (conversation.scrollHeight - conversation.scrollTop - conversation.clientHeight < 24) return { end: true };
-    const top = conversation.scrollTop;
-    const row = [...conversation.querySelectorAll<HTMLElement>("[data-key]")].find((element) => element.offsetTop + element.offsetHeight > top);
-    return row === undefined ? { end: true } : { end: false, key: row.dataset.key!, offset: top - row.offsetTop };
-  }
-  function current(): SavedState {
-    return { draft: input.value, panel: panelShown, cards: [...panelOpen], scroll: scrollState(), queue: queue.lines(), terminal: [...terminal].slice(-200), tab };
-  }
-  // A change of the draft or of the scroll place, which comes in bursts, is written saveDelay after the last one; every other change, such
-  // as of the queue, the panel or the followed tab, is written at once with the pending ones, so a reload of the view right after it, which
-  // ends the page without a warning, keeps it.
-  function write(): void {
-    port.call("tab.state.write", current() as unknown as Record<string, unknown>).catch((reason) => failed(`tab.state.write: ${reason instanceof Error ? reason.message : String(reason)}`));
-  }
-  function save(now = false): void {
-    if (disposed || !restored) return;
-    if (saveTimer !== null) clearTimeout(saveTimer);
-    saveTimer = null;
-    if (now) {
-      write();
-      return;
-    }
-    saveTimer = setTimeout(() => {
-      saveTimer = null;
-      write();
-    }, saveDelay);
-  }
-  // The scroll place of the saved state, applied once the conversation holds its row.
-  function restoreScroll(): void {
-    if (saved === null || saved.scroll.end) return;
-    const { key, offset } = saved.scroll;
-    const row = conversation.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`);
-    if (row === null) return;
-    drawn.place(row.offsetTop + offset);
-    saved = null;
-  }
-  const ready = port.call("tab.state.read", {}).then((value) => {
-    if (value === null || typeof value !== "object") return;
-    const state = value as Partial<SavedState>;
-    if (typeof state.draft === "string" && input.value === "") {
-      input.value = state.draft;
-      send.dataset.params = JSON.stringify({ text: state.draft });
-    }
-    if (typeof state.panel === "boolean") panelShown = state.panel;
-    if (Array.isArray(state.cards)) {
-      panelOpen.clear();
-      for (const key of state.cards) if (typeof key === "string") panelOpen.add(key);
-      panelDrawn = null;
-    }
-    if (Array.isArray(state.terminal)) for (const id of state.terminal) if (typeof id === "string") terminal.add(id);
-    if (Array.isArray(state.queue)) queue.restore(state.queue);
-    if (typeof state.tab === "string" && state.tab !== "") pair(state.tab);
-    if (state.scroll !== undefined && state.scroll !== null && typeof state.scroll === "object") saved = { ...current(), scroll: state.scroll } as SavedState;
-    draw(follower.view());
-  }).catch((reason) => failed(`tab.state.read: ${reason instanceof Error ? reason.message : String(reason)}`)).finally(() => { restored = true; });
-  input.addEventListener("input", () => save());
-  conversation.addEventListener("scroll", () => save());
-
-  // The terminal tab whose turn agent-gui.stop interrupted: the agent put the interrupted prompt back into its input line, so the first
-  // line after it clears that line with agents.session.clear before its submit. The clear belongs to that line (clearing): each try of the
-  // line clears first, and a refused clear is a refused submit of the line, which stops it as stuck after its tries; the lines after it,
-  // also the same text sent again, submit without a clear.
-  let interrupted: string | null = null;
-  let clearing: { line: object; tab: string } | null = null;
+  // Whether agent-gui.stop interrupted the turn: the agent put the interrupted prompt back into its input line, so the first line after
+  // it clears that line with agents.session.clear before its submit. The clear belongs to that line (clearing): each try of the line
+  // clears first, and a refused clear is a refused submit of the line, which stops it as stuck after its tries; the lines after it, also
+  // the same text sent again, submit without a clear.
+  let interrupted = false;
+  let clearing: object | null = null;
   const queue = createInputQueue({
     submit: async (text, line) => {
-      const target = tab;
-      if (interrupted === target) {
-        interrupted = null;
-        clearing = { line, tab: target };
+      if (interrupted) {
+        interrupted = false;
+        clearing = line;
       }
-      if (clearing?.line === line && clearing.tab === target) {
-        await port.call("agents.session.clear", { tab: target });
+      if (clearing === line) {
+        await port.call("agents.session.clear", { tab });
         clearing = null;
       }
-      return port.call("agents.session.submit", { tab: target, text });
+      return port.call("agents.session.submit", { tab, text });
     },
     blocked: () => follower.view().program?.state === "blocked",
     changed: () => {
       drawChips();
       publish();
-      save(true);
     },
   });
   const follower = createFollower({ port, tab, changed: draw });
 
-  // Follows another terminal tab: its session is read from the start, and its prompts of the first read are history.
-  function pair(next: string): void {
-    if (next === tab) return;
-    tab = next;
-    seen = null;
-    drawn.stick();
-    follower.pair(next);
-    follower.grid(grid);
-    marked = false;
-    markSeen();
-    save(true);
-  }
-
-  // The seen mark (docs/spec/gui.md#seen): while the GUI tab is the shown tab of its card, an unread row of the followed tab in
-  // agents.session.list is marked seen with agents.session.seen {tab}, once for each unread value, so the list of the agents plugin does
-  // not keep a session unread that the person reads here.
-  let rows: unknown = null;
-  let marked = false;
-  function markSeen(): void {
-    const row = Array.isArray(rows) ? rows.find((entry) => entry !== null && typeof entry === "object" && entry.tab === tab) : undefined;
-    if (row?.unread !== true) {
-      marked = false;
-      return;
-    }
-    const shown = surface !== undefined && findTab(grid, surface)?.entry.active === true;
-    if (!shown || marked) return;
-    marked = true;
-    port.call("agents.session.seen", { tab }).catch((reason) => failed(`agents.session.seen: ${reason instanceof Error ? reason.message : String(reason)}`));
-  }
-
   const stops = [
-    port.watch("core.grid", (value) => {
-      grid = value as Grid | null;
-      follower.grid(value);
-      markSeen();
-    }),
-    port.watch("agents.session.list", (value) => {
-      rows = value;
-      follower.rows(value);
-      markSeen();
-    }),
+    port.watch("core.grid", (value) => follower.grid(value)),
+    port.watch("agents.session.list", (value) => follower.rows(value)),
   ];
 
   return {
     commands: {
-      "agent-gui.show": (params) => showGui(port, grid, params as { tab: string }),
-      "agent-gui.tui": () => selectTui(port, grid, tab),
+      // The terminal of the tab: the GUI hides itself over its tab, as the toggle of core does.
+      "agent-gui.tui": () => showOverlay(port, tab, false),
       "agent-gui.older": () => follower.older(),
       "agent-gui.reconnect": async () => {
         await follower.refresh();
@@ -491,7 +342,6 @@ export function startPage({ port, root, tab: first, surface, failed = () => {}, 
         if (input.value.replace(/\s+/gu, " ").trim() === text.replace(/\s+/gu, " ").trim()) {
           input.value = "";
           send.dataset.params = JSON.stringify({ text: "" });
-          save(true);
         }
         return lines;
       },
@@ -505,28 +355,27 @@ export function startPage({ port, root, tab: first, surface, failed = () => {}, 
         return null;
       },
       "agent-gui.stop": async () => {
-        const asked = tab;
         try {
-          await port.call("agents.session.interrupt", { tab: asked });
+          await port.call("agents.session.interrupt", { tab });
         } catch (reason) {
-          stopRefused = asked;
-          if (asked === tab) stop.hidden = true;
+          stopRefused = true;
+          stop.hidden = true;
           throw reason;
         }
-        if (stopRefused === asked) stopRefused = null;
-        interrupted = asked;
+        stopRefused = false;
+        interrupted = true;
         return null;
       },
       "agent-gui.resume": async () => {
         const target = resumeOf(follower.view().meta);
         try {
           if (target === null) throw new Error("the GUI read no kind, session, folder and home of a session to resume");
-          // The agents plugin opens the terminal tab of the resumed session and answers its card and tab.
-          const reply = await port.call("agents.session.resume", { ...target });
-          const next = reply?.tab;
-          if (typeof next !== "string" || next === "") throw new Error("agents.session.resume answered no tab");
-          pair(next);
-          return { card: typeof reply.card === "string" ? reply.card : null, tab: next };
+          // The agents plugin types the resume at the prompt of the shell of the tab and answers its card and the tab, where the agent
+          // starts again; the GUI keeps following the tab and the end of its conversation.
+          const reply = await port.call("agents.session.resume", { ...target, tab });
+          if (reply?.tab !== tab) throw new Error(`agents.session.resume answered the tab ${JSON.stringify(reply?.tab ?? null)}, not ${tab}`);
+          drawn.stick();
+          return { card: typeof reply.card === "string" ? reply.card : null, tab };
         } catch (reason) {
           follower.fail(`재개하지 못했다: ${reason instanceof Error ? reason.message : String(reason)}`);
           throw reason;
@@ -536,7 +385,6 @@ export function startPage({ port, root, tab: first, surface, failed = () => {}, 
         if (open !== undefined && typeof open !== "boolean") throw new Error("open must be true or false");
         panelShown = open ?? !panelShown;
         showPanel();
-        save(true);
         publish();
         return { open: panelShown };
       },
@@ -547,15 +395,7 @@ export function startPage({ port, root, tab: first, surface, failed = () => {}, 
       return () => listeners.delete(listener);
     },
     view: () => follower.view(),
-    ready,
     dispose() {
-      // A draft or a scroll place that waits for its write is written before the page ends.
-      if (saveTimer !== null) {
-        clearTimeout(saveTimer);
-        saveTimer = null;
-        if (restored) write();
-      }
-      disposed = true;
       if (ticker !== null) clearInterval(ticker);
       queue.dispose();
       for (const stop of stops) stop();

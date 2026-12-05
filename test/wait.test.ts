@@ -87,7 +87,7 @@ describe("wait card", () => {
     expect(card(root).querySelector(".note")).toBeNull();
     root.querySelector<HTMLButtonElement>('[data-expose="agent-gui.wait.terminal"]')!.click();
     await settle();
-    expect(port.calls.at(-1)).toEqual({ name: "core.layout.select", params: { tab: "t" } });
+    expect(port.calls.at(-1)).toEqual({ name: "core.tab.overlay", params: { tab: "t", overlay: "agent-gui.gui", shown: false } });
   });
 
   it("reads the choices of a wait without a waiting call and answers with them", async () => {

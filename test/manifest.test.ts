@@ -1,6 +1,6 @@
 // plugin.json and package.json (docs/spec/gui.md#manifest): the manifest passes the manifest reader of the plugin API release that
 // package.json pins, names the plugin agent-gui, requires a terminal plugin, depends on the agents plugin for its session commands and
-// declares the setting terminalPlugin of the category terminal and the tab action [GUI] on the terminal tabs that run an agent app.
+// declares the tab overlay GUI over the terminal tabs that run an agent app, the service and no tab of its own.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -17,42 +17,36 @@ describe("plugin.json", () => {
     expect(() => validateManifest(manifest)).not.toThrow();
   });
 
-  it("is the plugin agent-gui of the package soksak-plugin-agent-gui", () => {
+  it("is the plugin agent-gui of the package soksak-plugin-agent-gui for core 0.0.74 and the agents plugin that resumes in a tab", () => {
     expect(manifest.id).toBe("agent-gui");
     expect(pkg.name).toBe("soksak-plugin-agent-gui");
-  });
-
-  it("requires a terminal plugin, depends on the agents plugin and declares the setting terminalPlugin of the category terminal", () => {
+    expect(pkg.engines).toEqual({ soksak: "^0.0.74" });
     expect(manifest.requires).toEqual(["terminal"]);
-    expect(Object.keys(manifest.dependencies)).toEqual(["@soksak/plugin-agents"]);
-    const items = manifest.settings.flatMap((page: { sections: { items: { key: string; category?: string }[] }[] }) => page.sections.flatMap((section) => section.items));
-    expect(items.find((item: { key: string }) => item.key === "terminalPlugin")).toMatchObject({ component: "Select", category: "terminal" });
+    expect(manifest.dependencies).toEqual({ "@soksak/plugin-agents": ">=0.0.21" });
   });
 
-  it("opens a tab with the parameter tab, the terminal tab that it pairs with", () => {
-    expect(manifest.surface.composition).toEqual({ kind: "view", page: "ui/gui.html" });
-    expect(manifest.surface.params).toEqual({ type: "object", properties: { tab: { type: "string" } }, required: ["tab"] });
+  it("declares the tab overlay GUI over the terminal tabs of an agent app, drawn by the page ui/gui.html", () => {
+    expect(manifest.tabOverlays).toEqual([{ id: "gui", label: "GUI", on: { category: "terminal", apps: ["claude-code", "codex"] }, composition: { kind: "view", page: "ui/gui.html" } }]);
+    expect(manifest.tabOverlays[0].on.apps).toEqual(Object.keys(AGENT_APPS));
+    expect(manifest.requires).toContain(manifest.tabOverlays[0].on.category);
   });
 
-  it("declares the service ui/service.html and no section or sidebar set", () => {
+  it("declares no tab of its own, no tab action and no setting of a terminal plugin", () => {
+    for (const member of ["surface", "tabActions", "preview", "sections", "sidebars"]) expect(manifest).not.toHaveProperty(member);
+    const keys = manifest.settings.flatMap((page: { sections: { items: { key: string }[] }[] }) => page.sections.flatMap((section) => section.items.map((item) => item.key)));
+    expect(keys).toEqual(["autoClaude", "autoCodex"]);
+    const commands = manifest.exposes.commands.map((command: { name: string }) => command.name);
+    for (const name of ["agent-gui.show", "agent-gui.resume.open"]) expect(commands).not.toContain(name);
+    expect(manifest.exposes.element.map((element: { name: string }) => element.name)).not.toContain("agent-gui.tui");
+  });
+
+  it("refuses a tab action, which core removed for tab overlays", () => {
+    expect(() => validateManifest({ ...manifest, tabActions: [{ id: "gui", label: "GUI", on: { category: "terminal" }, open: { params: {} } }] }))
+      .toThrow("plugin agent-gui: tabActions is removed; a plugin declares tabOverlays");
+  });
+
+  it("declares the service ui/service.html and ships the pages and their bundles", () => {
     expect(manifest.service).toEqual({ page: "ui/service.html" });
-    expect(manifest).not.toHaveProperty("sections");
-    expect(manifest).not.toHaveProperty("sidebars");
-    expect(manifest.exposes.element.map((element: { name: string }) => element.name)).not.toContain("agent-gui.actions.open");
-  });
-
-  it("declares the tab action GUI on the terminal tabs of an agent app, which opens the GUI tab of that tab", () => {
-    expect(manifest.tabActions).toEqual([{ id: "gui", label: "GUI", on: { category: "terminal", apps: ["claude-code", "codex"] }, open: { params: { tab: "$tab" } } }]);
-    expect(manifest.tabActions[0].on.apps).toEqual(Object.keys(AGENT_APPS));
-    expect(manifest.requires).toContain(manifest.tabActions[0].on.category);
-  });
-
-  it("refuses a tab action whose param names no string property of the surface params", () => {
-    const action = { ...manifest.tabActions[0], open: { params: { card: "$tab" } } };
-    expect(() => validateManifest({ ...manifest, tabActions: [action] })).toThrow("plugin agent-gui: tab action gui open param card must name a string property of surface params");
-  });
-
-  it("ships the pages and their bundles", () => {
     expect(pkg.files).toEqual(["plugin.json", "ui/gui.html", "ui/gui.js", "ui/service.html", "ui/service.js"]);
   });
 });

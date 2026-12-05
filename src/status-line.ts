@@ -1,4 +1,4 @@
-// The status line of a GUI tab (docs/spec/gui.md#status-line): the program state of the terminal tab with the elapsed time of the open turn,
+// The status line of the GUI (docs/spec/gui.md#status-line): the program state of the terminal tab with the elapsed time of the open turn,
 // the context tokens with the meter against the context window, the model, the permission mode and the running background tasks, all
 // from core.grid and agents.session.meta.
 import { el } from "./dom";
