@@ -65,7 +65,7 @@ export const open = (tool: Tool): boolean => tool.state === "running" || tool.st
 // The text that Claude Code gives the model for a call that the person refused at its permission question, and the words that the person
 // added to the refusal. Such a call did not run, whatever state the reader gave it.
 export const REFUSED = /^\s*(<tool_use_error>)?The user doesn't want to (proceed with this tool use|take this action)/u;
-export const REASON = /the user said:\s*([\s\S]*?)(<\/tool_use_error>)?\s*$/u;
+export const REASON = /the user said:\s*([\s\S]*?)(\n\s*\nNote: The user's next message[\s\S]*)?(<\/tool_use_error>)?\s*$/u;
 
 /** The state of a call as the person saw it: a call whose result is the refusal of the person is denied. */
 export function stateOf(tool: Tool): Tool["state"] {

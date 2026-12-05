@@ -31,4 +31,12 @@ describe("refused call", () => {
     expect(next[0].dataset.kind).toBe("interrupt");
     expect([next[0].querySelector(".label")!.textContent, next[0].querySelector(".text")!.textContent]).toEqual(["중단됨", "사람이 중단했다"]);
   });
+
+  it("shows the words that the person added to the refusal without the note that Claude Code adds after them", () => {
+    // The result of a command that the person refused with `4. No` and a text in the instance (agents.session.respond amend).
+    const text = "The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written to the file). To tell you how to proceed, the user said:\ndo not create files; say no\n\nNote: The user's next message may contain a correction or preference. Pay close attention — if they explicitly disagree with a previous action, please do not repeat it.";
+    const tool = { id: "c", name: "Bash", kind: "bash", state: "denied", parent: null, input: { command: "touch probe-file.txt", description: "Touch" }, result: { text }, start: null, end: null } as any;
+    const [row] = drawView({ tab: "t", paired: true, program: null, kind: "claude", session: "s", title: null, total: 1, start: 0, items: [{ kind: "tool", id: "c", time: "" }], tools: { c: tool }, meta: null, error: null }).rows;
+    expect(row.querySelector(".refusal")!.textContent).toBe("사람이 거절해 실행하지 않았다: do not create files; say no");
+  });
 });
