@@ -8,8 +8,12 @@
 //
 // A line is held while the program waits for the person (blocked), so a line never answers a question or a permission request
 // that the person did not see. Only one line is submitted at a time: the next one waits for the take of the one before, so the
-// order of the lines is the order of the sends. A line that was typed is never typed again: a submit that the agent does not take
-// within the time stops the line as stuck, and the person removes it or types it again.
+// order of the lines is the order of the sends. A line that was typed is never typed again. A typed line stays injecting until an
+// event shows its take; it stops as stuck only on an event that shows that the agent passed it by: the turn ended (working, then not
+// working) or a box of the screen appeared, no queued prompt holds the line, and the input line still holds its text, also for a line
+// that the agent queued and an interrupt put back into the input line. A typed line whose turn ended while the input line no longer
+// holds it was taken, also when no prompt shows it yet: it awaits its prompt, and the next line goes on. The person removes a stuck
+// line or types it again. No time decides it: an agent that is slow to take a line is no agent that refused it.
 
 /** The states of a line: held before its submit, injecting from its submit to its take, awaiting from its take to its prompt, stuck. */
 export type LineState = "held" | "injecting" | "awaiting" | "stuck";
@@ -30,19 +34,28 @@ export interface QueueDeps {
   blocked(): boolean;
   /** Receives the lines after each change. */
   changed(lines: Line[]): void;
-  setTimer?(run: () => void, ms: number): unknown;
-  clearTimer?(handle: unknown): void;
-  /** The time from a submit to its take before the line is stuck, in milliseconds. */
-  timeoutMs?: number;
   /** The submits that may fail before the line is stuck. */
   maxTries?: number;
+}
+
+/**
+ * What the screen of the agent shows at an observation: whether the program works on a turn, whether a box of the screen shows, and the
+ * text of the input line (null while no input line shows, such as under a box).
+ */
+export interface Screen {
+  working: boolean;
+  box: boolean;
+  input: string | null;
 }
 
 export interface InputQueue {
   enqueue(text: string): Line[];
   remove(index: number): Line[];
-  /** prompts: the texts of the prompts that appeared since the last call, in order; queued: the prompts that the agent queues now. */
-  observe(seen: { prompts?: string[]; queued?: string[] }): void;
+  /**
+   * prompts: the texts of the prompts that appeared since the last call, in order; queued: the prompts that the agent queues now; screen:
+   * what the screen shows now, which decides whether the agent passed a typed line by.
+   */
+  observe(seen: { prompts?: string[]; queued?: string[]; screen?: Screen }): void;
   /** Runs the queue again, such as after the program stopped waiting for the person. */
   tick(): void;
   lines(): Line[];
@@ -77,28 +90,28 @@ export function joins(whole: string, part: string): boolean {
   return part !== "" && (whole === part || whole.startsWith(`${part} `) || whole.endsWith(` ${part}`));
 }
 
-/** The reason of a typed line that the agent showed no take of within the time. */
-const TIMEOUT = "the agent did not take the line";
+/** The reason of a typed line that the agent passed by: its turn ended or a box appeared, and the input line still holds the line. */
+const NOT_TAKEN = "the agent did not take the line";
 
 interface Entry extends Line {
   tries: number;
+  /** Whether the submit of the line answered: the line is in the input line of the agent. */
+  sent: boolean;
+  /** Whether the program worked on a turn since the submit of the line started. */
+  turn: boolean;
+  /** Whether a box of the screen showed at the start of the submit, so that only a box that appears after it decides. */
+  boxed: boolean;
 }
 
 export function createInputQueue(deps: QueueDeps): InputQueue {
-  const setTimer = deps.setTimer ?? ((run: () => void, ms: number) => setTimeout(run, ms));
-  const clearTimer = deps.clearTimer ?? ((handle: unknown) => clearTimeout(handle as ReturnType<typeof setTimeout>));
-  const timeoutMs = deps.timeoutMs ?? 5000;
   const maxTries = deps.maxTries ?? 2;
   const entries: Entry[] = [];
-  let timer: unknown = null;
   let disposed = false;
+  // The screen of the last observation.
+  let screen: Screen | null = null;
 
   const lines = (): Line[] => entries.map(({ text, state, reason }) => ({ text, state, reason }));
   const changed = () => deps.changed(lines());
-  const stopTimer = () => {
-    if (timer !== null) clearTimer(timer);
-    timer = null;
-  };
 
   function drain(): void {
     if (disposed || entries.some((entry) => entry.state === "injecting")) return;
@@ -114,19 +127,13 @@ export function createInputQueue(deps: QueueDeps): InputQueue {
     next.state = "injecting";
     next.reason = null;
     next.tries += 1;
+    next.sent = false;
+    next.turn = screen?.working === true;
+    next.boxed = screen?.box === true;
     changed();
     deps.submit(next.text, next).then(() => {
-      // The take may have arrived before the submit answered.
-      if (next.state !== "injecting" || !entries.includes(next)) return;
-      stopTimer();
-      timer = setTimer(() => {
-        timer = null;
-        if (next.state !== "injecting" || !entries.includes(next)) return;
-        next.state = "stuck";
-        next.reason = TIMEOUT;
-        changed();
-        drain();
-      }, timeoutMs);
+      // The take may have arrived before the submit answered; else the line waits for the next observation.
+      if (next.state === "injecting" && entries.includes(next)) next.sent = true;
     }, (error: unknown) => {
       if (next.state !== "injecting" || !entries.includes(next)) return;
       const text = error instanceof Error ? error.message : String(error);
@@ -168,7 +175,7 @@ export function createInputQueue(deps: QueueDeps): InputQueue {
     enqueue(text) {
       const line = normalize(text);
       if (line === "") throw new Error("the line is empty");
-      entries.push({ text: line, state: "held", reason: null, tries: 0 });
+      entries.push({ text: line, state: "held", reason: null, tries: 0, sent: false, turn: false, boxed: false });
       changed();
       drain();
       return lines();
@@ -182,17 +189,16 @@ export function createInputQueue(deps: QueueDeps): InputQueue {
       drain();
       return lines();
     },
-    observe({ prompts = [], queued = [] }) {
+    observe({ prompts = [], queued = [], screen: seen }) {
       let change = false;
       for (const prompt of prompts) {
         for (const entry of confirmed(prompt)) {
-          if (entry.state === "injecting") stopTimer();
           entries.splice(entries.indexOf(entry), 1);
           change = true;
         }
       }
       // L2: a queued prompt takes one injecting line that it holds, as its text or joined to the text before it, and that no awaiting line
-      // already stands for.
+      // already stands for. A line that stopped because the agent seemed to pass it by is taken too: the take shows that it did not.
       const left = queued.map(normalize);
       const take = (text: string): boolean => {
         const at = left.indexOf(text) >= 0 ? left.indexOf(text) : left.findIndex((whole) => joins(whole, text));
@@ -200,13 +206,40 @@ export function createInputQueue(deps: QueueDeps): InputQueue {
         left.splice(at, 1);
         return true;
       };
-      for (const entry of entries) if (entry.state === "awaiting") take(normalize(entry.text));
+      // The lines that a queued prompt holds now.
+      const held = new Set<Entry>();
+      for (const entry of entries) if (entry.state === "awaiting" && take(normalize(entry.text))) held.add(entry);
       for (const entry of entries) {
-        if (entry.state !== "injecting" || !take(normalize(entry.text))) continue;
-        stopTimer();
+        if (!(entry.state === "injecting" || (entry.state === "stuck" && entry.reason === NOT_TAKEN)) || !take(normalize(entry.text))) continue;
         entry.state = "awaiting";
         entry.reason = null;
+        held.add(entry);
         change = true;
+      }
+      if (seen !== undefined) {
+        screen = seen;
+        const input = seen.input === null ? null : normalize(seen.input);
+        for (const entry of entries) {
+          if (entry.state !== "injecting" && entry.state !== "awaiting") continue;
+          if (seen.working) entry.turn = true;
+          if (!seen.box) entry.boxed = false;
+          // The agent passed the line by: its turn ended or a box appeared after the submit, no queued prompt holds the line, and the input
+          // line still holds it, as after an interrupt, which puts the queued prompts back into the input line.
+          const passed = (entry.turn && !seen.working) || (seen.box && !entry.boxed);
+          const sent = entry.state === "awaiting" || entry.sent;
+          if (!sent || held.has(entry) || input === null) continue;
+          if (joins(input, normalize(entry.text))) {
+            if (!passed) continue;
+            entry.state = "stuck";
+            entry.reason = NOT_TAKEN;
+            change = true;
+          } else if (entry.state === "injecting" && entry.turn && !seen.working) {
+            // The turn ended and the input line no longer holds the line: the agent took it, also when no prompt read so far shows it, such
+            // as a prompt that joins it to text that the input line held before without white space; the next line goes on.
+            entry.state = "awaiting";
+            change = true;
+          }
+        }
       }
       if (change) changed();
       drain();
@@ -218,16 +251,14 @@ export function createInputQueue(deps: QueueDeps): InputQueue {
     },
     lines,
     commandsTaken() {
-      const typed = entries.filter((entry) => entry.text.trimStart().startsWith("/") && (entry.state === "injecting" || entry.state === "awaiting" || (entry.state === "stuck" && entry.reason === TIMEOUT)));
+      const typed = entries.filter((entry) => entry.text.trimStart().startsWith("/") && (entry.state === "injecting" || entry.state === "awaiting" || (entry.state === "stuck" && entry.reason === NOT_TAKEN)));
       if (typed.length === 0) return;
-      if (typed.some((entry) => entry.state === "injecting")) stopTimer();
       for (const entry of typed) entries.splice(entries.indexOf(entry), 1);
       changed();
       drain();
     },
     ended() {
-      stopTimer();
-      const typed = entries.filter((entry) => entry.state === "injecting" || entry.state === "awaiting" || (entry.state === "stuck" && entry.reason === TIMEOUT));
+      const typed = entries.filter((entry) => entry.state === "injecting" || entry.state === "awaiting" || (entry.state === "stuck" && entry.reason === NOT_TAKEN));
       if (typed.length === 0) return;
       for (const entry of typed) entries.splice(entries.indexOf(entry), 1);
       changed();
@@ -236,14 +267,13 @@ export function createInputQueue(deps: QueueDeps): InputQueue {
       for (const line of saved) {
         if (typeof line?.text !== "string" || line.text === "") continue;
         const state: LineState = line.state === "awaiting" ? "awaiting" : line.state === "injecting" || line.state === "stuck" ? "stuck" : "held";
-        entries.push({ text: line.text, state, reason: state === "stuck" ? line.reason ?? "the view ended while the line was typed" : state === "held" ? line.reason ?? null : null, tries: 0 });
+        entries.push({ text: line.text, state, reason: state === "stuck" ? line.reason ?? "the view ended while the line was typed" : state === "held" ? line.reason ?? null : null, tries: 0, sent: false, turn: false, boxed: false });
       }
       changed();
       drain();
     },
     dispose() {
       disposed = true;
-      stopTimer();
       entries.length = 0;
     },
   };

@@ -154,7 +154,45 @@ describe("input", () => {
     await settle();
     expect(chips()).toEqual([]);
     expect(page.status().queue).toEqual([]);
-    await new Promise((resolve) => setTimeout(resolve, 5200));
+    port.emit("core.grid", gridWith({ state: "idle", pid: 3, app: null }));
+    await settle();
     expect(chips()).toEqual([]);
+  });
+
+  it("shows a line typed during a turn as injecting until the agent takes it, however long the turn runs", async () => {
+    const look = structuredClone(after("Use the Bash tool"));
+    const { port, type, chips } = open(look);
+    port.emit("core.grid", gridWith(working));
+    await settle();
+    type("while working");
+    await settle();
+    (look.meta as any).input = { text: "while working" };
+    port.show(look);
+    port.emit("agents.session.list", [{ tab: "t", state: "working", input: { text: "while working" } }]);
+    await new Promise((resolve) => setTimeout(resolve, 5200));
+    expect(chips()).toEqual([["injecting", "while working · 입력 중"]]);
+    look.meta!.queue = ["while working"];
+    (look.meta as any).input = { text: "" };
+    port.show(look);
+    port.emit("agents.session.list", [{ tab: "t", state: "working", input: { text: "" }, last: "1" }]);
+    await settle();
+    expect(chips()).toEqual([["awaiting", "while working · 대기열"]]);
   }, 10000);
+
+  it("stops a line as stuck when the turn ends and the input line of the terminal still holds it", async () => {
+    const look = structuredClone(after("Use the Bash tool"));
+    const { port, type, chips } = open(look);
+    port.emit("core.grid", gridWith(working));
+    await settle();
+    type("not taken");
+    await settle();
+    (look.meta as any).input = { text: "not taken" };
+    port.show(look);
+    port.emit("agents.session.list", [{ tab: "t", state: "working", input: { text: "not taken" } }]);
+    await settle();
+    expect(chips()).toEqual([["injecting", "not taken · 입력 중"]]);
+    port.emit("core.grid", gridWith());
+    await settle();
+    expect(chips()).toEqual([["stuck", "not taken · 멈춤: 에이전트가 받지 않았다"]]);
+  });
 });

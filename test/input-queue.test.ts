@@ -1,11 +1,10 @@
 // The input queue (docs/spec/gui.md#input-queue): the three layers, the hold while the program waits for the person, one submit at a
 // time and no second typing of a line.
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createInputQueue, type Line } from "../src/input-queue";
 
 function setup({ blocked = false, fail = 0 } = {}) {
   const submits: string[] = [];
-  const timers: Array<() => void> = [];
   let failures = fail;
   const state = { blocked, lines: [] as Line[] };
   const queue = createInputQueue({
@@ -18,12 +17,12 @@ function setup({ blocked = false, fail = 0 } = {}) {
     },
     blocked: () => state.blocked,
     changed: (lines) => { state.lines = lines; },
-    setTimer: (run) => { timers.push(run); return timers.length - 1; },
-    clearTimer: (handle) => { timers[handle as number] = () => {}; },
     maxTries: 2,
   });
   const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
-  return { queue, submits, timers, state, settle };
+  // The screen of the agent: working on a turn or not, a box or none, the text of the input line.
+  const screen = (working: boolean, input: string | null, box = false) => queue.observe({ screen: { working, box, input } });
+  return { queue, submits, state, settle, screen };
 }
 
 describe("input queue", () => {
@@ -59,12 +58,14 @@ describe("input queue", () => {
     expect(submits).toEqual(["go on"]);
   });
 
-  it("does not type a line again: a submit that the agent does not take is stuck, and the next line goes on", async () => {
-    const { queue, submits, timers, state, settle } = setup();
+  it("does not type a line again: a line that the turn ends without is stuck, and the next line goes on", async () => {
+    const { queue, submits, state, settle, screen } = setup();
+    screen(true, "");
     queue.enqueue("lost");
     queue.enqueue("next");
     await settle();
-    timers.at(-1)!();
+    screen(true, "lost");
+    screen(false, "lost");
     expect(state.lines[0]).toEqual({ text: "lost", state: "stuck", reason: "the agent did not take the line" });
     expect(submits).toEqual(["lost", "next"]);
     // A prompt of the stuck text that appears late still removes it.
@@ -129,10 +130,11 @@ describe("input queue", () => {
   });
 
   it("confirms a stuck line and the lines after it that one joined prompt holds", async () => {
-    const { queue, state, timers, settle } = setup();
+    const { queue, state, settle, screen } = setup();
+    screen(true, "");
     queue.enqueue("first");
     await settle();
-    timers.at(-1)!();
+    screen(false, "first");
     expect(state.lines[0]).toMatchObject({ text: "first", state: "stuck" });
     queue.enqueue("second");
     await settle();
@@ -149,7 +151,7 @@ describe("input queue", () => {
   });
 
   it("confirms the submitted line of a prompt before a stuck line of the same text", async () => {
-    const { queue, submits, timers, state, settle } = setup({ fail: 2 });
+    const { queue, submits, state, settle, screen } = setup({ fail: 2 });
     queue.enqueue("kiwi");
     await settle();
     await settle();
@@ -159,7 +161,129 @@ describe("input queue", () => {
     await settle();
     queue.observe({ prompts: ["kiwi"] });
     expect(state.lines).toEqual([{ text: "kiwi", state: "stuck", reason: "tab t shows no owned session" }]);
-    for (const run of timers) run();
+    screen(false, "");
     expect(state.lines).toEqual([{ text: "kiwi", state: "stuck", reason: "tab t shows no owned session" }]);
+  });
+});
+
+// No time decides that the agent passed a line by: a line stays injecting until an event shows its take, and stops as stuck only on an
+// event that shows that the agent passed it by, a turn that ended or a box that appeared while the input line still holds it.
+describe("the take of a typed line", () => {
+  afterEach(() => { vi.useRealTimers(); });
+
+  it("keeps a typed line injecting while the agent works, however long it takes", async () => {
+    vi.useFakeTimers();
+    const { queue, state, screen } = setup();
+    screen(true, "");
+    queue.enqueue("slow");
+    await vi.advanceTimersByTimeAsync(60_000);
+    screen(true, "slow");
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(state.lines).toEqual([{ text: "slow", state: "injecting", reason: null }]);
+    queue.observe({ queued: ["slow"] });
+    expect(state.lines).toEqual([{ text: "slow", state: "awaiting", reason: null }]);
+  });
+
+  it("stops the line as stuck when the turn ends and the input line still holds it, and the next line goes on", async () => {
+    const { queue, submits, state, settle, screen } = setup();
+    screen(true, "");
+    queue.enqueue("left");
+    queue.enqueue("after");
+    await settle();
+    screen(true, "left");
+    expect(state.lines[0]).toEqual({ text: "left", state: "injecting", reason: null });
+    screen(false, "left");
+    expect(state.lines[0]).toEqual({ text: "left", state: "stuck", reason: "the agent did not take the line" });
+    expect(submits).toEqual(["left", "after"]);
+  });
+
+  it("takes a line at the end of a turn after which the input line no longer holds it, and the next line goes on", async () => {
+    const { queue, submits, state, settle, screen } = setup();
+    screen(true, "");
+    queue.enqueue("gone");
+    queue.enqueue("then");
+    await settle();
+    screen(true, "gone");
+    screen(false, "");
+    expect(state.lines[0]).toEqual({ text: "gone", state: "awaiting", reason: null });
+    expect(submits).toEqual(["gone", "then"]);
+    // The prompt joins it to the text that the input line held before without white space, so no prompt confirms it; the turn end took it.
+    queue.observe({ prompts: ["earlier text.gone"] });
+    expect(state.lines[0]).toEqual({ text: "gone", state: "awaiting", reason: null });
+  });
+
+  it("does not stop a line that was typed while the agent rested before any turn: no turn ended", async () => {
+    const { queue, state, settle, screen } = setup();
+    screen(false, "");
+    queue.enqueue("idle line");
+    await settle();
+    screen(false, "idle line");
+    expect(state.lines).toEqual([{ text: "idle line", state: "injecting", reason: null }]);
+    // The agent takes it: the turn starts and the input line empties.
+    screen(true, "");
+    expect(state.lines).toEqual([{ text: "idle line", state: "injecting", reason: null }]);
+    queue.observe({ prompts: ["idle line"] });
+    expect(state.lines).toEqual([]);
+  });
+
+  it("stops the line as stuck when a box appears while the input line still holds it", async () => {
+    const { queue, state, settle, screen } = setup();
+    screen(true, "");
+    queue.enqueue("boxed");
+    await settle();
+    screen(true, "boxed", true);
+    expect(state.lines).toEqual([{ text: "boxed", state: "stuck", reason: "the agent did not take the line" }]);
+  });
+
+  it("does not stop a line under a box that stands in place of the input line", async () => {
+    const { queue, state, settle, screen } = setup();
+    screen(true, "");
+    queue.enqueue("under");
+    await settle();
+    screen(true, null, true);
+    screen(false, null, true);
+    expect(state.lines).toEqual([{ text: "under", state: "injecting", reason: null }]);
+  });
+
+  it("decides nothing before the submit answered", async () => {
+    const { queue, state, screen } = setup();
+    screen(true, "");
+    queue.enqueue("early");
+    screen(false, "early");
+    expect(state.lines).toEqual([{ text: "early", state: "injecting", reason: null }]);
+  });
+
+  it("stops a queued line as stuck when an interrupt ends the turn and puts it back into the input line", async () => {
+    const { queue, state, settle, screen } = setup();
+    screen(true, "");
+    queue.enqueue("queued");
+    await settle();
+    queue.observe({ queued: ["queued"], screen: { working: true, box: false, input: "" } });
+    expect(state.lines).toEqual([{ text: "queued", state: "awaiting", reason: null }]);
+    queue.observe({ queued: [], screen: { working: false, box: false, input: "write a long story\nqueued" } });
+    expect(state.lines).toEqual([{ text: "queued", state: "stuck", reason: "the agent did not take the line" }]);
+  });
+
+  it("keeps a queued line awaiting when the turn ends and the agent starts it as its next prompt", async () => {
+    const { queue, state, settle, screen } = setup();
+    screen(true, "");
+    queue.enqueue("next");
+    await settle();
+    queue.observe({ queued: ["next"], screen: { working: true, box: false, input: "" } });
+    queue.observe({ queued: [], screen: { working: false, box: false, input: "" } });
+    expect(state.lines).toEqual([{ text: "next", state: "awaiting", reason: null }]);
+    queue.observe({ prompts: ["next"], screen: { working: true, box: false, input: "" } });
+    expect(state.lines).toEqual([]);
+  });
+
+  it("takes a line that stopped as passed by when the agent queues it after all", async () => {
+    const { queue, state, settle, screen } = setup();
+    screen(true, "");
+    queue.enqueue("late");
+    await settle();
+    screen(false, "late");
+    expect(state.lines[0].state).toBe("stuck");
+    queue.observe({ queued: ["late"] });
+    expect(state.lines).toEqual([{ text: "late", state: "awaiting", reason: null }]);
   });
 });

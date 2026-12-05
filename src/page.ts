@@ -292,7 +292,10 @@ export function startPage({ port, ui, root, tab, now = () => Date.now(), wide = 
     }
     for (const item of view.items) if (item?.kind === "user") known.add(item.id);
     seen = { session: view.session, end };
-    queue.observe({ prompts, queued: view.meta?.queue ?? [] });
+    // The screen decides whether the agent passed a typed line by: the program state of the tab, the box of the screen and the input line,
+    // which the agents plugin reads after each change of the screen.
+    const screen = { working: view.program?.state === "working", box: view.program?.state === "blocked" || waitOf(view) !== null, input: view.meta?.input?.text ?? null };
+    queue.observe({ prompts, queued: view.meta?.queue ?? [], screen });
   }
 
   function drawPanel(view: SessionView): boolean {
