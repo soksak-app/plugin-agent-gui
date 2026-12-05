@@ -118,7 +118,7 @@ agents 플러그인은 터미널 탭이 카드의 보이는 탭이 아닐 때 �
 
 사람이 보낸 줄은 GUI 의 입력 대기열(`src/input-queue.ts`)에 들어가 세 층을 지난다.
 
-1. **입력**: `agents.session.submit` 이 세션에 줄을 입력한다. 줄은 `injecting` 이다.
+1. **입력**: `agents.session.submit` 이 세션에 줄을 입력한다. 줄은 `injecting` 이다. submit 의 답이 받음을 밝히면, 턴의 끝과 답이 어느 순서로 오든 `{taken: true}` 는 줄을 `awaiting` 으로 만들고 `{taken: false, reason}` 은 줄을 `the agent did not take the line` 과 함께 `stuck` 으로 멈춘다. 받음을 밝히지 않는 답은 아래 이벤트에 판정을 맡긴다.
 2. **수신**: 에이전트가 줄을 받는다. 대기열에 둔 프롬프트(meta 값의 `queue`)나 대화의 프롬프트로. 줄은 `awaiting` 이다.
 3. **프롬프트**: 같은 글의 프롬프트가 대화에 나타나고, 줄은 대기열을 떠난다.
 

@@ -131,9 +131,20 @@ export function createInputQueue(deps: QueueDeps): InputQueue {
     next.turn = screen?.working === true;
     next.boxed = screen?.box === true;
     changed();
-    deps.submit(next.text, next).then(() => {
-      // The take may have arrived before the submit answered; else the line waits for the next observation.
-      if (next.state === "injecting" && entries.includes(next)) next.sent = true;
+    deps.submit(next.text, next).then((answer: unknown) => {
+      if (next.state !== "injecting" || !entries.includes(next)) return;
+      // The answer of the submit decides the take when it names it, whatever the order in which the turn end and the answer arrive:
+      // taken goes on to the prompt, and not taken stops the line for the person.
+      const taken = typeof answer === "object" && answer !== null ? (answer as { taken?: unknown }).taken : undefined;
+      if (taken === true || taken === false) {
+        next.state = taken ? "awaiting" : "stuck";
+        next.reason = taken ? null : NOT_TAKEN;
+        changed();
+        drain();
+        return;
+      }
+      // An answer that names no take: the take may have arrived before the submit answered; else the line waits for the next observation.
+      next.sent = true;
     }, (error: unknown) => {
       if (next.state !== "injecting" || !entries.includes(next)) return;
       const text = error instanceof Error ? error.message : String(error);

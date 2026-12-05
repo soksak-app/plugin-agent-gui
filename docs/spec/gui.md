@@ -116,7 +116,7 @@ A subagent call shows its type, its description and whether it runs in the backg
 
 A line that the person sends enters the input queue of the GUI (`src/input-queue.ts`) and passes three layers:
 
-1. **Submit**: `agents.session.submit` types the line into the session. The line is `injecting`.
+1. **Submit**: `agents.session.submit` types the line into the session. The line is `injecting`. When the answer of the submit names the take, `{taken: true}` makes the line `awaiting` and `{taken: false, reason}` stops it as `stuck` with `the agent did not take the line`, whatever the order in which the end of the turn and the answer arrive; an answer that names no take leaves the decision to the events below.
 2. **Take**: the agent holds the line, as a prompt that it queued (the `queue` of the meta values) or as a prompt of the conversation. The line is `awaiting`.
 3. **Prompt**: a prompt with the same text appears in the conversation, and the line leaves the queue.
 

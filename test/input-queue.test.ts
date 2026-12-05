@@ -3,8 +3,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createInputQueue, type Line } from "../src/input-queue";
 
-function setup({ blocked = false, fail = 0 } = {}) {
+function setup({ blocked = false, fail = 0, answers = [] as unknown[] } = {}) {
   const submits: string[] = [];
+  // The answers of the submits in their order, which a deferred answer resolves later: undefined answers at once with nothing.
+  const pending: ((value: unknown) => void)[] = [];
   let failures = fail;
   const state = { blocked, lines: [] as Line[] };
   const queue = createInputQueue({
@@ -14,6 +16,9 @@ function setup({ blocked = false, fail = 0 } = {}) {
         failures -= 1;
         throw new Error("tab t shows no owned session");
       }
+      const answer = answers.shift();
+      if (answer === "deferred") return new Promise((resolve) => pending.push(resolve));
+      return answer;
     },
     blocked: () => state.blocked,
     changed: (lines) => { state.lines = lines; },
@@ -22,10 +27,32 @@ function setup({ blocked = false, fail = 0 } = {}) {
   const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
   // The screen of the agent: working on a turn or not, a box or none, the text of the input line.
   const screen = (working: boolean, input: string | null, box = false) => queue.observe({ screen: { working, box, input } });
-  return { queue, submits, state, settle, screen };
+  return { queue, submits, state, settle, screen, pending };
 }
 
 describe("input queue", () => {
+  it("stops a line as stuck when its submit answers not taken, also after the turn end was seen before the answer", async () => {
+    const { queue, submits, state, settle, screen, pending } = setup({ answers: ["deferred", undefined] });
+    queue.enqueue("one");
+    queue.enqueue("two");
+    screen(true, "");
+    screen(false, "one");
+    expect(state.lines[0].state).toBe("injecting");
+    pending.shift()?.({ taken: false, reason: "the input line still holds the line at idle" });
+    await settle();
+    expect(state.lines[0]).toEqual({ text: "one", state: "stuck", reason: "the agent did not take the line" });
+    expect(submits).toEqual(["one", "two"]);
+  });
+
+  it("marks a line taken when its submit answers taken, before any prompt shows it", async () => {
+    const { queue, submits, state, settle } = setup({ answers: [{ taken: true }] });
+    queue.enqueue("one");
+    queue.enqueue("two");
+    await settle();
+    expect(state.lines[0].state).toBe("awaiting");
+    expect(submits).toEqual(["one", "two"]);
+  });
+
   it("submits a line (L1), marks it taken when the agent queues it (L2) and removes it at its prompt (L3)", async () => {
     const { queue, submits, state, settle } = setup();
     queue.enqueue("  hello   world ");
