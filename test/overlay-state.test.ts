@@ -85,4 +85,23 @@ describe("overlay state", () => {
     expect(page.status().total).toBe(full.total);
     expect(root.querySelectorAll('[data-source="terminal"]')).toHaveLength(0);
   });
+
+  it("drops a state of an older format, whose marks of the terminal may be wrong, and writes the state anew without an error", async () => {
+    const { root, port, page } = openLook(look());
+    // core refuses a stored state of another format than the declaration names (core: Overlay state of the plugins specification).
+    port.answer("overlay.state.read", () => { throw new Error("tab overlay overlay/t/agent-gui.gui state format 1 is not 2"); });
+    port.emit("core.grid", gridWith());
+    await page.ready;
+    await settle();
+    expect(page.status().error).toBeNull();
+    expect(root.querySelector(".read-error")).toBeNull();
+    expect(root.querySelectorAll('[data-source="terminal"]')).toHaveLength(0);
+    await page.commands["agent-gui.panel"]({ open: false });
+    expect((port.stored() as any).panel).toBe(false);
+  });
+
+  it("declares the overlay state of the format that records only marks after the start of the view", async () => {
+    const manifest = (await import("../plugin.json")).default as any;
+    expect(manifest.tabOverlays[0].state).toEqual({ format: 2, maxBytes: 65536 });
+  });
 });

@@ -21,7 +21,7 @@
         "page": "ui/gui.html"
       },
       "state": {
-        "format": 1,
+        "format": 2,
         "maxBytes": 65536
       }
     }

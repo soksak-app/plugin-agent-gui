@@ -26,7 +26,7 @@ describe("plugin.json", () => {
   });
 
   it("declares the tab overlay GUI over the terminal tabs of an agent app, drawn by the page ui/gui.html", () => {
-    expect(manifest.tabOverlays).toEqual([{ id: "gui", label: "GUI", on: { category: "terminal", apps: ["claude-code", "codex"] }, state: { format: 1, maxBytes: 65536 }, composition: { kind: "view", page: "ui/gui.html" } }]);
+    expect(manifest.tabOverlays).toEqual([{ id: "gui", label: "GUI", on: { category: "terminal", apps: ["claude-code", "codex"] }, state: { format: 2, maxBytes: 65536 }, composition: { kind: "view", page: "ui/gui.html" } }]);
     expect(manifest.tabOverlays[0].on.apps).toEqual(Object.keys(AGENT_APPS));
     expect(manifest.requires).toContain(manifest.tabOverlays[0].on.category);
   });

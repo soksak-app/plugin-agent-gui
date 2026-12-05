@@ -35,7 +35,10 @@ export interface ViewStatus {
   error: string | null;
 }
 
-/** The overlay state of the GUI (docs/spec/gui.md#overlay-state), format 1: what a reloaded view shows again. */
+/**
+ * The overlay state of the GUI (docs/spec/gui.md#overlay-state), format 2: what a reloaded view shows again. Format 1 recorded marks of
+ * prompts typed in the terminal that a reloaded view gave its history; core refuses a state of it, and the GUI drops it.
+ */
 export interface SavedState {
   draft: string;
   queue: Line[];
@@ -415,7 +418,10 @@ export function startPage({ port, ui, root, tab, now = () => Date.now(), wide = 
     if (Array.isArray(state.queue)) queue.restore(state.queue);
     draw(follower.view());
   }).catch((reason) => {
-    follower.fail(`보관한 상태를 읽지 못했다: ${reason instanceof Error ? reason.message : String(reason)}`);
+    const text = reason instanceof Error ? reason.message : String(reason);
+    // A state of an older format may hold marks that its build recorded wrongly: it is dropped, and the next change writes the state anew.
+    if (/ state format \S+ is not \S+$/u.test(text)) return;
+    follower.fail(`보관한 상태를 읽지 못했다: ${forPerson(text)}`);
   }).finally(() => { restored = true; });
 
   const stops = [

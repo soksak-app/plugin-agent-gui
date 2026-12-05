@@ -35,7 +35,7 @@ GUI 는 터미널 탭에서 도는 에이전트 세션의 대화를 core 의 탭
 `plugin.json` 은 core 매니페스트의 멤버 `tabOverlays` 로 탭 오버레이 `agent-gui.gui` 를 선언한다.
 
 ```json
-"tabOverlays": [{ "id": "gui", "label": "GUI", "on": { "category": "terminal", "apps": ["claude-code", "codex"] }, "state": { "format": 1, "maxBytes": 65536 }, "composition": { "kind": "view", "page": "ui/gui.html" } }]
+"tabOverlays": [{ "id": "gui", "label": "GUI", "on": { "category": "terminal", "apps": ["claude-code", "codex"] }, "state": { "format": 2, "maxBytes": 65536 }, "composition": { "kind": "view", "page": "ui/gui.html" } }]
 ```
 
 core 는 범주 `terminal` 플러그인의 탭 중 프로그램 상태가 `claude-code` 나 `codex`, 곧 [자동 GUI](#자동-gui)의 에이전트 앱(`src/auto-gui.ts` 의 `AGENT_APPS`)을 담은 모든 탭에, 애플리케이션이나 사람이 고른 사이드바와 상관없이, 이 플러그인의 페이지가 돌지 않아도 오버레이를 준다. 그런 탭의 카드 머리는 토글 `GUI`(element `core.tab.overlay`)를 그리고, 누르면 `core.tab.overlay {tab, overlay: "agent-gui.gui", shown}` 이 돈다. `core.grid` 는 탭의 `overlays` 에 오버레이와 보이는지를 알린다. 처음 보일 때 표면 `overlay/<tab>/agent-gui.gui` 가 생기고, 그 시작 값의 `params` `{tab}` 이 GUI 가 사는 내내 따라가는 터미널 탭이다(`src/main.ts`). 오버레이는 탭이 사는 동안 산다. 숨겨도 view 는 남고, 열린 오버레이는 탭의 프로그램 상태가 바뀌어도 탭의 오버레이로 남으므로, 같은 탭에서 끝났다가 다시 시작한 에이전트는 GUI 를 그대로 가진다([전환](#전환)). 보이는 오버레이는 탭의 자리를 차지하고, 탭은 카드의 보이는 탭으로 남는다.
@@ -171,7 +171,7 @@ GUI 의 줄이 나타내지 않는 세션의 새 프롬프트는 터미널 탭�
 
 ## 오버레이 상태
 
-탭 오버레이는 `state` `{format: 1, maxBytes: 65536}` 을 선언하고(core 의 플러그인 명세의 Overlay state), GUI 는 다시 불러온 view 가 다시 보이는 것을 거기에 지닌다. `{draft, queue, panel, folds, terminal}`, 곧 입력 칸의 글, 입력 대기열의 줄, 패널을 보이거나 숨긴 사람의 선택(view 의 폭이 정하는 동안은 `null`), 사람이 정한 각 접기의 상태(키별), `터미널에서 입력` 으로 표시한 마지막 200 사용자 항목. view 는 시작할 때 `overlay.state.read` 로 읽고 바뀔 때마다 `overlay.state.write` 로 쓴다. 몰려오는 초안의 변경은 마지막 변경 300 ms 뒤에, 그 밖의 변경은 밀린 것과 함께 바로 쓴다. view 를 다시 불러오면 페이지는 예고 없이 끝나기 때문이다. 되살린 대기열의 줄 가운데 수신을 기다리던 줄은 다시 기다리고, view 가 끝날 때 입력 중이던 줄은 에이전트에 닿았을 수도 아닐 수도 있으므로 `보내는 중에 GUI 가 다시 열렸다` 와 함께 `stuck` 이며, 보류된 줄은 보류로 남는다. 거절된 읽기는 오류 줄 `보관한 상태를 읽지 못했다: <글>` 이다.
+탭 오버레이는 `state` `{format: 2, maxBytes: 65536}` 을 선언하고(core 의 플러그인 명세의 Overlay state), GUI 는 다시 불러온 view 가 다시 보이는 것을 거기에 지닌다. `{draft, queue, panel, folds, terminal}`, 곧 입력 칸의 글, 입력 대기열의 줄, 패널을 보이거나 숨긴 사람의 선택(view 의 폭이 정하는 동안은 `null`), 사람이 정한 각 접기의 상태(키별), `터미널에서 입력` 으로 표시한 마지막 200 사용자 항목. view 는 시작할 때 `overlay.state.read` 로 읽고 바뀔 때마다 `overlay.state.write` 로 쓴다. 몰려오는 초안의 변경은 마지막 변경 300 ms 뒤에, 그 밖의 변경은 밀린 것과 함께 바로 쓴다. view 를 다시 불러오면 페이지는 예고 없이 끝나기 때문이다. 되살린 대기열의 줄 가운데 수신을 기다리던 줄은 다시 기다리고, view 가 끝날 때 입력 중이던 줄은 에이전트에 닿았을 수도 아닐 수도 있으므로 `보내는 중에 GUI 가 다시 열렸다` 와 함께 `stuck` 이며, 보류된 줄은 보류로 남는다. 상태의 뜻이 바뀌면 형식도 바뀐다. 형식 1 은 다시 불러온 view 가 기록에 붙인 `터미널에서 입력` 표시를 담았으므로(G60), core 가 `tab overlay <surface> state format <found> is not <format>` 으로 거절하는 다른 형식의 저장된 상태는 오류 없이 버리고, 다음 변경이 상태를 새로 쓴다. 그 밖의 거절된 읽기는 오류 줄 `보관한 상태를 읽지 못했다: <글>` 이다.
 
 ## 재개
 
