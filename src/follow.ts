@@ -35,6 +35,13 @@ export interface SessionView {
   pending?: boolean;
 }
 
+/** Whether two items are the same item of a session: the same kind with the same identifier, or for an item without one the same time. */
+function sameItem(a: Item | undefined, b: Item | undefined): boolean {
+  if (a === undefined || b === undefined || a.kind !== b.kind) return false;
+  if ("id" in a && "id" in b) return a.id === b.id;
+  return a.time === b.time && (a.kind !== "system" || (b.kind === "system" && a.subtype === b.subtype));
+}
+
 export interface Follower {
   view(): SessionView;
   /** Reads the session again; a call while a read runs makes one more read after it. */
@@ -106,18 +113,24 @@ export function createFollower({ port, tab, changed, window = WINDOW }: { port: 
       loaded = true;
     }
     let from = resume();
+    // The read takes the last loaded item before from again, to see that the loaded items are still the history of the session.
+    let check = from > view.start ? from - 1 : null;
     for (;;) {
-      const page = await read(from, READ_MAX);
-      // A new session of the tab, such as after a clear, or a session that is shorter than the loaded items starts over.
-      if (page.session !== view.session || page.total < view.start + view.items.length) {
+      const page = await read(check ?? from, READ_MAX);
+      // A new session of the tab, such as after a clear, a session that is shorter than the loaded items, or a session whose item before
+      // the read is not the loaded one, such as one whose reader placed a notice among its earlier records, starts over.
+      const kept = check === null || (page.from === check && sameItem(page.items[0], view.items[check - view.start]));
+      if (page.session !== view.session || page.total < view.start + view.items.length || !kept) {
         reset(page.session, page.total);
         from = view.start;
+        check = null;
         continue;
       }
       view.kind = page.kind;
       view.title = page.title;
       view.total = page.total;
       place(page.from, page.items, page.tools);
+      check = null;
       if (page.items.length === 0 || page.next >= page.total) break;
       from = page.next;
     }

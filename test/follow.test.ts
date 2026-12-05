@@ -29,7 +29,7 @@ describe("following", () => {
     expect(view.meta?.model).toBe("claude-haiku-5-5");
   });
 
-  it("reads again from the end of the loaded items when the row of the tab changes, and not for the same row", async () => {
+  it("reads again from the last loaded item when the row of the tab changes, and not for the same row", async () => {
     const { port, follower } = setup("Use the Bash tool");
     port.emit("core.grid", gridWith());
     await settle();
@@ -39,7 +39,8 @@ describe("following", () => {
     port.calls.length = 0;
     port.emit("agents.session.list", row(after("Run `sleep 8")));
     await settle();
-    expect(reads(port)).toEqual([[14, 1000]]);
+    // The read takes the last loaded item again, to see that the loaded items are still the history of the session.
+    expect(reads(port)).toEqual([[13, 1000]]);
     expect(follower.view().items).toHaveLength(31);
     port.calls.length = 0;
     port.emit("agents.session.list", row(after("Run `sleep 8")));
@@ -62,7 +63,7 @@ describe("following", () => {
     port.calls.length = 0;
     port.emit("core.grid", gridWith());
     await settle();
-    expect(reads(port)).toEqual([[bash, 1000]]);
+    expect(reads(port)).toEqual([[bash - 1, 1000]]);
     expect(follower.view().tools[id].state).toBe("done");
   });
 
