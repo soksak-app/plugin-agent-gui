@@ -2,6 +2,12 @@
 
 [English](CHANGELOG.md)
 
+## 0.0.7
+
+- G34: GUI 는 자기 탭이 아니라 claude-code 와 codex 의 터미널 탭 위의 탭 오버레이 `agent-gui.gui` 이고, core 가 카드 머리에 그리는 토글 `GUI` 가 보이고 숨긴다. 탭이 사는 동안 살고, 그 탭에서 끝났다가 다시 시작한 에이전트를 따라가며, `agents.session.resume {kind, session, cwd, home, tab}` 으로 같은 탭에서 세션을 재개하고, 자동 GUI 는 `core.tab.overlay` 로 보인다. `agent-gui.show`, `agent-gui.resume.open`, 탭 액션, TUI 버튼, 탭 상태, 설정 `terminalPlugin` 은 없어졌다.
+- G35: 턴의 중단은 사람의 프롬프트가 아니라 이유를 담은 `중단됨` 행으로, 그 뒤의 턴은 `턴 중단됨` 으로 그린다.
+- G36: 버전 0.0.7 을 출시한다. core `^0.0.74` 와 플러그인 API 0.0.74, agents 플러그인 `>=0.0.21` 용이다.
+
 ## 0.0.6
 
 - G30: 터미널 탭의 에이전트가 끝난 뒤 GUI 탭은 아무것도 읽지 않고 오류를 보이지 않는다. 끝남 줄이 끝을 알리고 대화는 남는다.

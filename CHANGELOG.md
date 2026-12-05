@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.0.7
+
+- G34: The GUI is the tab overlay `agent-gui.gui` over the terminal tabs of claude-code and codex, shown and hidden by the toggle `GUI` that core draws in the head of the card, instead of a tab of its own. It lives as long as its tab, follows an agent that exits and starts again there, resumes a session in the same tab with `agents.session.resume {kind, session, cwd, home, tab}`, and the auto GUI shows it with `core.tab.overlay`. `agent-gui.show`, `agent-gui.resume.open`, the tab action, the TUI button, the tab state and the setting `terminalPlugin` are removed.
+- G35: An interrupt of a turn is drawn as the row `중단됨` with its reason and the turn after it as `턴 중단됨`, not as a prompt of the person.
+- G36: Version 0.0.7 is released, for core `^0.0.74` with the plugin API 0.0.74 and the agents plugin `>=0.0.21`.
+
 ## 0.0.6
 
 - G30: After the agent of the terminal tab ended, the GUI tab reads nothing and shows no error; the ended line states the end and the conversation stays.
