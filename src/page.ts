@@ -11,7 +11,7 @@ import { CONVERSATION_CSS, createConversation } from "./conversation";
 import { PANEL_CSS, drawPanel } from "./panel";
 import { AGENT_APPS } from "./auto-gui";
 import { joins, normalize } from "./input-queue";
-import { WAIT_CSS, drawWait, waitOf, type Choice, type WaitKind } from "./wait";
+import { WAIT_CSS, drawWait, refusalLine, waitOf, type Choice, type WaitKind } from "./wait";
 import { resumeOf } from "./resume";
 import { forPerson } from "./person";
 
@@ -255,6 +255,8 @@ export function startPage({ port, root, tab, now = () => Date.now() }: {
   let waitKey: string | null = null;
   let choices: Choice[] | null = null;
   let refused: string | null = null;
+  // The line of a refused answer, until the next answer or the next wait.
+  let answerRefused: string | null = null;
   function showWait(view: SessionView): void {
     const wait = waitOf(view);
     const key = wait === null ? null : `${wait.kind}:${wait.tool?.id ?? ""}:${view.total}`;
@@ -264,10 +266,11 @@ export function startPage({ port, root, tab, now = () => Date.now() }: {
       waitKey = key;
       choices = null;
       refused = null;
+      answerRefused = null;
       // Every wait reads the choices: a wait that no call names, such as without the relay of the agents plugin, may still show a list.
       if (wait !== null) void readChoices(key);
     }
-    drawWait(waitCard, wait, choices, refused);
+    drawWait(waitCard, wait, choices, refused, answerRefused);
   }
   async function readChoices(key: string | null): Promise<void> {
     try {
@@ -278,7 +281,7 @@ export function startPage({ port, root, tab, now = () => Date.now() }: {
       if (key !== waitKey) return;
       refused = error instanceof Error ? error.message : String(error);
     }
-    drawWait(waitCard, waitOf(follower.view()), choices, refused);
+    drawWait(waitCard, waitOf(follower.view()), choices, refused, answerRefused);
   }
 
   function draw(view: SessionView): void {
@@ -349,6 +352,34 @@ export function startPage({ port, root, tab, now = () => Date.now() }: {
     port.watch("agents.session.list", (value) => follower.rows(value)),
   ];
 
+  // The question that the GUI shows, as the agents plugin read it from the screen; null while it read none.
+  const expectOf = (): { title: string | null; question: string | null } | null => {
+    const wait = follower.view().meta?.wait ?? null;
+    return wait === null || wait === undefined || (wait.title === undefined && wait.question === undefined) ? null : { title: wait.title ?? null, question: wait.question ?? null };
+  };
+  // Runs an answer; a refusal is the line of the card for the person, and a question that changed or a choice that the screen does not show
+  // reads the session and the choices again.
+  async function answered(call: () => Promise<unknown>): Promise<null> {
+    try {
+      await call();
+    } catch (reason) {
+      const text = reason instanceof Error ? reason.message : String(reason);
+      answerRefused = refusalLine(text);
+      if (/changed before the answer|has no choice \d+|choice \d+ of tab \S+ reads/u.test(text)) {
+        choices = null;
+        void readChoices(waitKey);
+        void follower.refresh();
+      }
+      drawWait(waitCard, waitOf(follower.view()), choices, refused, answerRefused);
+      throw reason;
+    }
+    answerRefused = null;
+    // The screen may ask the next question of the same call; the choices are read again.
+    choices = null;
+    void readChoices(waitKey);
+    return null;
+  }
+
   return {
     commands: {
       // The terminal of the tab: the GUI hides itself over its tab, as the toggle of core does.
@@ -391,11 +422,21 @@ export function startPage({ port, root, tab, now = () => Date.now() }: {
       },
       "agent-gui.answer": async ({ index, text }) => {
         if (!Number.isInteger(index)) throw new Error("index must be the index of a choice");
-        await port.call("agents.session.answer", text === undefined ? { tab, index } : { tab, index, text });
-        // The screen may ask the next question of the same call; the choices are read again.
-        choices = null;
-        void readChoices(waitKey);
-        return null;
+        const screen = expectOf();
+        // With the question that the agents plugin read from the screen, the answer names it, so a question that changed is refused.
+        return answered(() => screen !== null
+          ? port.call("agents.session.respond", { tab, action: "choose", index, ...(text === undefined ? {} : { text }), expect: screen })
+          : port.call("agents.session.answer", text === undefined ? { tab, index } : { tab, index, text }));
+      },
+      "agent-gui.respond": async ({ action, index, text, key }) => {
+        if (typeof action !== "string" || action === "") throw new Error("action must name an action of the question");
+        const params: Record<string, unknown> = { tab, action };
+        if (index !== undefined) params.index = index;
+        if (text !== undefined) params.text = text;
+        if (key !== undefined) params.key = key;
+        const screen = expectOf();
+        if (screen !== null) params.expect = screen;
+        return answered(() => port.call("agents.session.respond", params));
       },
       "agent-gui.stop": async () => {
         try {

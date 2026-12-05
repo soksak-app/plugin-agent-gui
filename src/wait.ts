@@ -110,7 +110,7 @@ function body(wait: Wait, choices: Choice[] | null): Node[] {
  * Draws the card of the wait: its title and body, a button for each choice and the button to the terminal tab. choices is null while
  * agents.session.choices did not answer, and refused holds the text of its refusal.
  */
-export function drawWait(card: HTMLElement, wait: Wait | null, choices: Choice[] | null, refused: string | null): void {
+export function drawWait(card: HTMLElement, wait: Wait | null, choices: Choice[] | null, refused: string | null, answer: string | null = null): void {
   card.hidden = wait === null;
   if (wait === null) {
     card.replaceChildren();
@@ -122,11 +122,23 @@ export function drawWait(card: HTMLElement, wait: Wait | null, choices: Choice[]
     if (choice.current) button.dataset.current = "";
     return button;
   });
-  const note = refused !== null ? `선택지를 읽지 못했다: ${forPerson(refused)}` : wait.kind !== "other" && choices !== null && choices.length === 0 ? "화면에 선택지가 없다." : null;
+  const note = answer !== null ? answer : refused !== null ? `선택지를 읽지 못했다: ${forPerson(refused)}` : wait.kind !== "other" && choices !== null && choices.length === 0 ? "화면에 선택지가 없다." : null;
   card.replaceChildren(
     el("div", { class: "wait-title" }, wait.kind === "other" && buttons.length > 0 ? "응답 필요" : TITLES[wait.kind]),
     el("div", { class: "wait-body" }, ...body(wait, choices)),
     el("div", { class: "choices" }, ...buttons, control(el("button", { type: "button" }, "터미널에서 답하기"), "agent-gui.tui", "agent-gui.wait.terminal")),
     ...(note === null ? [] : [el("div", { class: "note" }, note)]),
   );
+}
+
+/** The line for the person of a refusal of agents.session.respond or agents.session.answer, which names no tab. */
+export function refusalLine(text: string): string {
+  if (/shows no (question|list) to answer/u.test(text)) return "화면에 답할 질문이 없다.";
+  if (/changed before the answer/u.test(text)) return "질문이 바뀌었다. 새 질문을 다시 읽었다.";
+  if (/has no choice \d+|choice \d+ of tab \S+ reads/u.test(text)) return "그 선택지가 화면에 없다. 선택지를 다시 읽었다.";
+  if (/offers no /u.test(text)) return "화면이 그 동작을 받지 않는다.";
+  if (/takes no text/u.test(text)) return "그 선택지는 글을 받지 않는다.";
+  if (/text field of tab \S+ reads/u.test(text)) return "입력란의 글이 보낸 글과 다르다.";
+  if (/is still shown after/u.test(text)) return "답한 뒤에도 질문이 그대로다.";
+  return forPerson(text);
 }

@@ -427,7 +427,7 @@
       },
       {
         "name": "agent-gui.answer",
-        "description": "Answers the wait of the program with the choice index that agents.session.choices listed, through agents.session.answer {tab, index, text}; text, when given, must equal the text of the choice on the screen. Returns null.",
+        "description": "Answers the wait of the program with the choice index of the screen. While the meta values name the question that the agents plugin read from the screen, it calls agents.session.respond {tab, action: \"choose\", index, text, expect: {title, question}}, so a question that changed is refused; else agents.session.answer {tab, index, text}. text, when given, must equal the text of the choice on the screen. A refusal is the line of the card for the person. Returns null.",
         "params": {
           "type": "object",
           "properties": {
@@ -440,6 +440,33 @@
           },
           "required": [
             "index"
+          ]
+        },
+        "result": {
+          "type": "null"
+        }
+      },
+      {
+        "name": "agent-gui.respond",
+        "description": "Answers the wait of the program with an action of its screen through agents.session.respond {tab, action, index, text, key, expect: {title, question}}: amend with the index of a choice and a text, text for a text field, cancel, or key with a key that the keys row lists. A refusal is the line of the card for the person; a question that changed reads the session again. Returns null.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string"
+            },
+            "index": {
+              "type": "integer"
+            },
+            "text": {
+              "type": "string"
+            },
+            "key": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action"
           ]
         },
         "result": {

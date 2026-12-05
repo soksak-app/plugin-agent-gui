@@ -97,6 +97,14 @@ export interface RelayedWait {
   kind: string;
   tool: string | null;
   message: string | null;
+  /** What the agents plugin reads of the box of the question on the screen: its title, its question, its rows, its choices, its input and
+   * the actions of its keys row (choose for Enter, amend for Tab, cancel for Esc, key for another key). */
+  title?: string | null;
+  question?: string | null;
+  lines?: string[];
+  choices?: Array<{ index: number; text: string; current: boolean }>;
+  input?: { kind: "choice" } | { kind: "text"; index: number | null; placeholder: string | null; text: string } | null;
+  actions?: Array<{ action: string; key: string; label: string }>;
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === "object" && !Array.isArray(value);
