@@ -130,6 +130,7 @@ const DRAFT_DELAY = 300;
 /** The milliseconds after the last edit of the field before the draft replaces the input line of the terminal. */
 const DRAFT_SHARE = 400;
 // The reads of the wait after an answer, and the milliseconds between them, until the screen shows the next box: about two seconds.
+// Timed reads stand only until the rows of agents.session.list carry the identity of the box of the screen; G71 replaces them with the row.
 const NEXT_BOX_READS = 8;
 const NEXT_BOX_GAP = 250;
 
