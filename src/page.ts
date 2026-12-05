@@ -243,8 +243,9 @@ export function startPage({ port, root, tab, now = () => Date.now() }: {
   function showWait(view: SessionView): void {
     const wait = waitOf(view);
     const key = wait === null ? null : `${wait.kind}:${wait.tool?.id ?? ""}:${view.total}`;
-    // A wait before the first read of the session names no call yet; the choices are read once the session is read.
-    if (key !== waitKey && (wait === null || view.session !== null)) {
+    // A wait before the first read of the session names no call yet; the choices are read once the session is read, or once the agents
+    // plugin answered that it has no session to read yet, such as for a question that the agent app asks before it writes its session.
+    if (key !== waitKey && (wait === null || view.session !== null || view.pending === true)) {
       waitKey = key;
       choices = null;
       refused = null;

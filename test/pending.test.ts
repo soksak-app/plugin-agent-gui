@@ -35,6 +35,24 @@ describe("session not read yet", () => {
     expect(root.querySelectorAll('[data-expose="agent-gui.row"]').length).toBe(look.page!.items.length);
   });
 
+  it("reads and answers the choices of a question that the agent app asks before its session, such as the trust of the folder", async () => {
+    // The question that Claude Code asks at its start in a new folder, before it writes its session; agents.session.choices reads it from the screen.
+    const choices = [{ index: 0, text: "No, exit", current: true }, { index: 1, text: "Yes, I trust this folder", current: false }];
+    const { root, port } = openLook(null);
+    port.answer("agents.session.choices", () => choices);
+    port.answer("agents.session.answer", () => null);
+    port.emit("core.grid", gridWith({ state: "blocked", pid: 1, app: "claude-code" }));
+    port.emit("agents.session.list", [{ tab: "t", kind: "claude", session: null, title: null, state: "waiting" }]);
+    await settle();
+    await settle();
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-expose="agent-gui.wait.choice"]')];
+    expect(buttons.map((button) => button.textContent)).toEqual(["No, exit", "Yes, I trust this folder"]);
+    expect(root.querySelector<HTMLElement>('[data-expose="agent-gui.wait"] .wait-title')!.textContent).toBe("응답 필요");
+    buttons[1].click();
+    await settle();
+    expect(port.calls.find((call) => call.name === "agents.session.answer")?.params).toEqual({ tab: "t", index: 1, text: "Yes, I trust this folder" });
+  });
+
   it("states a tab that the agents plugin does not follow yet in the same way", async () => {
     const { root, page, port } = openLook(null);
     port.answer("agents.session.read", () => { throw new Error("tab t runs no agent of a known kind"); });
