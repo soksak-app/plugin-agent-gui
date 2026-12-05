@@ -171,4 +171,11 @@ describe("waits of the screen", () => {
     await settle();
     expect(box.root.querySelector('[data-expose="agent-gui.wait"] .description')?.textContent ?? "").not.toContain("Waiting for you to sign in");
   });
+
+  it("draws no choice of the menu of /mcp, whose columns the screen pads, in the description", async () => {
+    const { card } = await waiting("claude-mcp-menu-signin");
+    const description = card.querySelector(".description")?.textContent ?? "";
+    expect(description).not.toContain("easel");
+    expect(description).not.toContain("needs sign-in");
+  });
 });

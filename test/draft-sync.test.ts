@@ -7,6 +7,11 @@ import { describe, expect, it } from "vitest";
 import { gridWith, settle } from "./mock-port";
 import { openLook } from "./open-page";
 import { after, type Look } from "./replay";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const waits = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "fixtures", "waits-agents.json"), "utf8")).waits;
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -112,5 +117,26 @@ describe("draft of the input line", () => {
     port.emit("agents.session.list", [{ tab: "t", input: { text: "" }, last: "menu" }]);
     await settle();
     expect(root.querySelectorAll('[data-expose="agent-gui.queue.chip"]').length).toBe(0);
+  });
+
+  it("takes a command line such as /mcp once the box that it opens stands in place of the input line, and holds the next line under it", async () => {
+    const { port, type, root } = await opened("");
+    port.answer("agents.session.draft", ({ tab, text }) => ({ tab, text }));
+    type("/mcp");
+    root.querySelector<HTMLButtonElement>('[data-expose="agent-gui.send"]')!.click();
+    await settle();
+    const menu = withInput(null);
+    menu.meta!.wait = waits["claude-mcp-menu-signin"];
+    port.show(menu);
+    port.emit("agents.session.list", [{ tab: "t", input: null, last: "menu" }]);
+    await settle();
+    await settle();
+    const chips = () => [...root.querySelectorAll('[data-expose="agent-gui.queue.chip"]')].map((chip) => chip.textContent);
+    expect(chips()).toEqual([]);
+    const submits = port.calls.filter((call) => call.name === "agents.session.submit").length;
+    type("next");
+    root.querySelector<HTMLButtonElement>('[data-expose="agent-gui.send"]')!.click();
+    await settle();
+    expect(port.calls.filter((call) => call.name === "agents.session.submit").length).toBe(submits);
   });
 });

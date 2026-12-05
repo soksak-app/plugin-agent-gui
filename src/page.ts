@@ -411,6 +411,8 @@ export function startPage({ port, ui, root, tab, now = () => Date.now(), wide = 
     if (line === undefined) return;
     if (line === null) {
       seen_line = null;
+      // A box that stands in place of the input line, such as the menu that /mcp opens, took the command line.
+      if (waitOf(view)?.relayed != null) queue.commandsTaken();
       return;
     }
     seen_line = line.text;
@@ -443,7 +445,8 @@ export function startPage({ port, ui, root, tab, now = () => Date.now(), wide = 
       }
       return port.call("agents.session.submit", { tab, text });
     },
-    blocked: () => follower.view().program?.state === "blocked",
+    // A box of the screen holds the lines also while the program state stays idle, as claude keeps it under the menus of /mcp.
+    blocked: () => follower.view().program?.state === "blocked" || waitOf(follower.view()) !== null,
     changed: () => {
       drawChips();
       publish();

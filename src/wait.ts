@@ -135,12 +135,14 @@ export function waitView(wait: Wait, choices: Choice[] | null, refused: string |
   // A wait that no call names, such as a question of the agent app at its start, a form or the sign-in of an MCP server: the title and the
   // rows of the box of its screen, without the rows that the card draws apart: its question, its choices, its keys, its addresses and the
   // rows of its form.
-  const drawn = new Set([screen?.title ?? "", screen?.question ?? "", ...read.map((choice) => choice.text)].map((line) => line.trim()));
+  // The screen pads the columns of a row, such as `✔ easel              1 tool`, which the agents plugin reads as `✔ easel 1 tool`.
+  const plain = (line: string) => line.trim().replace(/\s+/gu, " ");
+  const drawn = new Set([screen?.title ?? "", screen?.question ?? "", ...read.map((choice) => choice.text)].map(plain));
   const labels = keys.map((action) => action.label).filter((label) => label !== "");
   const joined = links.join(" ");
   // A row of buttons, such as `❯ Accept    Decline`, is its choices.
-  const buttons = (line: string) => { const words = line.replace(/^[›❯>]\s*/u, "").split(/\s{2,}/u); return words.length > 1 && words.every((word) => drawn.has(word.trim())); };
-  const rows = formView !== null ? [] : (screen?.lines ?? []).map((line) => line.trim()).filter((line) => line !== "" && line !== ">" && !drawn.has(line.replace(/^[›❯>✳✶✻✽✢·*]\s*/u, "")) && !buttons(line)
+  const buttons = (line: string) => { const words = line.replace(/^[›❯>]\s*/u, "").split(/\s{2,}/u); return words.length > 1 && words.every((word) => drawn.has(plain(word))); };
+  const rows = formView !== null ? [] : (screen?.lines ?? []).map((line) => line.trim()).filter((line) => line !== "" && line !== ">" && !drawn.has(plain(line.replace(/^[›❯>✳✶✻✽✢·*]\s*/u, ""))) && !buttons(line)
     && !labels.some((label) => line.includes(label)) && !(line.length > 8 && joined.includes(line)));
   return {
     ...base, title: text(screen?.title) ?? TITLES.other, question: text(screen?.question),
