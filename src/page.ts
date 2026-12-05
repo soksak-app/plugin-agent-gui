@@ -376,7 +376,9 @@ export function startPage({ port, ui, root, tab, now = () => Date.now(), wide = 
     // and that holds no item.
     // A menu or a form of an MCP server is no start question: its card speaks for itself.
     const startQuestion = wait !== null && wait.relayed?.kind !== "mcp" && wait.relayed?.kind !== "elicitation";
-    const empty = view.items.length === 0 && view.start === 0 && runs && (startQuestion || (wait === null && view.session !== null && view.pending !== true && view.error === null))
+    // A screen that the agents plugin cannot read may show a question: no empty state claims what it shows.
+    const screenKnown = typeof view.meta?.screenError !== "string" || view.meta.screenError === "";
+    const empty = view.items.length === 0 && view.start === 0 && runs && screenKnown && (startQuestion || (wait === null && view.session !== null && view.pending !== true && view.error === null))
       ? once("empty", [agentName(view), wait !== null], () => [c.Empty(wait !== null ? `${agentName(view)}가 시작 질문에 답을 기다린다.` : `${agentName(view)}가 첫 입력을 기다린다.`)])[0] as HTMLElement
       : null;
     conversation.draw(view, [empty, waitNode(view)]);

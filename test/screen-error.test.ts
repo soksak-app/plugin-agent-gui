@@ -32,4 +32,19 @@ describe("screen error", () => {
     const none = await withScreenError(null);
     expect(none.root.querySelector('[data-expose="agent-gui.screen-error"]')).toBeNull();
   });
+
+  it("names no tab identifier and claims no first input while the screen cannot be read, as the agent may ask a question there", async () => {
+    const look = structuredClone(after("Say ok."));
+    look.page!.items = [];
+    look.page!.total = 0;
+    (look.meta as any).screenError = "view call runtime.status.watch surface tab-ayrbaa is not a surface of terminal";
+    const { root, port } = openLook(look);
+    port.emit("core.grid", gridWith({ state: "idle", pid: 1, app: "claude-code" }));
+    await settle();
+    await settle();
+    const line = root.querySelector('[data-expose="agent-gui.screen-error"]')!.textContent ?? "";
+    expect(line).not.toContain("tab-ayrbaa");
+    expect(line).toContain("this tab");
+    expect(root.textContent).not.toContain("첫 입력을 기다린다");
+  });
 });
