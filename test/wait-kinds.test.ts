@@ -195,4 +195,26 @@ describe("waits of the screen", () => {
       expect(description).toBe("Browser didn't open? Use the URL below to sign in If the redirect page shows a connection error, paste the URL from your browser's address bar");
     }
   });
+
+  it("reads the wait again until the screen shows the next box, when the box after an answer comes later than the first read", async () => {
+    const { port, root } = await waiting("claude-mcp-menu-signin");
+    port.emit("core.grid", gridWith({ state: "idle", pid: 1, app: "claude-code" }));
+    await settle();
+    // The answer closes the menu; the screen shows no box at first, and the sign-in box a moment later.
+    port.answer("agents.session.respond", (params) => {
+      const none = structuredClone(after("Say ok."));
+      none.meta!.wait = null;
+      port.show(none);
+      setTimeout(() => {
+        const next = structuredClone(after("Say ok."));
+        next.meta!.wait = waits["claude-mcp-signin"];
+        port.show(next);
+      }, 50);
+      return { tab: "t", action: params.action, done: true, screen: { title: "MCP servers", question: null } };
+    });
+    root.querySelector<HTMLButtonElement>('[data-expose="agent-gui.wait.choice"]')!.click();
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await settle();
+    expect(root.querySelector('[data-expose="agent-gui.wait"] .wait-title')?.textContent).toBe("Authenticate with signin");
+  });
 });
