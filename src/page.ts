@@ -399,6 +399,7 @@ export function startPage({ port, ui, root, tab, now = () => Date.now(), wide = 
     if (typeof state.draft === "string" && composer.input.value === "") {
       draft = state.draft;
       composer.input.value = state.draft;
+      composer.fit();
     }
     if (typeof state.panel === "boolean") panelChoice = state.panel;
     if (Array.isArray(state.folds)) for (const entry of state.folds) if (Array.isArray(entry) && typeof entry[0] === "string" && typeof entry[1] === "boolean") folds.set(entry[0], entry[1]);
@@ -460,6 +461,7 @@ export function startPage({ port, ui, root, tab, now = () => Date.now(), wide = 
         // A send of the text of the input empties it; a send from elsewhere keeps the draft of the person.
         if (normalize(composer.input.value) === normalize(line)) {
           composer.input.value = "";
+          composer.fit();
           draft = "";
           save(true);
         }

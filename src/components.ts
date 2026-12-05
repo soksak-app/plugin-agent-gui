@@ -78,6 +78,8 @@ export interface ComposerParts {
   input: HTMLTextAreaElement;
   send: HTMLButtonElement;
   stop: HTMLButtonElement;
+  /** Sets the height of the field to its text, such as after the page set its text. */
+  fit(): void;
 }
 
 /** Creates the components of agent-gui over the kit of the view. */
@@ -402,13 +404,23 @@ export function createComponents(ui: Kit) {
       const input = field.querySelector("textarea")!;
       const stop = ui.Button({ label: "중지", variant: "danger", command: "agent-gui.stop", expose: "agent-gui.stop" });
       const send = ui.Button({ label: "보내기", variant: "primary", command: "agent-gui.send", expose: "agent-gui.send" });
-      input.addEventListener("input", () => typed(input.value));
+      // The field takes the height of its text, which its largest height bounds.
+      const fit = () => {
+        const style = getComputedStyle(input);
+        const borders = (parseFloat(style.borderTopWidth) || 0) + (parseFloat(style.borderBottomWidth) || 0);
+        input.style.height = "";
+        if (input.scrollHeight > input.clientHeight) input.style.height = `${input.scrollHeight + borders}px`;
+      };
+      input.addEventListener("input", () => {
+        fit();
+        typed(input.value);
+      });
       input.addEventListener("keydown", (event) => {
         if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
         event.preventDefault();
         if (input.value.trim() !== "") send.click();
       });
-      return { node: el("div", { class: "g-compose" }, field, stop, send), input, send, stop };
+      return { node: el("div", { class: "g-compose" }, field, stop, send), input, send, stop, fit };
     },
   };
 }

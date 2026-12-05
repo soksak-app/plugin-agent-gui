@@ -72,6 +72,9 @@ body { background: var(--card); }
 .g-compose { display: flex; gap: 8px; align-items: flex-end; }
 .g-compose > :first-child { flex: 1; min-width: 0; }
 .g-compose > .set-btn { flex: none; }
+/* The field grows with its text up to ten lines and then scrolls; it takes no resize grip, because WebKit draws the grip of a scrolling text
+   area twice. */
+.g-compose textarea { resize: none; max-height: calc(var(--size) * 1.45 * 10 + var(--space-1, 4px) * 2); }
 @container (max-width: 359px) {
   .g-sys { flex-direction: column; align-items: stretch; gap: 4px; }
   .g-sys > :first-child { align-self: flex-start; }
