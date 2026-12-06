@@ -4,7 +4,8 @@
 
 ## Unreleased
 
-- G82: The version is 0.0.8, for core `^0.0.76` and the agents plugin `>=0.0.21`, so the release run publishes the work since 0.0.7: the calls drawn with their errors, waits, refusals and permission requests (G37 to G43), the effort and the usage left (G44), the warnings of the screen (G45, G51), the history and the generation of the page (G47, G50), the answers of waits, sign-ins, addresses and forms (G52, G63, G65 to G70), the GUI drawn with the component kit of core (G54), the draft shared with the input line (G62), a screen that agents cannot read (G72, G73), a stuck line decided by events (G74), the take that a submit answers (G76) and the timer reasons (G75, G77). `engines.soksak` stays `^0.0.76`, which accepts core 0.0.76.
+- G83: The dependency of `plugin.json` on the agents plugin is `>=0.0.22`, the first agents version with `agents.session.draft` (A154) and `agents.session.respond` (A147), which the page calls.
+- G82: The version is 0.0.8, for core `^0.0.76` and the agents plugin `>=0.0.22`, so the release run publishes the work since 0.0.7: the calls drawn with their errors, waits, refusals and permission requests (G37 to G43), the effort and the usage left (G44), the warnings of the screen (G45, G51), the history and the generation of the page (G47, G50), the answers of waits, sign-ins, addresses and forms (G52, G63, G65 to G70), the GUI drawn with the component kit of core (G54), the draft shared with the input line (G62), a screen that agents cannot read (G72, G73), a stuck line decided by events (G74), the take that a submit answers (G76) and the timer reasons (G75, G77). `engines.soksak` stays `^0.0.76`, which accepts core 0.0.76.
 - G80: A push to main runs only the checks; a person starts a release with `gh workflow run release.yml -R soksak-app/plugin-agent-gui --ref main`.
 
 ## 0.0.7

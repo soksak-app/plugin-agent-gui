@@ -4,7 +4,8 @@
 
 ## 미출시
 
-- G82: 버전은 core `^0.0.76`과 agents 플러그인 `>=0.0.21`용 0.0.8이므로 릴리즈 실행이 0.0.7 뒤의 작업을 게시한다. 오류, 대기, 거부, 권한 요청과 함께 그린 호출(G37~G43), effort와 남은 사용량(G44), 화면의 경고(G45, G51), 페이지의 기록과 generation(G47, G50), 대기, 로그인, 주소, 폼에 대한 답(G52, G63, G65~G70), core 컴포넌트 키트로 그린 GUI(G54), 입력 줄과 공유하는 초안(G62), agents가 읽지 못하는 화면(G72, G73), 이벤트로 판단하는 멈춘 줄(G74), submit이 답하는 받음(G76), 타이머 이유(G75, G77)다. `engines.soksak`은 core 0.0.76을 받는 `^0.0.76`으로 둔다.
+- G83: `plugin.json`의 agents 플러그인 의존은 페이지가 호출하는 `agents.session.draft`(A154)와 `agents.session.respond`(A147)가 처음 들어간 agents 버전인 `>=0.0.22`이다.
+- G82: 버전은 core `^0.0.76`과 agents 플러그인 `>=0.0.22`용 0.0.8이므로 릴리즈 실행이 0.0.7 뒤의 작업을 게시한다. 오류, 대기, 거부, 권한 요청과 함께 그린 호출(G37~G43), effort와 남은 사용량(G44), 화면의 경고(G45, G51), 페이지의 기록과 generation(G47, G50), 대기, 로그인, 주소, 폼에 대한 답(G52, G63, G65~G70), core 컴포넌트 키트로 그린 GUI(G54), 입력 줄과 공유하는 초안(G62), agents가 읽지 못하는 화면(G72, G73), 이벤트로 판단하는 멈춘 줄(G74), submit이 답하는 받음(G76), 타이머 이유(G75, G77)다. `engines.soksak`은 core 0.0.76을 받는 `^0.0.76`으로 둔다.
 - G80: main push는 검사만 실행한다. 사람이 `gh workflow run release.yml -R soksak-app/plugin-agent-gui --ref main`으로 release를 시작한다.
 
 ## 0.0.7

@@ -22,7 +22,7 @@ describe("plugin.json", () => {
     expect(pkg.name).toBe("soksak-plugin-agent-gui");
     expect(pkg.engines).toEqual({ soksak: "^0.0.76" });
     expect(manifest.requires).toEqual(["terminal"]);
-    expect(manifest.dependencies).toEqual({ "@soksak/plugin-agents": ">=0.0.21" });
+    expect(manifest.dependencies).toEqual({ "@soksak/plugin-agents": ">=0.0.22" });
   });
 
   it("declares the tab overlay GUI over the terminal tabs of an agent app, drawn by the page ui/gui.html", () => {

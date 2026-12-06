@@ -33,7 +33,7 @@
     "terminal"
   ],
   "dependencies": {
-    "@soksak/plugin-agents": ">=0.0.21"
+    "@soksak/plugin-agents": ">=0.0.22"
   },
   "settings": [
     {
