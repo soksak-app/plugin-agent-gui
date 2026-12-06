@@ -2,6 +2,10 @@
 
 [English](CHANGELOG.md)
 
+## 미출시
+
+- G80: main push는 검사만 실행한다. 사람이 `gh workflow run release.yml -R soksak-app/plugin-agent-gui --ref main`으로 release를 시작한다.
+
 ## 0.0.7
 
 - G34: GUI 는 자기 탭이 아니라 claude-code 와 codex 의 터미널 탭 위의 탭 오버레이 `agent-gui.gui` 이고, core 가 카드 머리에 그리는 토글 `GUI` 가 보이고 숨긴다. 탭이 사는 동안 살고, 그 탭에서 끝났다가 다시 시작한 에이전트를 따라가며, `agents.session.resume {kind, session, cwd, home, tab}` 으로 같은 탭에서 세션을 재개하고, 자동 GUI 는 `core.tab.overlay` 로 보인다. `agent-gui.show`, `agent-gui.resume.open`, 탭 액션, TUI 버튼, 탭 상태, 설정 `terminalPlugin` 은 없어졌다.

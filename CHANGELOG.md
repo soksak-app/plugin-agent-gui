@@ -2,6 +2,10 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## Unreleased
+
+- G80: A push to main runs only the checks; a person starts a release with `gh workflow run release.yml -R soksak-app/plugin-agent-gui --ref main`.
+
 ## 0.0.7
 
 - G34: The GUI is the tab overlay `agent-gui.gui` over the terminal tabs of claude-code and codex, shown and hidden by the toggle `GUI` that core draws in the head of the card, instead of a tab of its own. It lives as long as its tab, follows an agent that exits and starts again there, resumes a session in the same tab with `agents.session.resume {kind, session, cwd, home, tab}`, and the auto GUI shows it with `core.tab.overlay`. `agent-gui.show`, `agent-gui.resume.open`, the tab action, the TUI button, the tab state and the setting `terminalPlugin` are removed.
