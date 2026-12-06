@@ -196,16 +196,21 @@ describe("input queue", () => {
 // No time decides that the agent passed a line by: a line stays injecting until an event shows its take, and stops as stuck only on an
 // event that shows that the agent passed it by, a turn that ended or a box that appeared while the input line still holds it.
 describe("the take of a typed line", () => {
-  afterEach(() => { vi.useRealTimers(); });
+  afterEach(() => { vi.restoreAllMocks(); });
 
   it("keeps a typed line injecting while the agent works, however long it takes", async () => {
-    vi.useFakeTimers();
+    // A mock clock: each timeout and interval set from here on is kept, and elapse runs them all, as if any length of time passed.
+    const timers: (() => void)[] = [];
+    const keep = ((callback: () => void) => { timers.push(callback); return 0; }) as unknown as typeof setTimeout;
+    vi.spyOn(globalThis, "setTimeout").mockImplementation(keep);
+    vi.spyOn(globalThis, "setInterval").mockImplementation(keep as unknown as typeof setInterval);
+    const elapse = async () => { for (let round = 0; round < 10; round += 1) { await Promise.resolve(); for (const callback of timers.splice(0)) callback(); } };
     const { queue, state, screen } = setup();
     screen(true, "");
     queue.enqueue("slow");
-    await vi.advanceTimersByTimeAsync(60_000);
+    await elapse();
     screen(true, "slow");
-    await vi.advanceTimersByTimeAsync(60_000);
+    await elapse();
     expect(state.lines).toEqual([{ text: "slow", state: "injecting", reason: null }]);
     queue.observe({ queued: ["slow"] });
     expect(state.lines).toEqual([{ text: "slow", state: "awaiting", reason: null }]);
