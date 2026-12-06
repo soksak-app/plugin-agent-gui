@@ -27,10 +27,24 @@ agent-gui는 릴리즈하기 전에 로컬 빌드로 개발하고, 일회용 앱
 
 ## 테스트와 타입 검사
 
-agent-gui의 화면 번들은 플러그인 API를 담지 않는다. 화면에는 core가 제공한다. 테스트와 타입 검사도 빌드가 준비해 앱에 넣는 core root, 곧 같은 파일의 사본에서
-그 플러그인 API를 가져온다. `test/core-api.ts`가 그 폴더, 로컬 스택의 `out/core-root/modules/@soksak/plugin-api/`를 적고,
-`vitest.config.ts`는 `@soksak/plugin-api`와 그 모듈을 거기서 찾으며, 페이지를 번들하는 테스트도 거기서 찾는다. 그 파일이 하나라도 없으면
-테스트는 실패한다. 건너뛰지 않는다. 타입 검사는 페이지가 쓰는 멤버의 선언(`src/view-api.d.ts`)을 읽으므로 패키지가 필요 없다.
+agent-gui의 화면 번들은 플러그인 API를 담지 않는다. 화면에는 core가 제공한다. 테스트는 같은 플러그인 API를 `package.json`의 `engines.soksak`이
+선언한 core 버전의 패키지 `@soksak/plugin-api`에서 가져온다. `test/core-api.ts`는 변수 `SOKSAK_PLUGIN_API`가 가리키는 폴더를, 없으면 설치된
+`@soksak/plugin-api`를 쓰고, 둘 다 없거나, 폴더에 다른 패키지나 `engines.soksak` 밖의 버전이 있거나, API의 모듈이 하나라도 없으면 테스트를
+실패시킨다. 건너뛰지 않는다. `vitest.config.ts`는 `@soksak/plugin-api`와 그 모듈을 그 폴더에서 찾고, 페이지를 번들하는 테스트도 거기서 찾는다.
+페이지는 `test/host.ts`의 테스트 호스트, 곧 앱의 창이 가진 observer를 더한 jsdom 창에서 돈다. 타입 검사는 페이지가 쓰는 멤버의
+선언(`src/view-api.d.ts`)을 읽으므로 패키지가 필요 없다.
+
+core 출시의 플러그인 API 출시 파일은 `soksak-plugin-api-<version>.tgz`다. `engines.soksak`이 선언한 버전을 core가 출시하기 전에는, 그 버전인
+로컬 core 소스의 플러그인 API를 묶은 것 위에서 테스트를 돌린다. core의 `packages/plugin-api`에서 `pnpm pack`이 출시 파일을 쓰고,
+`SOKSAK_PLUGIN_API`는 그 파일을 푼 `package` 폴더를 가리킨다.
+
+```sh
+pnpm --dir <core>/packages/plugin-api pack --pack-destination <folder>
+tar -xzf <folder>/soksak-plugin-api-<version>.tgz -C <folder>
+SOKSAK_PLUGIN_API=<folder>/package make test
+```
+
+저장소는 다른 저장소의 폴더를 적지 않는다. 테스트를 돌리는 사람이 적는다.
 
 ## 인스턴스가 남기는 기록
 

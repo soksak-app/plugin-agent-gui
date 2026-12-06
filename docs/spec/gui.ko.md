@@ -11,7 +11,7 @@ GUI 는 터미널 탭에서 도는 에이전트 세션의 대화를 core 의 탭
 - 에이전트 앱을 도는 터미널 탭 위의 라벨 `GUI` 의 탭 오버레이 `gui`. 페이지는 view 페이지 `ui/gui.html` 이다([탭 오버레이](#탭-오버레이)).
 - 플러그인을 불러온 창마다 하나씩 도는, 그리는 것이 없는 view 페이지 `ui/service.html` 의 서비스([서비스](#서비스)).
 - `requires` `["terminal"]`. 오버레이가 덮는 탭의 범주다.
-- `engines.soksak` `^0.0.76` 와 core 의 플러그인 API 0.0.76. view 컴포넌트 키트 `@soksak/plugin-api/ui` 를 주고 탭 오버레이의 상태를 지키는 출시다. 번들은 플러그인 API 를 밖에 두고, 테스트는 core 의 로컬 빌드의 core root 에 있는 플러그인 API 를 가져오며(`test/core-api.ts`, [로컬 개발](../development/local.ko.md)), 그것이 없으면 실패한다.
+- `engines.soksak` `^0.0.76` 와 core 의 플러그인 API 0.0.76. view 컴포넌트 키트 `@soksak/plugin-api/ui` 를 주고 탭 오버레이의 상태를 지키는 출시다. 번들은 플러그인 API 를 밖에 두고, 테스트는 그 버전의 패키지 `@soksak/plugin-api` 를 `SOKSAK_PLUGIN_API` 가 가리키는 폴더에서, 없으면 설치된 패키지에서 가져오며(`test/core-api.ts`, [로컬 개발](../development/local.ko.md)), 그것이 없거나 다른 버전이면 실패한다.
 - `dependencies` `{"@soksak/plugin-agents": ">=0.0.21"}`. 주어진 탭에서 세션을 재개하는 출시다. view 는 자기 플러그인이 여기 적은 플러그인의 선언된 명령과 status 만 쓸 수 있다(core 의 view 표면 명세). GUI 는 그것을 제공하는 agents 플러그인의 `agents.session.warnings`([경고](#경고)), `agents.session.read`, `agents.session.meta`, `agents.session.submit`, `agents.session.choices`, `agents.session.answer`, `agents.session.interrupt`, `agents.session.clear`, `agents.session.resume` 과 status `agents.session.list` 를 쓴다. 이 호출은 표면을 적지 않는다. core 는 의존 플러그인의 명령을 그 플러그인의 서비스가 등록했으면 서비스에서, 아니면 그 명령을 등록한 그 플러그인의 표면에서 실행하며, agents 플러그인은 서비스에서 등록한다.
 
 플러그인은 탭 표면을 선언하지 않으므로 카드에 탭을 더하지 않고 추가 메뉴에도 없으며, 터미널 플러그인 설정도 없다. core 가 범주 `terminal` 의 모든 플러그인 탭에 오버레이를 주고, 세션에 쓰는 것은 agents 플러그인이다.

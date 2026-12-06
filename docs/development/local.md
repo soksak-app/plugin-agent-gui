@@ -29,11 +29,25 @@ runs. A check that the deployed layout equals the layout that the installer prod
 
 ## Tests and type checks
 
-The view bundle of agent-gui does not carry the plugin API; core serves it to the view. Tests and type checks import the same plugin API
-from the core root that the build stages and embeds in the application, the staged copy of the same files: `test/core-api.ts` names its
-folder, `out/core-root/modules/@soksak/plugin-api/` of the local stack, `vitest.config.ts` resolves `@soksak/plugin-api` and its modules
-there, and the test that bundles the pages resolves them there too. When a file of it is missing, the tests fail; they never skip. The type
-check reads the declarations of the members that the pages use (`src/view-api.d.ts`), so it needs no package.
+The view bundle of agent-gui does not carry the plugin API; core serves it to the view. Tests import the same plugin API from the package
+`@soksak/plugin-api` of the version of core that `engines.soksak` of `package.json` declares: `test/core-api.ts` takes the folder that the
+variable `SOKSAK_PLUGIN_API` names, or else the installed `@soksak/plugin-api`, and fails the tests when there is neither, when the folder
+holds another package or a version outside `engines.soksak`, or when a module of the API is missing; they never skip. `vitest.config.ts`
+resolves `@soksak/plugin-api` and its modules in that folder, and the test that bundles the pages resolves them there too. The pages run on
+the test host of `test/host.ts`, the window of jsdom with the observers that the window of the application has. The type check reads the
+declarations of the members that the pages use (`src/view-api.d.ts`), so it needs no package.
+
+The release file of the plugin API of a core release is `soksak-plugin-api-<version>.tgz`. Before core releases the version that
+`engines.soksak` declares, the tests run on the pack of the plugin API of a local core source at that version: `pnpm pack` in
+`packages/plugin-api` of core writes the release file, and `SOKSAK_PLUGIN_API` names the `package` folder that the file unpacks to:
+
+```sh
+pnpm --dir <core>/packages/plugin-api pack --pack-destination <folder>
+tar -xzf <folder>/soksak-plugin-api-<version>.tgz -C <folder>
+SOKSAK_PLUGIN_API=<folder>/package make test
+```
+
+The repository names no folder of another repository; the person who runs the tests names it.
 
 ## Records the instance leaves
 
